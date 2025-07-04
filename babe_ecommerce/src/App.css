@@ -1,0 +1,33 @@
+
+@font-face {
+  font-family: 'IntegralCF';
+  src: url('./fonts/Fontspring-DEMO-integralcf-bold.otf') format('opentype');
+  font-weight: bold;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Satosi_bold';
+  src: url('./fonts/Satoshi-Black.otf') format('opentype');
+  font-weight: bold;
+  font-style: normal;
+}
+@font-face {
+  font-family: 'Satosi_light';
+  src: url('./fonts/Satoshi-Light.otf') format('opentype');
+  /* font-weight: bold; */
+  font-style: normal;
+}
+
+
+/*Browse Image Section*/
+
+.main1{
+    position: relative;
+}
+
+.img1{
+    position: absolute;
+
+    left: 100px;
+}
