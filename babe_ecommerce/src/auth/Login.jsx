@@ -68,6 +68,9 @@ const Login = () => {
             <button
               type="submit"
               className="w-full bg-black text-white py-2 rounded-lg hover:bg-blue-700 transition"
+              onClick={()=>{
+                navigate("/user/home")
+              }}
             >
               Login
             </button>

@@ -1,6 +1,12 @@
 import React from 'react'
 import { Route, Routes } from 'react-router-dom'
 import UserHome from './UserHome'
+import ProductPage from './product/ProductPage'
+import CartPage from './cart/Cart'
+import ProductList from './product/ProductList'
+import NewArrival from './newarrival/NewArrival'
+import Onsale from './onsale/Onsale'
+
 
 function UserDashboard() {
   return (
@@ -10,6 +16,11 @@ function UserDashboard() {
              {/* Default Route - Show Admin Home when Admin Dashboard Opens */}
             <Route index element={<UserHome/>}/>
             <Route path='/home' element={<UserHome/>}/>
+            <Route path="/product_page" element={<ProductPage/>}/>
+            <Route path="/cart" element={<CartPage/>}/>
+            <Route path="/product_list" element={<ProductList/>}/>
+            <Route path="/new_arrival" element={<NewArrival/>}/>
+            <Route path="/on_sale" element={<Onsale/>}/>
         </Routes>
     </div>
   )

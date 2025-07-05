@@ -19,15 +19,29 @@
   font-style: normal;
 }
 
+@font-face {
+  font-family: 'Satosi_regular';
+  src: url('./fonts/Satoshi-Regular.otf') format('opentype');
+  /* font-weight: bold; */
+  font-style: normal;
+}
+
 
 /*Browse Image Section*/
 
-.main1{
-    position: relative;
+
+
+.satosi_bold{
+  font-family: 'satosi_bold';
+}
+.satosi_light{
+  font-family: 'satosi_light';
 }
 
-.img1{
-    position: absolute;
+.satosi_regular{
+  font-family: 'satosi_regular';
+}
 
-    left: 100px;
+.integral{
+  font-family: "IntegralCF";
 }
