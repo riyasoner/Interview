@@ -15,12 +15,12 @@ function UserDashboard() {
         <Routes>
              {/* Default Route - Show Admin Home when Admin Dashboard Opens */}
             <Route index element={<UserHome/>}/>
-            <Route path='/home' element={<UserHome/>}/>
-            <Route path="/product_page" element={<ProductPage/>}/>
-            <Route path="/cart" element={<CartPage/>}/>
-            <Route path="/product_list" element={<ProductList/>}/>
-            <Route path="/new_arrival" element={<NewArrival/>}/>
-            <Route path="/on_sale" element={<Onsale/>}/>
+            <Route path='home' element={<UserHome/>}/>
+            <Route path="product_page" element={<ProductPage/>}/>
+            <Route path="cart" element={<CartPage/>}/>
+            <Route path="product_list" element={<ProductList/>}/>
+            <Route path="new_arrival" element={<NewArrival/>}/>
+            <Route path="on_sale" element={<Onsale/>}/>
         </Routes>
     </div>
   )

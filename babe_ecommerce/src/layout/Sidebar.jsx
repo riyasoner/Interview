@@ -1,0 +1,106 @@
+import React, { useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import {
+  FaBoxOpen,
+  FaThList,
+  FaUsers,
+  FaChartBar,
+  FaShoppingCart,
+  FaSignOutAlt,
+  FaBars,
+  FaUserShield,
+  FaPercent,
+} from "react-icons/fa";
+
+const Sidebar = ({ userType }) => {
+  const location = useLocation();
+  const [isOpen, setIsOpen] = useState(true);
+  const toggleSidebar = () => setIsOpen(!isOpen);
+
+  const adminOverview = [
+    { name: "Dashboard", icon: <FaChartBar />, path: "/admin/dashboard" },
+  ];
+
+  const adminManagement = [
+    { name: "Products", icon: <FaBoxOpen />, path: "/admin/products" },
+    { name: "Categories", icon: <FaThList />, path: "/admin/categories" },
+    { name: "Orders", icon: <FaShoppingCart />, path: "/admin/orders" },
+    { name: "Users", icon: <FaUsers />, path: "/admin/users" },
+    { name: "Logout", icon: <FaSignOutAlt />, path: "/logout" },
+  ];
+
+  const sellerMain = [
+    { name: "Dashboard", icon: <FaChartBar />, path: "/seller/dashboard" },
+  ];
+
+  const sellerStore = [
+    { name: "Products", icon: <FaBoxOpen />, path: "/seller/products" },
+    { name: "Orders", icon: <FaShoppingCart />, path: "/seller/orders" },
+    { name: "Discount", icon: <FaPercent />, path: "/seller/discount" },
+    { name: "Logout", icon: <FaSignOutAlt />, path: "/logout" },
+  ];
+
+  const renderSection = (title, items) => (
+    <>
+      {isOpen && <p className="px-4 pt-4 pb-1 text-sm font-semibold text-gray-400">{title}</p>}
+      {items.map((item, idx) => {
+        const isActive = location.pathname === item.path;
+        return (
+          <Link
+            key={idx}
+            to={item.path}
+            style={{textDecoration:"none"}}
+            className={`flex items-center gap-4 px-4 py-3 mx-2 rounded-md text-gray transition-all duration-200 ${isActive
+              ? "bg-purple text-white"
+              : "text-gray-700 hover:bg-gray-100"
+              }`}
+          >
+            <span className="text-lg">{item.icon}</span>
+            {isOpen && <span className="whitespace-nowrap satosi_regular">{item.name}</span>}
+          </Link>
+        );
+      })}
+    </>
+  );
+
+  return (
+    <div className={`${isOpen ? "w-64" : "w-16"} h-screen bg-white text-black transition-all duration-300 flex flex-col shadow`}>
+      {/* === Top Bar === */}
+      <div className="flex items-center justify-between px-4 py-3 shadow-sm bg-white">
+        {isOpen && (
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 flex items-center justify-center bg-purple rounded-md">
+              <FaUserShield className="text-white text-lg" />
+            </div>
+            <h2 className="text-xl font-bold satosi_bold text-gray-800">
+              {userType === "admin" ? "Admin" : "Seller"}
+            </h2>
+          </div>
+        )}
+        <button
+          onClick={toggleSidebar}
+          className="text-white bg-purple p-2 hover:text-purple-700 text-xl transition rounded"
+        >
+          <FaBars />
+        </button>
+      </div>
+
+      {/* === Menu Sections === */}
+      <nav className="flex-1 overflow-y-auto">
+        {userType === "admin" ? (
+          <>
+            {renderSection("Overview", adminOverview)}
+            {renderSection("Management", adminManagement)}
+          </>
+        ) : (
+          <>
+            {renderSection("Main Menu", sellerMain)}
+            {renderSection("Store", sellerStore)}
+          </>
+        )}
+      </nav>
+    </div>
+  );
+};
+
+export default Sidebar;
