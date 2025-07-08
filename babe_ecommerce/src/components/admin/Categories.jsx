@@ -32,7 +32,7 @@ const Categories = () => {
   };
 
   return (
-    <div className="p-6 bg-white rounded-xl shadow-lg">
+    <div className="p-6 bg-white rounded-xl shadow-lg mt-10">
       {/* Header */}
       <div className="mb-6">
         <h2 className="text-2xl font-bold text-gray-800 satosi_bold">Categories Management</h2>

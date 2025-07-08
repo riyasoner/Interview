@@ -7,6 +7,7 @@ import "./App.css"
 import AdminDashboard from './components/admin/AdminDashboard'
 import SellerDashboard from './components/seller/SellerDashboard'
 import UserDashboard from './components/user/UserDashboard'
+import Profile from './layout/Profile'
 
 function App() {
   return (
@@ -18,6 +19,7 @@ function App() {
           <Routes>
             <Route path='/' element={<Login/>}/>
             <Route path="/signup" element={<Signup/>}/>
+            <Route path="/profile" element={<Profile/>}/>
             {/* Admin seller Dashboard */}
 
             <Route path="/admin/*" element={<AdminDashboard/>}/>

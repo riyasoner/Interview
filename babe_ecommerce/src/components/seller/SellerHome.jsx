@@ -54,7 +54,7 @@ function SellerHome() {
    <div className="p-6">
       {/* Header */}
       <div className="mb-6">
-        <h2 className="text-2xl font-bold satosi_bold">Seller Dashboard</h2>
+        <h2 className="text-2xl font-bold satosi_bold">Welcome Back</h2>
         <span className="text-gray-500 satosi_light">
           Platform overview and key metrics
         </span>

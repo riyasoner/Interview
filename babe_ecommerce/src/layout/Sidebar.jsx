@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
   FaBoxOpen,
@@ -10,22 +10,27 @@ import {
   FaBars,
   FaUserShield,
   FaPercent,
+  FaSatellite,
 } from "react-icons/fa";
 
-const Sidebar = ({ userType }) => {
+const Sidebar = ({ userType, isOpen, setIsOpen }) => {
   const location = useLocation();
-  const [isOpen, setIsOpen] = useState(true);
   const toggleSidebar = () => setIsOpen(!isOpen);
 
   const adminOverview = [
     { name: "Dashboard", icon: <FaChartBar />, path: "/admin/dashboard" },
+    
   ];
+  const adminSupport=[
+    { name: "Support", icon: <FaChartBar />, path: "/admin/support" },
+  ]
 
   const adminManagement = [
     { name: "Products", icon: <FaBoxOpen />, path: "/admin/products" },
     { name: "Categories", icon: <FaThList />, path: "/admin/categories" },
     { name: "Orders", icon: <FaShoppingCart />, path: "/admin/orders" },
     { name: "Users", icon: <FaUsers />, path: "/admin/users" },
+    { name: "Seller", icon: <FaUsers />, path: "/admin/seller" },
     { name: "Logout", icon: <FaSignOutAlt />, path: "/logout" },
   ];
 
@@ -49,14 +54,13 @@ const Sidebar = ({ userType }) => {
           <Link
             key={idx}
             to={item.path}
-            style={{textDecoration:"none"}}
-            className={`flex items-center gap-4 px-4 py-3 mx-2 rounded-md text-gray transition-all duration-200 ${isActive
-              ? "bg-purple text-white"
-              : "text-gray-700 hover:bg-gray-100"
-              }`}
+            style={{ textDecoration: "none" }}
+            className={`flex items-center gap-4 text-gray px-4 py-3 mx-2 rounded-md transition-all duration-200 ${
+              isActive ? "bg-purple text-white" : "text-gray-700 hover:bg-gray-100"
+            }`}
           >
             <span className="text-lg">{item.icon}</span>
-            {isOpen && <span className="whitespace-nowrap satosi_regular">{item.name}</span>}
+            {isOpen && <span className="whitespace-nowrap">{item.name}</span>}
           </Link>
         );
       })}
@@ -64,7 +68,11 @@ const Sidebar = ({ userType }) => {
   );
 
   return (
-    <div className={`${isOpen ? "w-64" : "w-16"} h-screen bg-white text-black transition-all duration-300 flex flex-col shadow`}>
+    <div
+      className={`${
+        isOpen ? "w-64" : "w-16"
+      } h-screen fixed top-0 left-0 bg-white shadow-md z-50 transition-all duration-300 flex flex-col`}
+    >
       {/* === Top Bar === */}
       <div className="flex items-center justify-between px-4 py-3 shadow-sm bg-white">
         {isOpen && (
@@ -72,7 +80,7 @@ const Sidebar = ({ userType }) => {
             <div className="w-8 h-8 flex items-center justify-center bg-purple rounded-md">
               <FaUserShield className="text-white text-lg" />
             </div>
-            <h2 className="text-xl font-bold satosi_bold text-gray-800">
+            <h2 className="text-xl font-bold text-gray-800">
               {userType === "admin" ? "Admin" : "Seller"}
             </h2>
           </div>
@@ -91,6 +99,8 @@ const Sidebar = ({ userType }) => {
           <>
             {renderSection("Overview", adminOverview)}
             {renderSection("Management", adminManagement)}
+            {renderSection("Support",adminSupport)}
+
           </>
         ) : (
           <>

@@ -6,6 +6,9 @@ import CartPage from './cart/Cart'
 import ProductList from './product/ProductList'
 import NewArrival from './newarrival/NewArrival'
 import Onsale from './onsale/Onsale'
+import Checkout from './Checkout/Checkout'
+import Wishlist from './Wishlist/Wishlist'
+import MyOrder from './Order/MyOrder'
 
 
 function UserDashboard() {
@@ -21,6 +24,9 @@ function UserDashboard() {
             <Route path="product_list" element={<ProductList/>}/>
             <Route path="new_arrival" element={<NewArrival/>}/>
             <Route path="on_sale" element={<Onsale/>}/>
+            <Route path="checkout" element={<Checkout/>}/>
+            <Route path="wishlist" element={<Wishlist/>}/>
+            <Route path="myorder" element={<MyOrder/>}/>
         </Routes>
     </div>
   )

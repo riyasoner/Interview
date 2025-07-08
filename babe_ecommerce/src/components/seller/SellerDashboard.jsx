@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import Sidebar from '../../layout/Sidebar';
 import { Routes, Route } from 'react-router-dom';
 
@@ -9,20 +9,28 @@ import SellerNavbar from './SellerNavbar';
 import Discount from './Discount';
 
 function SellerDashboard() {
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+
   return (
     <div className="flex min-h-screen bg-gray-100">
-      <Sidebar userType="seller" /> {/* 🟢 Seller type passed */}
+      {/* Sidebar with toggle */}
+      <Sidebar userType="seller" isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} />
 
-      <div className="flex-1">
+      {/* Right Section adjusts with sidebar */}
+      <div
+        className={`flex-1 transition-all duration-300 ${
+          isSidebarOpen ? 'ml-64' : 'ml-16'
+        } flex flex-col min-h-screen`}
+      >
         <SellerNavbar />
 
-        <div className="p-4">
+        <div className="flex-1 overflow-y-auto p-4">
           <Routes>
             <Route index element={<SellerHome />} />
             <Route path="dashboard" element={<SellerHome />} />
             <Route path="products" element={<Products />} />
             <Route path="orders" element={<Order />} />
-            <Route path="discount" element={<Discount/>}/>
+            <Route path="discount" element={<Discount />} />
           </Routes>
         </div>
       </div>

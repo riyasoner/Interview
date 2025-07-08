@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
+import Footer from "../layout/Footer";
+import Navbar from "../layout/Navbar";
 
 const Login = () => {
   const [form, setForm] = useState({ email: "", password: "" });
@@ -22,22 +24,25 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100 px-4">
-      <div className="bg-white rounded-3xl shadow-lg overflow-hidden w-full max-w-4xl flex flex-col md:flex-row">
-        
-        {/* Left Side Image */}
-        <div className="md:w-1/2 w-full h-64 md:h-auto">
-          <img
-            src="https://media.istockphoto.com/id/1471521270/photo/a-female-hand-and-a-shopping-cart-icon-concept-of-starting-a-sale-online-shopping-increasing.jpg?s=612x612&w=0&k=20&c=cxRKLCrn4mNrZlnsc7m5ANBB0pRfB3YaBsfHkuj8HAg="
-            alt="Login"
-            className="w-full h-full object-cover"
-          />
-        </div>
+    
+    <div className="flex min-h-screen">
+      {/* Left side image (50%) */}
+      <div className="w-1/2 hidden md:block">
+        <img
+          src="https://media.istockphoto.com/id/1471521270/photo/a-female-hand-and-a-shopping-cart-icon-concept-of-starting-a-sale-online-shopping-increasing.jpg?s=612x612&w=0&k=20&c=cxRKLCrn4mNrZlnsc7m5ANBB0pRfB3YaBsfHkuj8HAg="
+          alt="E-commerce Visual"
+          className="w-full h-full object-cover"
+        />
+      </div>
 
-        {/* Right Side Form */}
-        <div className="md:w-1/2 w-full p-8">
-          <h2 className="text-2xl font-bold text-center mb-6 text-gray-800">Login to Your Account</h2>
-          
+      {/* Right side form (50%) */}
+      <div className="w-full md:w-1/2 flex items-center justify-center bg-white">
+        <div className="w-full max-w-md px-8">
+          <h2 className="text-3xl font-bold text-gray-800 text-center mb-2">Welcome Back</h2>
+          <p className="text-center text-sm text-gray-600 mb-6">
+            Log in to explore our best deals!
+          </p>
+
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-gray-700">Email</label>
@@ -46,7 +51,7 @@ const Login = () => {
                 name="email"
                 value={form.email}
                 onChange={handleChange}
-                className="mt-1 w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="mt-1 w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black"
                 placeholder="you@example.com"
                 required
               />
@@ -59,7 +64,7 @@ const Login = () => {
                 name="password"
                 value={form.password}
                 onChange={handleChange}
-                className="mt-1 w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="mt-1 w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black"
                 placeholder="••••••••"
                 required
               />
@@ -67,10 +72,7 @@ const Login = () => {
 
             <button
               type="submit"
-              className="w-full bg-black text-white py-2 rounded-lg hover:bg-blue-700 transition"
-              onClick={()=>{
-                navigate("/user/home")
-              }}
+              className="w-full bg-black text-white py-2 rounded-lg hover:bg-gray-900 transition"
             >
               Login
             </button>
@@ -80,14 +82,17 @@ const Login = () => {
             Don't have an account?{" "}
             <span
               onClick={() => navigate("/signup")}
-              className="text-black hover:underline cursor-pointer"
+              className="text-black font-medium hover:underline cursor-pointer"
             >
               Sign up
             </span>
           </p>
         </div>
       </div>
+
+      
     </div>
+   
   );
 };
 

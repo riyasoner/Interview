@@ -22,7 +22,7 @@ const AdminNavbar = () => {
   }, []);
 
   return (
-    <div className="w-full bg-white px-4 py-3  flex items-center justify-between shadow-sm">
+    <div className="w-full bg-white px-4 py-3  flex items-center justify-between shadow-sm   ">
       {/* Left: Announcement */}
       <div className="text-sm font-semibold text-gray-700">
         📢 Big Sale is Live! Check out the new orders now.

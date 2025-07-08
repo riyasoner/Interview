@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import Sidebar from '../../layout/Sidebar';
 import { Routes, Route } from 'react-router-dom';
 
@@ -8,27 +8,36 @@ import Orders from './Orders';
 import Users from './Users';
 import Categories from './Categories';
 import AdminNavbar from './AdminNavbar';
+import Support from './Support';
+import Seller from './Seller';
 
 function AdminDashboard() {
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+
   return (
-   
+    <div className="flex bg-gray-100 min-h-screen">
+      {/* Sidebar Fixed */}
+      <Sidebar userType="admin" isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} />
 
-      <div className="flex min-h-screen bg-gray-100">
-      <Sidebar userType={"admin"} />
+      {/* Main Content Area */}
+      <div
+        className={`flex-1 transition-all duration-300 ${
+          isSidebarOpen ? 'ml-64' : 'ml-16'
+        } flex flex-col min-h-screen `}
+      >
+        <AdminNavbar />
 
-      <div className="flex-1">
-        <AdminNavbar /> {/* ✅ Navbar added here */}
-
-        <div className="p-4">
+        {/* Page Content */}
+        <div className="flex-1 overflow-y-auto p-4">
           <Routes>
-          <Route index element={<DashboardHome />} />
-          <Route path="dashboard" element={<DashboardHome />} />
-          <Route path="products" element={<Products />} />
-          <Route path="orders" element={<Orders />} />
-          <Route path="users" element={<Users />} />
-          <Route path="categories" element={<Categories />} />
-          <Route index element={<DashboardHome />} />
-        
+            <Route index element={<DashboardHome />} />
+            <Route path="dashboard" element={<DashboardHome />} />
+            <Route path="products" element={<Products />} />
+            <Route path="orders" element={<Orders />} />
+            <Route path="users" element={<Users />} />
+            <Route path="categories" element={<Categories />} />
+            <Route path="support" element={<Support/>}/>
+            <Route path="seller" element={<Seller/>}/>
           </Routes>
         </div>
       </div>
