@@ -1,10 +1,12 @@
 import React, { useState, useRef, useEffect } from "react";
 import { FaBell, FaUserCircle } from "react-icons/fa";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import {toast} from "react-toastify"
 
 const AdminNavbar = () => {
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
+  const navigate=useNavigate()
 
   // Close dropdown when clicked outside
   useEffect(() => {
@@ -52,22 +54,35 @@ const AdminNavbar = () => {
             <div className="absolute right-0 mt-2 w-48 bg-white border rounded-md shadow-lg z-50 " >
               <Link
                 to="/admin/profile"
-                className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" style={{textDecoration:"none",color:"black"}} 
+                className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" style={{ textDecoration: "none", color: "black" }}
               >
                 👤 Profile
               </Link>
               <Link
                 to="/admin/change-password"
-                className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" style={{textDecoration:"none",color:"black"}} 
+                className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" style={{ textDecoration: "none", color: "black" }}
               >
                 🔒 Change Password
               </Link>
-              <Link
-                to="/logout"
-                className="block px-4 py-2 text-sm text-red-600 hover:bg-gray-100" style={{textDecoration:"none",color:"black"}} 
+              <button
+                onClick={() => {
+                  localStorage.removeItem("accessToken");
+                  localStorage.removeItem("refreshToken");
+                  localStorage.removeItem("userType");
+                  localStorage.removeItem("userId");
+
+                  toast.success("Logged out successfully!");
+                  setDropdownOpen(false); // close dropdown
+
+                  setTimeout(() => {
+                    navigate("/"); // redirect to home or login
+                  }, 1000);
+                }}
+                className="block px-4 py-2 text-sm text-red-600 hover:bg-gray-100"
+                style={{ textDecoration: "none", color: "black", cursor: "pointer" }}
               >
                 🚪 Logout
-              </Link>
+              </button>
             </div>
           )}
         </div>

@@ -8,6 +8,8 @@ import AdminDashboard from './components/admin/AdminDashboard'
 import SellerDashboard from './components/seller/SellerDashboard'
 import UserDashboard from './components/user/UserDashboard'
 import Profile from './layout/Profile'
+import ForgotPassword from './auth/ForgotPassword'
+import ResetPassword from './auth/ResetPassword'
 
 function App() {
   return (
@@ -19,7 +21,9 @@ function App() {
           <Routes>
             <Route path='/' element={<Login/>}/>
             <Route path="/signup" element={<Signup/>}/>
+            <Route path='/forgot_password' element={<ForgotPassword/>}/>
             <Route path="/profile" element={<Profile/>}/>
+            <Route path="/resetPassword" element={<ResetPassword/>}/>
             {/* Admin seller Dashboard */}
 
             <Route path="/admin/*" element={<AdminDashboard/>}/>
@@ -27,8 +31,8 @@ function App() {
             <Route path="/user/*" element={<UserDashboard/>}/>
           </Routes>
         </div>
-      </div>
-
+      </div> 
+      
     </div>
   )
 }

@@ -1,10 +1,13 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import Footer from "../layout/Footer";
 import Navbar from "../layout/Navbar";
+import useApi from "../hooks/useApi";
+import endpoints from "../api/endpoints";
 
 const Login = () => {
+  const {post}=useApi()
   const [form, setForm] = useState({ email: "", password: "" });
   const navigate = useNavigate();
 
@@ -12,16 +15,40 @@ const Login = () => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
+const handleSubmit = async (e) => {
+  e.preventDefault();
+  try {
+    const response = await post(endpoints.login, {
+      email: form.email,
+      password: form.password,
+    });
 
-    if (form.email === "admin@example.com" && form.password === "123456") {
-      toast.success("Login successful!");
-      navigate("/");
-    } else {
-      toast.error("Invalid credentials!");
-    }
-  };
+    const { access_token, refresh_token, userType, userId, message } = response;
+
+    // Store tokens and user info
+    localStorage.setItem("accessToken", access_token);
+    localStorage.setItem("refreshToken", refresh_token);
+    localStorage.setItem("userType", userType);
+    localStorage.setItem("userId", userId);
+
+    toast.success(message || "Login Successfully");
+
+    // Navigate based on userType
+    setTimeout(() => {
+      if (userType === "admin") {
+        navigate("/admin/dashboard");
+      } else if (userType === "seller") {
+        navigate("/seller/dashboard");
+      } else {
+        navigate("/user/home");
+      }
+    }, 1500);
+  } catch (error) {
+    toast.error(error.message || "Invalid Credentials. Please Try Again");
+  }
+};
+
+
 
   return (
     
@@ -72,7 +99,7 @@ const Login = () => {
 
             <button
               type="submit"
-              className="w-full bg-black text-white py-2 rounded-lg hover:bg-gray-900 transition"
+              className="w-full button py-2 rounded-lg hover:bg-gray-900 transition"
             >
               Login
             </button>
@@ -86,6 +113,9 @@ const Login = () => {
             >
               Sign up
             </span>
+            <p className=" font-medium hover:underline cursor-pointer mt-3">
+            <Link to="/forgot_password" className="text-gray " style={{textDecoration:"none"}}>Forgot Password</Link>
+            </p>
           </p>
         </div>
       </div>

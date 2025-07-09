@@ -1,6 +1,14 @@
 import React from "react"
 const endpoints={
-    login:"/ecom/login"
+    registration:"/ecommerce/registration",
+    login:"/ecommerce/login",
+    forgetPassword:"/ecommerce/forgetPassword",
+    resetPassword:"/ecommerce/resetPassword",
+   
+    createCategory:"/ecommerce/createCategory",
+    getAllCategories:"/ecommerce/getAllCategories",
+
+     createSellerProfile:"/ecommerce/createSellerProfile",
 }
 
 

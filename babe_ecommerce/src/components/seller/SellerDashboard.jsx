@@ -8,6 +8,7 @@ import Order from './Order';
 import SellerNavbar from './SellerNavbar';
 import Discount from './Discount';
 
+
 function SellerDashboard() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
 
@@ -31,6 +32,7 @@ function SellerDashboard() {
             <Route path="products" element={<Products />} />
             <Route path="orders" element={<Order />} />
             <Route path="discount" element={<Discount />} />
+          
           </Routes>
         </div>
       </div>

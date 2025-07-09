@@ -10,6 +10,7 @@ import Categories from './Categories';
 import AdminNavbar from './AdminNavbar';
 import Support from './Support';
 import Seller from './Seller';
+import AddCategory from './AddCategory';
 
 function AdminDashboard() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
@@ -38,6 +39,7 @@ function AdminDashboard() {
             <Route path="categories" element={<Categories />} />
             <Route path="support" element={<Support/>}/>
             <Route path="seller" element={<Seller/>}/>
+            <Route path="add_category" element={<AddCategory/>}/>
           </Routes>
         </div>
       </div>
