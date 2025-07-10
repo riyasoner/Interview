@@ -17,7 +17,7 @@ const Signup = () => {
       phoneNo: "",
       password: "",
       confirmPassword: "",
-      userType: "",
+      userType: "user",
       profileImage: null,
     },
     validationSchema: Yup.object({
@@ -138,7 +138,7 @@ const Signup = () => {
               )}
             </div>
 
-            <div>
+            {/* <div>
               <label className="block text-sm font-medium text-gray-700">User Type</label>
               <select
                 name="userType"
@@ -154,7 +154,7 @@ const Signup = () => {
               {formik.touched.userType && formik.errors.userType && (
                 <p className="text-red-500 text-sm">{formik.errors.userType}</p>
               )}
-            </div>
+            </div> */}
 
             <div>
               <label className="block text-sm font-medium text-gray-700">Password</label>

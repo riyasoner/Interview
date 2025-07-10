@@ -10,9 +10,11 @@ import {
 import { FaSignInAlt, FaBoxOpen } from "react-icons/fa";
 import { IoMdArrowDropdown } from "react-icons/io";
 import { NavLink, Link, useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
 
 const Navbar = () => {
   const navigate = useNavigate();
+  const token = localStorage.getItem("accessToken")
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isMobileShopOpen, setIsMobileShopOpen] = useState(false);
@@ -56,7 +58,7 @@ const Navbar = () => {
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center gap-8 font-medium text-gray-700">
             <NavLink
-              to="/user/home"
+              to="/home"
               className={({ isActive }) =>
                 `pb-1 ${isActive ? "border-b-2 border-black text-black" : "text-gray-700"
                 }`
@@ -77,23 +79,23 @@ const Navbar = () => {
               {isDropdownOpen && (
                 <div className="absolute top-8 left-0 bg-white shadow-md rounded-md w-40 py-2 z-10">
                   <NavLink
-                    to="/user/on_sale"
+                    to="/on_sale"
                     className="block px-4 py-2 hover:bg-gray-100 text-gray"
-                    style={{textDecoration:"none"}}
+                    style={{ textDecoration: "none" }}
                   >
                     On Sale
                   </NavLink>
                   <NavLink
                     to="/user/new_arrival"
                     className="block px-4 py-2 hover:bg-gray-100 text-gray"
-                    style={{textDecoration:"none"}}
+                    style={{ textDecoration: "none" }}
                   >
                     New Arrivals
                   </NavLink>
                   <NavLink
-                    to="/user/product_list"
+                    to="/product_list"
                     className="block px-4 py-2 hover:bg-gray-100 text-gray"
-                    style={{textDecoration:"none"}}
+                    style={{ textDecoration: "none" }}
                   >
                     Brands
                   </NavLink>
@@ -102,7 +104,7 @@ const Navbar = () => {
             </div>
 
             <NavLink
-              to="/user/on_sale"
+              to="/on_sale"
               className={({ isActive }) =>
                 `pb-1 ${isActive ? "border-b-2 border-black text-black" : "text-gray-700"
                 }`
@@ -113,7 +115,7 @@ const Navbar = () => {
             </NavLink>
 
             <NavLink
-              to="/user/new_arrival"
+              to="/new_arrival"
               className={({ isActive }) =>
                 `pb-1 ${isActive ? "border-b-2 border-black text-black" : "text-gray-700"
                 }`
@@ -124,7 +126,7 @@ const Navbar = () => {
             </NavLink>
 
             <NavLink
-              to="/user/product_list"
+              to="/product_list"
               className={({ isActive }) =>
                 `pb-1 ${isActive ? "border-b-2 border-black text-black" : "text-gray-700"
                 }`
@@ -150,10 +152,10 @@ const Navbar = () => {
 
           {/* Icons */}
           <div className="flex items-center gap-4 relative">
-            <Link to="/user/wishlist" className="text-black">
+            <Link to="/wishlist" className="text-black">
               <FaHeart size={20} />
             </Link>
-            <Link to="/user/cart" className="text-black">
+            <Link to="/cart" className="text-black">
               <FaShoppingCart size={20} />
             </Link>
 
@@ -172,10 +174,21 @@ const Navbar = () => {
                       className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"
                       onClick={() => {
                         setIsProfileDropdownOpen(false);
-                        navigate("/");
+
+                        if (token) {
+                          // Logout logic
+                          localStorage.removeItem("accessToken");
+                          localStorage.removeItem("refreshToken");
+                          localStorage.removeItem("userType");
+                          localStorage.removeItem("userId"); // Clear token
+                          toast.success("logout Successfully")
+                          navigate("/"); // Redirect to login after logout
+                        } else {
+                          navigate("/login"); // Go to login page
+                        }
                       }}
                     >
-                      <FaSignInAlt className="text-gray-600" /> Login
+                      <FaSignInAlt className="text-gray-600" /> {token ? "Logout" : "Login"}
                     </li>
                     <li
                       className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"
@@ -228,21 +241,21 @@ const Navbar = () => {
               {isMobileShopOpen && (
                 <div className="mt-2 ml-4 space-y-1 text-sm text-gray-600">
                   <Link
-                    to="/user/on_sale"
+                    to="/on_sale"
                     className="block hover:text-black"
                     style={{ textDecoration: "none", color: "grey" }}
                   >
                     On Sale
                   </Link>
                   <Link
-                    to="/user/new_arrival"
+                    to="/new_arrival"
                     className="block hover:text-black"
                     style={{ textDecoration: "none", color: "grey" }}
                   >
                     New Arrivals
                   </Link>
                   <Link
-                    to="/user/product_list"
+                    to="/product_list"
                     className="block hover:text-black"
                     style={{ textDecoration: "none", color: "grey" }}
                   >
@@ -254,21 +267,21 @@ const Navbar = () => {
 
             {/* Other Nav Links */}
             <Link
-              to="/user/on_sale"
+              to="/on_sale"
               className="block py-2 text-gray-800 font-medium border-b no-underline"
               style={{ textDecoration: "none", color: "grey" }}
             >
               On Sale
             </Link>
             <Link
-              to="/user/new_arrival"
+              to="/new_arrival"
               className="block py-2 text-gray-800 font-medium border-b no-underline"
               style={{ textDecoration: "none", color: "grey" }}
             >
               New Arrivals
             </Link>
             <Link
-              to="/user/product_list"
+              to="/product_list"
               className="block py-2 text-gray-800 font-medium border-b no-underline"
               style={{ textDecoration: "none", color: "grey" }}
             >

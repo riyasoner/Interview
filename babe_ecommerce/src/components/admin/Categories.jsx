@@ -1,12 +1,15 @@
 import React, { useEffect, useState } from "react";
-import { FaEllipsisV, FaFileCsv, FaPlus } from "react-icons/fa";
+import { FaFileCsv, FaPlus, FaEllipsisV } from "react-icons/fa";
+import { FaEdit, FaTrashAlt } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import useApi from "../../hooks/useApi";
 import endpoints from "../../api/endpoints";
+import { confirmAlert } from "react-confirm-alert";
+import { toast } from "react-toastify";
 
 const Categories = () => {
   const navigate = useNavigate();
-  const { get } = useApi();
+  const { get, del, patch } = useApi();
 
   const [categories, setCategories] = useState([]);
   const [pagination, setPagination] = useState({
@@ -14,6 +17,11 @@ const Categories = () => {
     totalPages: 1,
     totalItems: 0,
   });
+
+  const [activeDropdown, setActiveDropdown] = useState(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [currentCategory, setCurrentCategory] = useState(null);
+  const [updatedName, setUpdatedName] = useState("");
 
   const fetchCategories = async (page = 1) => {
     try {
@@ -39,19 +47,73 @@ const Categories = () => {
     }
   };
 
+  const handleDelete = async (id) => {
+    try {
+      const res = await del(`${endpoints.deleteCategory}/${id}`);
+      toast.success(res.message);
+      setCategories((prev) => prev.filter((item) => item.id !== id));
+    } catch (error) {
+      toast.error(error.message);
+    }
+  };
+
+  const handleDeleteClick = (id) => {
+    confirmAlert({
+      title: "Confirm Deletion",
+      message: "Are you sure you want to delete this Category?",
+      buttons: [
+        {
+          label: "Yes",
+          onClick: () => handleDelete(id),
+        },
+        {
+          label: "No",
+        },
+      ],
+    });
+  };
+
+  const openEditModal = (category) => {
+    setCurrentCategory(category);
+    setUpdatedName(category.name);
+    setIsModalOpen(true);
+    setActiveDropdown(null);
+  };
+
+  const handleUpdate = async () => {
+    if (!updatedName.trim()) {
+      toast.error("Name cannot be empty");
+      return;
+    }
+
+    try {
+      const payload = { name: updatedName };
+      const res = await patch(`${endpoints.updateCategory}/${currentCategory.id}`, payload);
+      toast.success("Category updated successfully");
+      setIsModalOpen(false);
+      fetchCategories(pagination.currentPage);
+    } catch (error) {
+      toast.error(error.message || "Failed to update");
+    }
+  };
+
+  const toggleDropdown = (id) => {
+    setActiveDropdown((prev) => (prev === id ? null : id));
+  };
+
   return (
     <div className="p-6 bg-white rounded-xl shadow-lg mt-10">
       {/* Header */}
       <div className="mb-6">
-        <h2 className="text-2xl font-bold text-gray-800 satosi_bold">Categories Management</h2>
-        <p className="text-sm text-gray-500 satosi_regular">Manage your product categories</p>
+        <h2 className="text-2xl font-bold text-gray-800">Categories Management</h2>
+        <p className="text-sm text-gray-500">Manage your product categories</p>
       </div>
 
       {/* Top Buttons */}
-      <div className="flex justify-end gap-3 mb-5 satosi_regular">
+      <div className="flex justify-end gap-3 mb-5">
         <button
           onClick={handleExport}
-          className="flex items-center gap-2 bg-gray-100 text-sm px-4 py-2 rounded-[10px] hover:bg-gray-200 transition"
+          className="flex items-center gap-2 bg-gray-100 text-sm px-4 py-2 rounded hover:bg-gray-200 transition"
         >
           <FaFileCsv className="text-gray-600" />
           Export CSV
@@ -59,13 +121,16 @@ const Categories = () => {
 
         <button
           onClick={() => navigate("/admin/add_category")}
-          className="flex items-center gap-2 text-sm px-4 py-2 rounded-[10px] transition button"
+          className="flex items-center gap-2 text-sm px-4 py-2 rounded button transition"
         >
           <FaPlus />
           Add Category
         </button>
 
-        <button className="flex items-center gap-2 bg-gray-100 text-sm px-4 py-2 rounded-[10px] hover:bg-gray-200 transition">
+        <button
+          onClick={() => navigate("/admin/add_sub_category")}
+          className="flex items-center gap-2 bg-gray-100 text-sm px-4 py-2 rounded hover:bg-gray-200 transition"
+        >
           <FaPlus />
           Add Subcategory
         </button>
@@ -86,25 +151,75 @@ const Categories = () => {
           <tbody>
             {categories.length > 0 ? (
               categories.map((cat) => (
-                <tr key={cat.id} className="border-t hover:bg-gray-50 transition duration-200">
-                  <td className="px-4 py-3">
-                    {cat.parentId ? (
-                      <span className="text-gray-400 ml-4">↳ {cat.name}</span>
-                    ) : (
-                      <span>{cat.name}</span>
-                    )}
-                  </td>
-                  <td className="px-4 py-3">{cat.slug}</td>
-                  <td className="px-4 py-3 capitalize text-green-600 font-semibold">
-                    {cat.isActive ? "Active" : "Inactive"}
-                  </td>
-                  <td className="px-4 py-3">{new Date(cat.createdAt).toLocaleDateString()}</td>
-                  <td className="px-4 py-3">
-                    <button className="p-1 rounded hover:bg-gray-200">
-                      <FaEllipsisV className="text-gray-500 cursor-pointer" />
-                    </button>
-                  </td>
-                </tr>
+                <React.Fragment key={cat.id}>
+                  {/* Parent Row */}
+                  <tr className="border-t hover:bg-gray-50 transition">
+                    <td className="px-4 py-3 font-semibold">{cat.name}</td>
+                    <td className="px-4 py-3">{cat.slug}</td>
+                    <td className="px-4 py-3 text-green-600 font-medium">
+                      {cat.isActive ? "Active" : "Inactive"}
+                    </td>
+                    <td className="px-4 py-3">
+                      {new Date(cat.createdAt).toLocaleDateString()}
+                    </td>
+                    <td className="px-4 py-3 relative">
+                      <button className="p-1 rounded hover:bg-gray-200" onClick={() => toggleDropdown(cat.id)}>
+                        <FaEllipsisV className="text-gray-500 cursor-pointer" />
+                      </button>
+                      {activeDropdown === cat.id && (
+                        <div className="absolute right-0 mt-2 w-40 bg-white border rounded shadow-md z-10">
+                          <button
+                            onClick={() => openEditModal(cat)}
+                            className="block w-full text-left px-4 py-2 hover:bg-gray-100"
+                          >
+                            ✏️ Edit
+                          </button>
+                          <button
+                            onClick={() => handleDeleteClick(cat.id)}
+                            className="block w-full text-left px-4 py-2 hover:bg-gray-100 text-red-600"
+                          >
+                            🗑️ Delete
+                          </button>
+                        </div>
+                      )}
+                    </td>
+                  </tr>
+
+                  {/* Subcategories */}
+                  {cat.subcategories?.map((sub) => (
+                    <tr key={sub.id} className="border-t hover:bg-gray-50 transition">
+                      <td className="px-4 py-3 text-gray-500 pl-8">↳ {sub.name}</td>
+                      <td className="px-4 py-3">{sub.slug}</td>
+                      <td className="px-4 py-3 text-green-600 font-medium">
+                        {sub.isActive ? "Active" : "Inactive"}
+                      </td>
+                      <td className="px-4 py-3">
+                        {new Date(sub.createdAt).toLocaleDateString()}
+                      </td>
+                      <td className="px-4 py-3 relative">
+                        <button className="p-1 rounded hover:bg-gray-200" onClick={() => toggleDropdown(sub.id)}>
+                          <FaEllipsisV className="text-gray-500 cursor-pointer" />
+                        </button>
+                        {activeDropdown === sub.id && (
+                          <div className="absolute right-0 mt-2 w-40 bg-white border rounded shadow-md z-10">
+                            <button
+                              onClick={() => openEditModal(sub)}
+                              className="block w-full text-left px-4 py-2 hover:bg-gray-100"
+                            >
+                              ✏️ Edit
+                            </button>
+                            <button
+                              onClick={() => handleDeleteClick(sub.id)}
+                              className="block w-full text-left px-4 py-2 hover:bg-gray-100 text-red-600"
+                            >
+                              🗑️ Delete
+                            </button>
+                          </div>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </React.Fragment>
               ))
             ) : (
               <tr>
@@ -117,7 +232,7 @@ const Categories = () => {
         </table>
       </div>
 
-      {/* Pagination Controls */}
+      {/* Pagination */}
       <div className="flex justify-between items-center mt-6">
         <p className="text-sm text-gray-600">
           Page {pagination.currentPage} of {pagination.totalPages}
@@ -134,9 +249,7 @@ const Categories = () => {
             <button
               key={i}
               onClick={() => handlePageChange(i + 1)}
-              className={`px-3 py-1 border rounded ${
-                pagination.currentPage === i + 1 ? "bg-blue-600 text-white" : ""
-              }`}
+              className={`px-3 py-1 border rounded ${pagination.currentPage === i + 1 ? "bg-blue-600 text-white" : ""}`}
             >
               {i + 1}
             </button>
@@ -150,6 +263,35 @@ const Categories = () => {
           </button>
         </div>
       </div>
+
+      {/* Modal */}
+      {isModalOpen && (
+        <div className="fixed inset-0 flex items-center justify-center z-50 bg-black bg-opacity-50">
+          <div className="bg-white p-6 rounded-md w-full max-w-md shadow-xl">
+            <h2 className="text-xl font-bold mb-4">Edit Category</h2>
+            <input
+              type="text"
+              className="w-full border px-4 py-2 rounded mb-4"
+              value={updatedName}
+              onChange={(e) => setUpdatedName(e.target.value)}
+            />
+            <div className="flex justify-end gap-3">
+              <button
+                onClick={() => setIsModalOpen(false)}
+                className="px-4 py-2 rounded bg-gray-300 hover:bg-gray-400"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleUpdate}
+                className="px-4 py-2 rounded button text-white hover:bg-gray-900"
+              >
+                Update
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

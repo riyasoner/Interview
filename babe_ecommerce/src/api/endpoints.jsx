@@ -7,8 +7,14 @@ const endpoints={
    
     createCategory:"/ecommerce/createCategory",
     getAllCategories:"/ecommerce/getAllCategories",
+    deleteCategory:"/ecommerce/deleteCategory",
+    updateCategory:"/ecommerce/updateCategory",
 
      createSellerProfile:"/ecommerce/createSellerProfile",
+     addProduct:"/ecommerce/createProduct",
+     getAllProducts:"/ecommerce/getAllProducts",
+     deleteProductById:"/ecommerce/deleteProductById",
+     getProductById:"/ecommerce/getProductById"
 }
 
 

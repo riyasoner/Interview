@@ -40,7 +40,7 @@ const handleSubmit = async (e) => {
       } else if (userType === "seller") {
         navigate("/seller/dashboard");
       } else {
-        navigate("/user/home");
+        navigate("/");
       }
     }, 1500);
   } catch (error) {
