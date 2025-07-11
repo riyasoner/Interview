@@ -5,13 +5,14 @@ import useApi from "../../hooks/useApi";
 import endpoints from "../../api/endpoints";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
+import { FaArrowLeft } from "react-icons/fa";
 
 const AddProduct = () => {
     const { post, get } = useApi();
     const userId = localStorage.getItem("userId");
     const userType = localStorage.getItem("userType")
     const [categories, setCategories] = useState([]);
-    const navigate=useNavigate();
+    const navigate = useNavigate();
 
     useEffect(() => {
         const fetchCategories = async () => {
@@ -136,10 +137,10 @@ const AddProduct = () => {
             const response = await post(endpoints.addProduct, formData);
             toast.success(response.message || "Product added successfully");
             resetForm();
-            setTimeout(()=>{
+            setTimeout(() => {
                 navigate(-1)
-                
-            },1500)
+
+            }, 1500)
         } catch (error) {
             toast.error(error.message || "Something went wrong");
         }
@@ -147,6 +148,19 @@ const AddProduct = () => {
 
     return (
         <div className="max-w-5xl mx-auto p-6 bg-white rounded shadow mt-10">
+                  <div className="flex justify-end mb-4">
+              <button
+                onClick={() => navigate(-1)}
+                className="inline-flex items-center gap-2
+                           px-4 py-2 rounded
+                           bg-gray-200 text-gray-700
+                           hover:bg-gray-300 active:bg-gray-400
+                           transition-colors"
+              >
+                <FaArrowLeft size={14} />
+                Back
+              </button>
+            </div>
             <h2 className="text-2xl font-bold mb-6">Add New Product</h2>
 
             <Formik initialValues={initialValues} validationSchema={validationSchema} onSubmit={handleSubmit}>
@@ -179,8 +193,41 @@ const AddProduct = () => {
                             {/* Product Images */}
                             <div>
                                 <label className="block mb-1">Product Images</label>
-                                <input type="file" multiple onChange={(e) => setFieldValue("productImages", [...e.target.files])} className="w-full" />
+                                <input
+                                    type="file"
+                                    accept="image/*"
+                                    onChange={(e) => {
+                                        const file = e.target.files[0];
+                                        if (file) {
+                                            const updated = [...values.productImages, file];
+                                            setFieldValue("productImages", updated);
+                                        }
+                                        e.target.value = null; // Allow same file re-selection
+                                    }}
+                                    className="w-full"
+                                />
+
+                                {values.productImages.length > 0 && (
+                                    <ul className="mt-2 text-sm text-gray-700 list-disc ml-4">
+                                        {values.productImages.map((img, index) => (
+                                            <li key={index} className="flex justify-between items-center">
+                                                {img.name}
+                                                <button
+                                                    type="button"
+                                                    className="ml-2 text-red-600 text-xs"
+                                                    onClick={() => {
+                                                        const updated = values.productImages.filter((_, i) => i !== index);
+                                                        setFieldValue("productImages", updated);
+                                                    }}
+                                                >
+                                                    ❌
+                                                </button>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                )}
                             </div>
+
 
                             {/* Variant Images */}
                             {/* <div>
@@ -266,16 +313,41 @@ const AddProduct = () => {
                                                         <input
                                                             type="file"
                                                             multiple
+                                                            // onChange={(e) => {
+                                                            //     const files = Array.from(e.target.files);
+                                                            //     const updated = [...values.variantImages];
+                                                            //     updated[index] = files;
+                                                            //     setFieldValue("variantImages", updated);
+                                                            // }}
                                                             onChange={(e) => {
-                                                                const files = Array.from(e.target.files);
-                                                                const updated = [...values.variantImages];
-                                                                updated[index] = files;
-                                                                setFieldValue("variantImages", updated);
+                                                                const file = e.target.files[0];
+                                                                if (file) {
+                                                                    const updated = [...values.variantImages];
+                                                                    const existing = updated[index] || []
+                                                                    updated[index] = [...existing, file];
+                                                                    setFieldValue("variantImages", updated)
+                                                                }
+                                                                e.target.value = null
                                                             }}
+
                                                             className="w-full"
                                                         />
                                                         {values.variantImages[index]?.length > 0 && (
-                                                            <p className="text-sm text-gray-600">{values.variantImages[index].length} file(s) selected</p>
+                                                            <ul className="text-sm text-gray-700 list-disc ml-4">
+                                                                {values.variantImages[index].map((img, i) => (
+                                                                    <li key={i}>{img.name}
+                                                                        <button
+                                                                            type="button"
+                                                                            className="ml-2 text-red-600 text-xs"
+                                                                            onClick={()=>{
+                                                                                const updated=values.variantImages.filter((_,i)=>i !==index)
+                                                                                setFieldValue("variantImages",updated)
+                                                                            }}>
+                                                                            ❌
+                                                                        </button></li>
+
+                                                                ))}
+                                                            </ul>
                                                         )}
                                                     </div>
 

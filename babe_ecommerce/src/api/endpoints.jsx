@@ -14,7 +14,11 @@ const endpoints={
      addProduct:"/ecommerce/createProduct",
      getAllProducts:"/ecommerce/getAllProducts",
      deleteProductById:"/ecommerce/deleteProductById",
-     getProductById:"/ecommerce/getProductById"
+     getProductById:"/ecommerce/getProductById",
+     updateVariant:"/ecommerce/updateVariant",
+     deleteVariant:"/ecommerce/deleteVariant",
+     updateProductById:"/ecommerce/updateProductById",
+     getVariantById:"/ecommerce/getVariantById"
 }
 
 

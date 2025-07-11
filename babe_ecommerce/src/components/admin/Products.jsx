@@ -130,7 +130,7 @@ const Products = () => {
                   {/* ✏️ Edit */}
                   <button
                     className="text-yellow-600 hover:text-yellow-800"
-                    onClick={() => navigate(`/admin/product/edit/${product.id}`)}
+                    onClick={() => navigate(`/admin/edit_product/${product.id}`)}
                   >
                     ✏️
                   </button>

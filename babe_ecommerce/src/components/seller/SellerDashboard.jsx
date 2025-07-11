@@ -7,6 +7,9 @@ import Products from './Products';
 import Order from './Order';
 import SellerNavbar from './SellerNavbar';
 import Discount from './Discount';
+import AddProduct from './AddProducts';
+import ViewProducts from './ViewProducts';
+import EditProducts from './EditProducts';
 
 
 function SellerDashboard() {
@@ -32,6 +35,9 @@ function SellerDashboard() {
             <Route path="products" element={<Products />} />
             <Route path="orders" element={<Order />} />
             <Route path="discount" element={<Discount />} />
+               <Route path="add_product" element={<AddProduct/>}/>
+             <Route path="/view_product/:id" element={<ViewProducts/>}/>
+             <Route path="edit_product/:id" element={<EditProducts/>}/>
           
           </Routes>
         </div>

@@ -1,35 +1,62 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { FaEllipsisV } from "react-icons/fa";
 import { FaFileCsv, FaPlus, FaSitemap } from "react-icons/fa";
+import { useNavigate } from "react-router-dom";
+import useApi from "../../hooks/useApi";
+import endpoints from "../../api/endpoints";
+import { confirmAlert } from "react-confirm-alert";
+import { toast } from "react-toastify";
 
 const Products = () => {
-  const categories = [
-    {
-      name: "Shirts",
-      slug: "shirts",
-      status: "active",
-      created: "7/1/2025",
-    },
-    {
-      name: "↳ Formal Shirts",
-      slug: "formal-shirts",
-      status: "active",
-      created: "7/1/2025",
-    },
-  ];
+  const navigate = useNavigate();
+  const [products, setProducts] = useState([])
+  const { get, patch,del } = useApi()
 
-  // Button Click Handlers
-  const handleAddCategory = () => {
-    alert("Add Category clicked");
+  useEffect(() => {
+    fetchProducts()
+  }, [])
+
+
+  const fetchProducts = async () => {
+    try {
+      const response = await get(endpoints.getAllProducts)
+      setProducts(response.data || [])
+
+    } catch (error) {
+      console.log(error.message, "Error in Fetching Products")
+
+    }
+  }
+
+  const handleDelete = async (id) => {
+   
+    try {
+      const response = await del(`${endpoints.deleteProductById}/${id}`);
+      toast.success(response.message || "Product deleted");
+      fetchProducts(); // Refresh list
+    } catch (err) {
+      toast.error(err.message || "Failed to delete product");
+
+    }
+  
+};
+ const handleDeleteClick = (id) => {
+    confirmAlert({
+      title: "Confirm Deletion",
+      message: "Are you sure you want to delete this Category?",
+      buttons: [
+        {
+          label: "Yes",
+          onClick: () => handleDelete(id),
+        },
+        {
+          label: "No",
+        },
+      ],
+    });
   };
 
-  const handleAddSubcategory = () => {
-    alert("Add Subcategory clicked");
-  };
 
-  const handleExport = () => {
-    alert("Export CSV clicked");
-  };
 
   return (
     <div className="p-6 bg-white rounded-xl shadow-lg">
@@ -39,35 +66,26 @@ const Products = () => {
         <p className="text-sm text-gray-500 satosi_regular">Manage your products</p>
       </div>
 
-      {/* Top Action Buttons */}
+
       <div className="flex justify-end gap-3 mb-5 satosi_regular" >
-        {/* <button
-          onClick={handleExport}
-          className="flex items-center gap-2 bg-gray-100 text-sm px-4 py-2 rounded-[10px] hover:bg-gray-200 transition" style={{borderRadius:"10px"}}
-        >
-          <FaFileCsv className="text-gray-600" />
-          Export CSV
-        </button> */}
+
 
         <button
-          onClick={handleAddCategory}
-          className="flex items-center gap-2 bg-purple-800 text-white text-sm px-4 py-2 rounded-[10px] hover:bg-purple-700 transition" style={{borderRadius:"10px",backgroundColor:"var(--purple)"}}
+          onClick={() => {
+            navigate("/seller/add_product")
+
+          }}
+          className="flex items-center gap-2 bg-purple-800 text-white text-sm px-4 py-2 rounded-[10px] hover:bg-purple-700 transition" style={{ borderRadius: "10px", backgroundColor: "var(--purple)" }}
         >
-          <FaPlus style={{borderRadius:"50%",border:"1px solid white",padding:"2px"}} />
+          <FaPlus style={{ borderRadius: "50%", border: "1px solid white", padding: "2px" }} />
           Add Products
         </button>
 
-        {/* <button
-          onClick={handleAddSubcategory}
-          className="flex items-center gap-2 bg-gray-100 text-sm px-4 py-2 rounded-[10px] hover:bg-gray-200 transition" style={{borderRadius:"10px"}}
-        >
-          <FaSitemap className="text-gray-600" />
-          Add Subcategory
-        </button> */}
+
       </div>
 
 
-      {/* Categories Table */}
+
       <div className="overflow-x-auto">
         <table className="min-w-full text-sm border border-gray-200 rounded-lg overflow-hidden">
           <thead className="bg-gray-100">
@@ -80,25 +98,55 @@ const Products = () => {
             </tr>
           </thead>
           <tbody>
-            {categories.map((cat, index) => (
+            {products.map((product, index) => (
               <tr
                 key={index}
                 className="border-t hover:bg-gray-50 transition duration-200"
               >
-                <td className="px-4 py-3">{cat.name}</td>
-                <td className="px-4 py-3">{cat.slug}</td>
-                <td className="px-4 py-3 capitalize text-green-600 font-semibold">
-                  {cat.status}
+                <td className="px-4 py-3">{product.title}</td>
+                <td className="px-4 py-3">{product.slug}</td>
+                <td
+                  className={`px-4 py-3 capitalize font-semibold ${product.status === "active" ? "text-green-600" : "text-red-600"
+                    }`}
+                >
+                  {product.status}
                 </td>
-                <td className="px-4 py-3">{cat.created}</td>
                 <td className="px-4 py-3">
-                  <button className="p-1 rounded hover:bg-gray-200">
-                    <FaEllipsisV className="text-gray-500 cursor-pointer" />
+                  {new Date(product.createdAt).toLocaleDateString("en-IN", {
+                    day: "2-digit",
+                    month: "short",
+                    year: "numeric",
+                  })}
+                </td>
+                <td className="px-4 py-3 flex gap-2 items-center">
+                  {/* 👁️ View */}
+                  <button
+                    className="text-blue-600 hover:text-blue-800"
+                    onClick={() => navigate(`/seller/view_product/${product.id}`)}
+                  >
+                    👁️
+                  </button>
+
+                  {/* ✏️ Edit */}
+                  <button
+                    className="text-yellow-600 hover:text-yellow-800"
+                    onClick={() => navigate(`/seller/edit_product/${product.id}`)}
+                  >
+                    ✏️
+                  </button>
+
+                  {/* 🗑️ Delete */}
+                  <button
+                    className="text-red-600 hover:text-red-800"
+                    onClick={() => handleDeleteClick(product.id)}
+                  >
+                    🗑️
                   </button>
                 </td>
               </tr>
             ))}
           </tbody>
+
         </table>
       </div>
     </div>

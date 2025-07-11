@@ -14,6 +14,7 @@ import AddCategory from './AddCategory';
 import AddSubCategories from './AddSubCategories';
 import AddProducts from './AddProducts';
 import ViewProducts from './ViewProducts';
+import EditProducts from './EditProducts';
 
 function AdminDashboard() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
@@ -46,6 +47,7 @@ function AdminDashboard() {
              <Route path="add_sub_category" element={<AddSubCategories/>}/>
              <Route path="add_product" element={<AddProducts/>}/>
              <Route path="/view_product/:id" element={<ViewProducts/>}/>
+             <Route path="edit_product/:id" element={<EditProducts/>}/>
           </Routes>
         </div>
       </div>
