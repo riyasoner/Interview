@@ -18,7 +18,11 @@ const endpoints={
      updateVariant:"/ecommerce/updateVariant",
      deleteVariant:"/ecommerce/deleteVariant",
      updateProductById:"/ecommerce/updateProductById",
-     getVariantById:"/ecommerce/getVariantById"
+     getVariantById:"/ecommerce/getVariantById",
+     addToCart:"/ecommerce/addToCart",
+     addToWishlist:"/ecommerce/addToWishlist",
+     getWishlistByUser:"/ecommerce/getWishlistByUser",
+     removeFromWishlist:"/ecommerce/removeFromWishlist"
 }
 
 

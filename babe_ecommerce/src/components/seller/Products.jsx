@@ -6,11 +6,14 @@ import useApi from "../../hooks/useApi";
 import endpoints from "../../api/endpoints";
 import { confirmAlert } from "react-confirm-alert";
 import { toast } from "react-toastify";
+import { AiOutlineEye } from "react-icons/ai";
+import { FiEdit, FiCopy } from "react-icons/fi";
+import { MdDeleteOutline } from "react-icons/md";
 
 const Products = () => {
   const navigate = useNavigate();
   const [products, setProducts] = useState([])
-  const { get, patch,del } = useApi()
+  const { get, patch, del } = useApi()
 
   useEffect(() => {
     fetchProducts()
@@ -29,7 +32,7 @@ const Products = () => {
   }
 
   const handleDelete = async (id) => {
-   
+
     try {
       const response = await del(`${endpoints.deleteProductById}/${id}`);
       toast.success(response.message || "Product deleted");
@@ -38,9 +41,9 @@ const Products = () => {
       toast.error(err.message || "Failed to delete product");
 
     }
-  
-};
- const handleDeleteClick = (id) => {
+
+  };
+  const handleDeleteClick = (id) => {
     confirmAlert({
       title: "Confirm Deletion",
       message: "Are you sure you want to delete this Category?",
@@ -72,7 +75,7 @@ const Products = () => {
 
         <button
           onClick={() => {
-            navigate("/seller/add_product")
+            navigate("/admin/add_product")
 
           }}
           className="flex items-center gap-2 bg-purple-800 text-white text-sm px-4 py-2 rounded-[10px] hover:bg-purple-700 transition" style={{ borderRadius: "10px", backgroundColor: "var(--purple)" }}
@@ -93,6 +96,7 @@ const Products = () => {
               <th className="px-4 py-3 text-left font-medium text-gray-600">Name</th>
               <th className="px-4 py-3 text-left font-medium text-gray-600">Slug</th>
               <th className="px-4 py-3 text-left font-medium text-gray-600">Status</th>
+              <th className="px-4 py-3 text-left font-medium text-gray-600">Link</th>
               <th className="px-4 py-3 text-left font-medium text-gray-600">Created</th>
               <th className="px-4 py-3 text-left font-medium text-gray-600">Actions</th>
             </tr>
@@ -111,6 +115,20 @@ const Products = () => {
                 >
                   {product.status}
                 </td>
+
+                <td className="px-4 py-3 flex items-center gap-2">
+                  <span className="truncate max-w-[150px]">{product?.shareableLink}</span>
+
+                  <button
+                    className="text-gray-600 hover:text-black"
+                    onClick={() => {
+                      navigator.clipboard.writeText(product?.shareableLink);
+                      toast.success("Link copied to clipboard!");
+                    }}
+                  >
+                    <FiCopy size={18} />
+                  </button>
+                </td>
                 <td className="px-4 py-3">
                   {new Date(product.createdAt).toLocaleDateString("en-IN", {
                     day: "2-digit",
@@ -119,28 +137,28 @@ const Products = () => {
                   })}
                 </td>
                 <td className="px-4 py-3 flex gap-2 items-center">
-                  {/* 👁️ View */}
+                  {/* View */}
                   <button
                     className="text-blue-600 hover:text-blue-800"
-                    onClick={() => navigate(`/seller/view_product/${product.id}`)}
+                    onClick={() => navigate(`/admin/view_product/${product.id}`)}
                   >
-                    👁️
+                    <AiOutlineEye size={18} />   {/* size prop optional */}
                   </button>
 
-                  {/* ✏️ Edit */}
+                  {/* Edit */}
                   <button
                     className="text-yellow-600 hover:text-yellow-800"
-                    onClick={() => navigate(`/seller/edit_product/${product.id}`)}
+                    onClick={() => navigate(`/admin/edit_product/${product.id}`)}
                   >
-                    ✏️
+                    <FiEdit size={18} />
                   </button>
 
-                  {/* 🗑️ Delete */}
+                  {/* Delete */}
                   <button
                     className="text-red-600 hover:text-red-800"
                     onClick={() => handleDeleteClick(product.id)}
                   >
-                    🗑️
+                    <MdDeleteOutline size={18} />
                   </button>
                 </td>
               </tr>
