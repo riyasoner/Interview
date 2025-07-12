@@ -8,7 +8,7 @@ const HeroSection = () => {
     {/* Text Area */}
     <div className="w-full lg:w-1/2 text-start">
       <h1
-        className="font-extrabold text-black leading-tight mb-6 text-[4rem] md:text-[3rem] lg:text-[4rem]"
+        className="font-extrabold  leading-tight mb-6 text-[4rem] md:text-[3rem] lg:text-[4rem]"
         style={{ fontFamily: "IntegralCF, sans-serif",fontSize:"4rem" }}
       >
         FIND CLOTHES <br />
@@ -26,7 +26,7 @@ const HeroSection = () => {
 
       <div className="flex justify-center lg:justify-start">
         <button
-          className="bg-black text-white px-6 py-3 rounded-full hover:bg-gray-800 transition"
+          className=" px-6 py-3 rounded-full  transition button"
           style={{ height: "4rem", width: "15rem", borderRadius: "5rem" }}
         >
           Shop Now

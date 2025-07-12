@@ -1,9 +1,58 @@
-import React from 'react'
+import React, { useState } from 'react';
+import Sidebar from '../../layout/Sidebar';
+import { Routes, Route } from 'react-router-dom';
+
+import DashboardHome from './DashboardHome';
+import Products from './Products';
+import Orders from './Orders';
+import Users from './Users';
+import Categories from './Categories';
+import AdminNavbar from './AdminNavbar';
+import Support from './Support';
+import Seller from './Seller';
+import AddCategory from './AddCategory';
+import AddSubCategories from './AddSubCategories';
+import AddProducts from './AddProducts';
+import ViewProducts from './ViewProducts';
+import EditProducts from './EditProducts';
 
 function AdminDashboard() {
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+
   return (
-    <div>AdminDashboard</div>
-  )
+    <div className="flex bg-gray-100 min-h-screen">
+      {/* Sidebar Fixed */}
+      <Sidebar userType="admin" isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} />
+
+      {/* Main Content Area */}
+      <div
+        className={`flex-1 transition-all duration-300 ${
+          isSidebarOpen ? 'ml-64' : 'ml-16'
+        } flex flex-col min-h-screen `}
+      >
+        <AdminNavbar />
+
+        {/* Page Content */}
+        <div className="flex-1 overflow-y-auto p-4">
+          <Routes>
+            <Route index element={<DashboardHome />} />
+            <Route path="dashboard" element={<DashboardHome />} />
+            <Route path="products" element={<Products />} />
+            <Route path="orders" element={<Orders />} />
+            <Route path="users" element={<Users />} />
+            <Route path="categories" element={<Categories />} />
+            <Route path="support" element={<Support/>}/>
+            <Route path="seller" element={<Seller/>}/>
+            <Route path="add_category" element={<AddCategory/>}/>
+             <Route path="add_sub_category" element={<AddSubCategories/>}/>
+             <Route path="add_product" element={<AddProducts/>}/>
+             <Route path="/view_product/:id" element={<ViewProducts/>}/>
+             <Route path="edit_product/:id" element={<EditProducts/>}/>
+          </Routes>
+        </div>
+      </div>
+    </div>
+  );
 }
 
-export default AdminDashboard
+export default AdminDashboard;

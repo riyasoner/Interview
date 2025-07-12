@@ -1,6 +1,9 @@
 import React from "react";
+import { Link, useNavigate } from "react-router-dom";
 
 const Footer = () => {
+    const navigate=useNavigate()
+    const userId=localStorage.getItem("userId")
     return (
         <footer className="bg-white text-black px-6 lg:px-20 pt-12 pb-6">
             {/* Footer Main Content */}
@@ -39,6 +42,13 @@ const Footer = () => {
                             <li>Features</li>
                             <li>Works</li>
                             <li>Career</li>
+                            <li className="cursor-pointer" onClick={()=>{
+                                if(userId){
+                                   navigate("/become_seller", { state: { userId } });
+                                }else{
+                                    navigate("/signup")
+                                }
+                                }}>  Become a Seller</li>
                         </ul>
                     </div>
                     <div>

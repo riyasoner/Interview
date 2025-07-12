@@ -7,6 +7,10 @@ import "./App.css"
 import AdminDashboard from './components/admin/AdminDashboard'
 import SellerDashboard from './components/seller/SellerDashboard'
 import UserDashboard from './components/user/UserDashboard'
+import Profile from './layout/Profile'
+import ForgotPassword from './auth/ForgotPassword'
+import ResetPassword from './auth/ResetPassword'
+import BecomerSeller from './layout/BecomerSeller'
 
 function App() {
   return (
@@ -16,17 +20,21 @@ function App() {
           <ToastContainer/>
 
           <Routes>
-            <Route path='/' element={<Login/>}/>
+            <Route path='/login' element={<Login/>}/>
             <Route path="/signup" element={<Signup/>}/>
+            <Route path='/forgot_password' element={<ForgotPassword/>}/>
+            <Route path="/profile" element={<Profile/>}/>
+            <Route path="/resetPassword" element={<ResetPassword/>}/>
+            <Route path="/become_seller" element={<BecomerSeller/>}/>
             {/* Admin seller Dashboard */}
 
             <Route path="/admin/*" element={<AdminDashboard/>}/>
             <Route path="/seller/*" element={<SellerDashboard/>}/>
-            <Route path="/user/*" element={<UserDashboard/>}/>
+            <Route path="/*" element={<UserDashboard/>}/>
           </Routes>
         </div>
-      </div>
-
+      </div> 
+      
     </div>
   )
 }
