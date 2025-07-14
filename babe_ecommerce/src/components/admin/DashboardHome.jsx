@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { FaDollarSign, FaUsers, FaShoppingCart, FaBoxOpen } from 'react-icons/fa';
 import {
   LineChart,
@@ -9,37 +9,10 @@ import {
   CartesianGrid,
   ResponsiveContainer,
 } from 'recharts';
+import useApi from '../../hooks/useApi';
+import endpoints from '../../api/endpoints';
 
-const metrics = [
-  {
-    title: 'Total Revenue',
-    value: '$425.22',
-    icon: <FaDollarSign className="text-green-500 text-2xl" />,
-    change: '+100.0%',
-    description: 'Platform-wide revenue',
-  },
-  {
-    title: 'Total Users',
-    value: '3',
-    icon: <FaUsers className="text-green-500 text-2xl" />,
-    change: '+100.0%',
-    description: 'Sellers and customers',
-  },
-  {
-    title: 'Total Orders',
-    value: '1',
-    icon: <FaShoppingCart className="text-green-500 text-2xl" />,
-    change: '+100.0%',
-    description: 'Orders across platform',
-  },
-  {
-    title: 'Total Products',
-    value: '1',
-    icon: <FaBoxOpen className="text-green-500 text-2xl" />,
-    change: '+100.0%',
-    description: 'Active products',
-  },
-];
+
 
 const revenueData = [
   { month: 'Jan', revenue: 100 },
@@ -58,17 +31,89 @@ const topSellers = [
   },
 ];
 
-const latestActivities = [
-  {
-    name: 'Riya Soner',
-    type: 'seller',
-    action: 'Added a new product',
-    product: 'Product: sd',
-    time: '2025-07-08',
-  },
-];
+
 
 function DashboardHome() {
+
+
+
+  const { get } = useApi()
+  const [stats, setStats] = useState(null)
+  const [latestActivity, setLatestActivity] = useState([])
+  const [topSeller, setTopSeller] = useState([])
+
+  useEffect(() => {
+    fetchStats();
+    fetchLatestActivity();
+    fetchTopSeller();
+
+  }, [])
+
+  const fetchStats = async () => {
+    try {
+      const response = await get(endpoints.getAdminDashboardStats);
+      setStats(response.data || {})
+
+    } catch (error) {
+      console.log("Error in fetching Stats")
+
+    }
+  }
+
+  const fetchLatestActivity = async () => {
+    try {
+      const response = await get(endpoints.getLatestActivity);
+      setLatestActivity(response.data || [])
+
+    } catch (error) {
+      console.log("Error in fetching Latest Activity")
+
+    }
+  }
+
+  const fetchTopSeller = async () => {
+    try {
+      const response = await get(endpoints.getTopSeller);
+      setTopSeller(response.data || [])
+
+    } catch (error) {
+      console.log("Error in fetching Top Seller")
+
+    }
+  }
+
+  const metrics = [
+    {
+      title: 'Total Revenue',
+      value: stats?.totalRevenue || 0,
+      icon: <FaDollarSign className="text-green-500 text-2xl" />,
+      change: '+100.0%',
+      description: 'Platform-wide revenue',
+    },
+    {
+      title: 'Total Users',
+      value: stats?.totalUsers || 0,
+      icon: <FaUsers className="text-green-500 text-2xl" />,
+      change: '+100.0%',
+      description: 'Sellers and customers',
+    },
+    {
+      title: 'Total Orders',
+      value: stats?.totalOrders || 0,
+      icon: <FaShoppingCart className="text-green-500 text-2xl" />,
+      change: '+100.0%',
+      description: 'Orders across platform',
+    },
+    {
+      title: 'Total Products',
+      value: stats?.totalProducts || 0,
+      icon: <FaBoxOpen className="text-green-500 text-2xl" />,
+      change: '+100.0%',
+      description: 'Active products',
+    },
+  ];
+
+
   return (
     <div className="p-6">
       <div className="mb-6">
@@ -123,49 +168,88 @@ function DashboardHome() {
         </ResponsiveContainer>
       </div>
 
-      {/* Latest Activities & Top Sellers */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Latest Activities */}
-        <div className="bg-white p-6 rounded-lg shadow-md border border-gray-100">
-          <h3 className="text-lg font-bold mb-4">Latest Activities</h3>
-          <ul className="space-y-4">
-            {latestActivities.map((activity, idx) => (
-              <li key={idx} className="flex items-start justify-between">
-                <div>
-                  <p className="font-semibold">{activity.name} <span className="text-xs text-purple-600">({activity.type})</span></p>
-                  <p className="text-gray-600 text-sm">{activity.action}</p>
-                  <p className="text-gray-400 text-xs">{activity.product}</p>
-                </div>
-                <span className="text-gray-400 text-sm">{activity.time}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
+<div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  {/* Latest Activities */}
+  <div>
+    <div className="bg-white p-6 rounded-lg shadow-md border border-gray-100">
+      <h3 className="text-lg font-bold mb-4">Latest Activities</h3>
+      <ul className="space-y-4">
+        {latestActivity.length === 0 ? (
+          <div>No activity found</div>
+        ) : (
+          latestActivity.map((activity, idx) => (
+            <li key={idx} className="flex items-start justify-between">
+              <div>
+                <p className="font-semibold capitalize">
+                  {activity.type}
+                  <span className="text-xs text-purple-600 ml-2">
+                    ({activity.type === "product" ? "Product Update" : "User Update"})
+                  </span>
+                </p>
+                <p className="text-gray-600 text-sm">{activity.message}</p>
+              </div>
+              <span className="text-gray-400 text-xs">
+                {new Date(activity.time).toLocaleDateString("en-IN", {
+                  day: "2-digit",
+                  month: "short",
+                  year: "numeric",
+                })}
+              </span>
+            </li>
+          ))
+        )}
+      </ul>
+    </div>
+  </div>
 
-        {/* Top Sellers */}
-        <div className="bg-white p-6 rounded-lg shadow-md border border-gray-100">
-          <h3 className="text-lg font-bold mb-4">Top Sellers</h3>
-          <ul className="space-y-4">
-            {topSellers.map((seller, idx) => (
-              <li key={idx}>
-                <div className="flex justify-between items-center">
+  {/* Top Sellers */}
+  <div>
+    <div className="bg-white p-6 rounded-lg shadow-md border border-gray-100">
+      <h3 className="text-lg font-bold mb-4">Top Sellers</h3>
+      <ul className="space-y-4">
+        {topSeller.length === 0 ? (
+          <div>Not Found</div>
+        ) : (
+          topSeller.map((item, idx) => (
+            <li key={idx}>
+              <div className="flex justify-between items-center">
+                <div className="flex items-center gap-3">
+                  <img
+                    src={`http://69.62.83.243:7575/${item.seller.profileImage}`}
+                    alt={item.seller.fullName}
+                    className="w-10 h-10 rounded-full object-cover border"
+                  />
                   <div>
-                    <p className="font-semibold">{seller.name}</p>
-                    <p className="text-gray-500 text-sm">{seller.seller}</p>
-                  </div>
-                  <div className="text-right">
-                    <p className="font-semibold">{seller.amount}</p>
-                    <p className="text-green-600 text-sm">{seller.sales} sale{seller.sales > 1 ? 's' : ''}</p>
+                    <p className="font-semibold">{item.seller.fullName}</p>
+                    <p className="text-gray-500 text-sm">{item.seller.email}</p>
                   </div>
                 </div>
-                <div className="bg-green-100 h-2 rounded mt-2">
-                  <div className="bg-green-500 h-2 rounded" style={{ width: `${Math.min(100, seller.sales * 100)}%` }}></div>
+
+                <div className="text-right">
+                  <p className="font-semibold">₹{item.totalEarnings}</p>
+                  <p className="text-green-600 text-sm">
+                    {item.totalPayments} sale{item.totalPayments > 1 ? "s" : ""}
+                  </p>
                 </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
+              </div>
+
+              <div className="bg-green-100 h-2 rounded mt-2">
+                <div
+                  className="bg-green-500 h-2 rounded"
+                  style={{
+                    width: `${Math.min(100, item.totalPayments * 100)}%`,
+                  }}
+                ></div>
+              </div>
+            </li>
+          ))
+        )}
+      </ul>
+    </div>
+  </div>
+</div>
+
+
     </div>
   );
 }

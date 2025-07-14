@@ -31,6 +31,7 @@ const Sidebar = ({ userType, isOpen, setIsOpen }) => {
     { name: "Orders", icon: <FaShoppingCart />, path: "/admin/orders" },
     { name: "Users", icon: <FaUsers />, path: "/admin/users" },
     { name: "Seller", icon: <FaUsers />, path: "/admin/seller" },
+   { name: "Discount", icon: <FaPercent />, path: "/admin/discount" },
     { name: "Logout", icon: <FaSignOutAlt />, path: "/logout" },
   ];
 

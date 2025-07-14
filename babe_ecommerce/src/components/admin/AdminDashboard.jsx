@@ -15,6 +15,10 @@ import AddSubCategories from './AddSubCategories';
 import AddProducts from './AddProducts';
 import ViewProducts from './ViewProducts';
 import EditProducts from './EditProducts';
+import Discount from './Discount';
+import CreateDiscount from './CreateDiscount';
+import EditDiscount from './EditDiscount';
+import CreateTicket from './CreateTicket';
 
 function AdminDashboard() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
@@ -46,8 +50,12 @@ function AdminDashboard() {
             <Route path="add_category" element={<AddCategory/>}/>
              <Route path="add_sub_category" element={<AddSubCategories/>}/>
              <Route path="add_product" element={<AddProducts/>}/>
-             <Route path="/view_product/:id" element={<ViewProducts/>}/>
+             <Route path="view_product/:id" element={<ViewProducts/>}/>
              <Route path="edit_product/:id" element={<EditProducts/>}/>
+             <Route path="discount" element={<Discount/>}/>
+             <Route path="create_discount"  element={<CreateDiscount/>}/>
+             <Route path="edit_discount/:id" element={<EditDiscount/>}/>
+             <Route path="create_ticket" element={<CreateTicket/>}/>
           </Routes>
         </div>
       </div>
