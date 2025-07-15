@@ -4,6 +4,7 @@ const endpoints={
     login:"/ecommerce/login",
     forgetPassword:"/ecommerce/forgetPassword",
     resetPassword:"/ecommerce/resetPassword",
+
    
     createCategory:"/ecommerce/createCategory",
     getAllCategories:"/ecommerce/getAllCategories",
@@ -19,10 +20,11 @@ const endpoints={
      deleteVariant:"/ecommerce/deleteVariant",
      updateProductById:"/ecommerce/updateProductById",
      getVariantById:"/ecommerce/getVariantById",
-     addToCart:"/ecommerce/addToCart",
-     addToWishlist:"/ecommerce/addToWishlist",
-     getWishlistByUser:"/ecommerce/getWishlistByUser",
-     removeFromWishlist:"/ecommerce/removeFromWishlist"
+
+    
+
+
+     
 }
 
 
