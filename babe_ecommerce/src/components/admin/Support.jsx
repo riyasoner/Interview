@@ -5,19 +5,53 @@ import useApi from "../../hooks/useApi";
 import endpoints from "../../api/endpoints";
 import { confirmAlert } from "react-confirm-alert";
 
-const statsTemplate = [
-  { title: "Total Tickets", count: 0, change: "0.0%" },
-  { title: "Open Tickets", count: 0, change: "0.0%" },
-  { title: "In Progress", count: 0, change: "0.0%" },
-  { title: "Closed Tickets", count: 0, change: "0.0%" },
-];
+
 
 function Support() {
   const [tickets, setTickets] = useState([]);
   const [filters, setFilters] = useState({ status: "", priority: "" });
-  const [stats, setStats] = useState(statsTemplate);
+  const [stats, setStats] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
+
+  // useEffect(()=>{
+  //   fetchStats();
+
+  // },[])
+   
+  // const fetchStats=async()=>{
+  //   try {
+  //     const response=await get(endpoints.getSupportTicketSummary);
+  //     setStats(response.data)
+      
+  //   } catch (error) {
+  //     console.log("Error in fetching Stats",error)
+  //   }
+  // }
+
+    useEffect(() => {
+    const fetchStats = async () => {
+      try {
+        const res = await get(endpoints.getSupportTicketSummary);
+        const d = res.data || {};
+
+      
+        setStats([
+          { title: "Total Tickets", count: d.totalTickets ?? 0, change: "0.0%" },
+          { title: "Open",         count: d.openTickets ?? 0,  change: "0.0%" },
+          { title: "In Progress",  count: d.inProgressTickets ?? 0, change: "0.0%" },
+          { title: "Resolved",     count: d.resolvedTickets ?? 0,  change: "0.0%" },
+          { title: "Closed",       count: d.closedTickets ?? 0,    change: "0.0%" },
+        ]);
+      } catch (error) {
+        console.error("Error in fetching stats:", error);
+      }
+    };
+
+    fetchStats();
+  }, []);
+
+ 
 
   // -------- status‑modal state --------
   const [statusModal, setStatusModal] = useState({
@@ -91,6 +125,13 @@ function Support() {
       ],
     });
   };
+
+  const statsTemplate = [
+  { title: "Total Tickets", count: 0, change: "0.0%" },
+  { title: "Open Tickets", count: 0, change: "0.0%" },
+  { title: "In Progress", count: 0, change: "0.0%" },
+  { title: "Closed Tickets", count: 0, change: "0.0%" },
+];
 
   return (
     <div className="p-6 bg-white rounded-lg shadow-sm satosi_regular">

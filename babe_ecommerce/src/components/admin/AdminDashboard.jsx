@@ -19,6 +19,9 @@ import Discount from './Discount';
 import CreateDiscount from './CreateDiscount';
 import EditDiscount from './EditDiscount';
 import CreateTicket from './CreateTicket';
+import Shipping from './Shipping';
+import AddShipping from './AddShipping';
+import EditShipping from './EditShipping';
 
 function AdminDashboard() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
@@ -56,6 +59,9 @@ function AdminDashboard() {
              <Route path="create_discount"  element={<CreateDiscount/>}/>
              <Route path="edit_discount/:id" element={<EditDiscount/>}/>
              <Route path="create_ticket" element={<CreateTicket/>}/>
+             <Route path="shipping" element={<Shipping/>}/>
+             <Route path="create_shipping" element={<AddShipping/>}/>
+             <Route path="edit_shipping" element={<EditShipping/>}/>
           </Routes>
         </div>
       </div>

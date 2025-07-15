@@ -1,30 +1,70 @@
 import React from "react"
-const endpoints={
-    registration:"/ecommerce/registration",
-    login:"/ecommerce/login",
-    forgetPassword:"/ecommerce/forgetPassword",
-    resetPassword:"/ecommerce/resetPassword",
+const endpoints = {
+    registration: "/ecommerce/registration",
+    login: "/ecommerce/login",
+    forgetPassword: "/ecommerce/forgetPassword",
+    resetPassword: "/ecommerce/resetPassword",
 
-   
-    createCategory:"/ecommerce/createCategory",
-    getAllCategories:"/ecommerce/getAllCategories",
-    deleteCategory:"/ecommerce/deleteCategory",
-    updateCategory:"/ecommerce/updateCategory",
 
-     createSellerProfile:"/ecommerce/createSellerProfile",
-     addProduct:"/ecommerce/createProduct",
-     getAllProducts:"/ecommerce/getAllProducts",
-     deleteProductById:"/ecommerce/deleteProductById",
-     getProductById:"/ecommerce/getProductById",
-     updateVariant:"/ecommerce/updateVariant",
-     deleteVariant:"/ecommerce/deleteVariant",
-     updateProductById:"/ecommerce/updateProductById",
-     getVariantById:"/ecommerce/getVariantById",
+    createCategory: "/ecommerce/createCategory",
+    getAllCategories: "/ecommerce/getAllCategories",
+    deleteCategory: "/ecommerce/deleteCategory",
+    updateCategory: "/ecommerce/updateCategory",
+
+    createSellerProfile: "/ecommerce/createSellerProfile",
+    addProduct: "/ecommerce/createProduct",
+    getAllProducts: "/ecommerce/getAllProducts",
+    deleteProductById: "/ecommerce/deleteProductById",
+    getProductById: "/ecommerce/getProductById",
+    updateVariant: "/ecommerce/updateVariant",
+    deleteVariant: "/ecommerce/deleteVariant",
+    updateProductById: "/ecommerce/updateProductById",
+    getVariantById: "/ecommerce/getVariantById",
+
+
+    addToCart: "/ecommerce/addToCart",
+    getCartByUser: "/ecommerce/getCartByUser",
+    updateCartItem: "/ecommerce/updateCartItem",
+    removeCartItem: "/ecommerce/removeCartItem",
+    addToWishlist: "/ecommerce/addToWishlist",
+    getWishlistByUser: "/ecommerce/getWishlistByUser",
+    removeFromWishlist: "/ecommerce/removeFromWishlist",
+    getAdminDashboardStats: "/ecommerce/getAdminDashboardStats",
+    getTopSeller: "/ecommerce/getTopSellers",
+    getLatestActivity: "/ecommerce/getLatestActivity",
+    createCoupon: "/ecommerce/createCoupon",
+    getAllCoupons: "/ecommerce/getAllCoupons",
+    getCouponById: "/ecommerce/getCouponById",
+    updateCoupon: "/ecommerce/updateCoupon",
+    deleteCoupon: "/ecommerce/deleteCoupon",
+    createTicket: "/ecommerce/createTicket",
+    getAllTickets: "/ecommerce/getAllTickets",
+    updateTicketStatus: "/ecommerce/updateTicketStatus",
+    getSupportTicketSummary: "/ecommerce/getSupportTicketSummary",
+    getAllUsers: "/ecommerce/getAllUsers",
+    getUserSummary:"/ecommerce/getUserSummary",
+
+
+    createShippingFee:"/ecommerce/createShippingFee",
+    getAllShippingFees:"/ecommerce/getAllShippingFees",
+    updateShippingFee:"/ecommerce/updateShippingFee",
+    deleteShippingFee:"/ecommerce/deleteShippingFee",
+    getShippingFeeById:"/ecommerce/getShippingFeeById",
+
+    applyCoupon:"/ecommerce/applyCoupon"
+
 
     
 
 
-     
+
+
+
+
+
+
+
+
 }
 
 

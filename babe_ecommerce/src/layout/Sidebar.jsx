@@ -11,6 +11,7 @@ import {
   FaUserShield,
   FaPercent,
   FaSatellite,
+  FaTruck,
 } from "react-icons/fa";
 
 const Sidebar = ({ userType, isOpen, setIsOpen }) => {
@@ -31,6 +32,8 @@ const Sidebar = ({ userType, isOpen, setIsOpen }) => {
     { name: "Orders", icon: <FaShoppingCart />, path: "/admin/orders" },
     { name: "Users", icon: <FaUsers />, path: "/admin/users" },
     { name: "Seller", icon: <FaUsers />, path: "/admin/seller" },
+     { name: "Shipping", icon: <FaTruck />, path: "/admin/shipping" },
+
    { name: "Discount", icon: <FaPercent />, path: "/admin/discount" },
     { name: "Logout", icon: <FaSignOutAlt />, path: "/logout" },
   ];

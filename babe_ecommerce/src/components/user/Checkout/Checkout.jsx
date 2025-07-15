@@ -1,12 +1,18 @@
 import React, { useState } from "react";
 import Navbar from "../../../layout/Navbar";
 import Footer from "../../../layout/Footer";
+import { useLocation } from "react-router-dom";
 
-const steps = ["Cart Review", "Address Information", "Payment & Confirmation"];
+
 
 const Checkout = () => {
+
+const steps = ["Cart Review", "Address Information", "Payment & Confirmation"];
     const [currentStep, setCurrentStep] = useState(0);
     const [showNewAddress, setShowNewAddress] = useState(false)
+    const {state}=useLocation();
+    const cartItems=state?.cartItems;
+    console.log("Cart Items",cartItems)
     const goNext = () => {
         if (currentStep < steps.length - 1) setCurrentStep(currentStep + 1);
     };

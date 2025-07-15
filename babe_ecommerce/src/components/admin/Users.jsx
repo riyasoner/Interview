@@ -1,39 +1,153 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { FaUser, FaEdit, FaTrash, FaSearch, FaFilter } from "react-icons/fa";
 import { FiPlus } from "react-icons/fi";
+import useApi from "../../hooks/useApi";
+import endpoints from "../../api/endpoints";
+import { FaUsers, FaUserPlus, FaStore, FaCheckCircle } from "react-icons/fa";
 
-const dummyUsers = [
-  { id: 1, name: "Riya Soner", email: "admin@gmail.com", role: "admin" },
-  { id: 2, name: "Riya Soner", email: "riyasoner1@gmail.com", role: "seller" },
-  { id: 3, name: "Riya Soner", email: "riyauser@gmail.com", role: "user" },
-];
+
+const LIMIT = 10;           
 
 function Users() {
+  const { get } = useApi();
+
+  // ─────────── state ───────────
+  const [users, setUsers] = useState([]);
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("All");
+  const [stats,setStats]=useState(null)
 
-  const filteredUsers = dummyUsers.filter((user) => {
-    const matchSearch = user.name.toLowerCase().includes(search.toLowerCase());
-    const matchRole = roleFilter === "All" || user.role === roleFilter;
-    return matchSearch && matchRole;
+
+
+  const [pagination, setPagination] = useState({
+    total: 0,
+    currentPage: 1,
+    totalPages: 1,
+    limit: LIMIT,
+
   });
+  
+
+  // ─────────── data fetcher ───────────
+  const fetchUsers = async ({ page = 1, searchText = "", role = "All" } = {}) => {
+    try {
+      const params = new URLSearchParams();
+      params.append("page", page);
+      params.append("limit", LIMIT);
+      if (searchText) params.append("search", searchText.trim());
+      if (role !== "All") params.append("role", role);
+
+      const res = await get(`${endpoints.getAllUsers}?${params.toString()}`);
+
+      setUsers(res.data || []);
+      setPagination(res.pagination || { total: 0, currentPage: 1, totalPages: 1, limit: LIMIT });
+    } catch (err) {
+      console.error("Error fetching users ➜", err);
+    }
+  };
+
+  // initial load
+  useEffect(() => {
+    fetchUsers();
+    fetchStats();
+  }, []);
+
+  const fetchStats=async()=>{
+    try {
+      const response=await get(endpoints.getUserSummary)
+      setStats(response.data || {})
+      
+    } catch (error) {
+      console.log("Error in fetching stats ",error)
+      
+    }
+  }
+
+  // debounce search (300 ms)
+  useEffect(() => {
+    const id = setTimeout(() => fetchUsers({ page: 1, searchText: search, role: roleFilter }), 300);
+    return () => clearTimeout(id);
+   
+  }, [search]);
+
+  // refetch when role filter changes
+  useEffect(() => {
+    fetchUsers({ page: 1, searchText: search, role: roleFilter });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [roleFilter]);
+
+  // page change handler
+  const goToPage = (p) => {
+    if (p > 0 && p <= pagination.totalPages && p !== pagination.currentPage) {
+      fetchUsers({ page: p, searchText: search, role: roleFilter });
+    }
+  };
 
   return (
     <div className="p-6">
+              {stats && (
+    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+      {[
+        {
+          title: "Total Users",
+          count: stats.totalUsers ?? 0,
+          icon: <FaUsers className="text-purple" />,
+        },
+        {
+          title: "New Users",
+          count: stats.newUsers ?? 0,
+          icon: <FaUserPlus className="text-purple" />,
+        },
+        {
+          title: "Active Sellers",
+          count: stats.activeSellers ?? 0,
+          icon: <FaStore className="text-purple" />,
+        },
+        {
+          title: "Verified Users",
+          count: stats.verifiedUsers ?? 0,
+          icon: <FaCheckCircle className="text-purple" />,
+        },
+      ].map((item, idx) => (
+        <div
+          key={idx}
+          className="rounded-lg border p-4 shadow-sm bg-white flex justify-between items-center"
+        >
+          <div>
+            <h4 className="text-sm text-gray-600 satosi_light">{item.title}</h4>
+            <p className="text-xl font-bold">{item.count}</p>
+          </div>
+          <div className="w-8 h-8 bg-red-100 rounded-full flex items-center justify-center">
+            {item.icon}
+          </div>
+        </div>
+      ))}
+    </div>
+  )}
       {/* Header */}
       <div className="flex justify-between items-center mb-6">
+
+  
+
         <div>
           <h2 className="text-2xl font-bold text-gray-800 flex items-center gap-2">
             <FaUser className="text-purple" />
             Users
           </h2>
-          <p className="text-sm text-gray-500">Manage all users on the platform ({dummyUsers.length} users)</p>
+          <p className="text-sm text-gray-500">
+            Manage all users on the platform ({pagination.total} users)
+          </p>
         </div>
 
         <div className="flex items-center gap-3">
-          <button className="border px-4 py-2 rounded-md text-sm" style={{borderRadius:"10px"}}>Export</button>
-          <button className=" bg-purple hover:bg-purple-700 text-white px-4 py-2 rounded-md flex items-center gap-2" style={{borderRadius:"10px"}}>
-            <FiPlus  className="text-white"/> Add User
+          <button className="border px-4 py-2 rounded-md text-sm" style={{ borderRadius: "10px" }}>
+            Export
+          </button>
+          <button
+            className="bg-purple hover:bg-purple-700 text-white px-4 py-2 rounded-md flex items-center gap-2"
+            style={{ borderRadius: "10px" }}
+          >
+            <FiPlus className="text-white" /> Add User
           </button>
         </div>
       </div>
@@ -79,22 +193,24 @@ function Users() {
             </tr>
           </thead>
           <tbody>
-            {filteredUsers.map((user, index) => (
-              <tr key={user.id} className="border-t hover:bg-gray-50">
-                <td className="px-4 py-3">{index + 1}</td>
-                <td className="px-4 py-3">{user.name}</td>
-                <td className="px-4 py-3">{user.email}</td>
+            {users.map((u, i) => (
+              <tr key={u.id} className="border-t hover:bg-gray-50">
+                <td className="px-4 py-3">
+                  {(pagination.currentPage - 1) * pagination.limit + i + 1}
+                </td>
+                <td className="px-4 py-3">{u.fullName}</td>
+                <td className="px-4 py-3">{u.email}</td>
                 <td className="px-4 py-3">
                   <span
                     className={`text-xs px-2 py-1 rounded-full font-medium ${
-                      user.role === "admin"
+                      u.userType === "admin"
                         ? "bg-red-100 text-red-600"
-                        : user.role === "seller"
+                        : u.userType === "seller"
                         ? "bg-blue-100 text-blue-600"
                         : "bg-green-100 text-green-600"
                     }`}
                   >
-                    {user.role}
+                    {u.userType}
                   </span>
                 </td>
                 <td className="px-4 py-3 flex gap-3">
@@ -107,7 +223,7 @@ function Users() {
                 </td>
               </tr>
             ))}
-            {filteredUsers.length === 0 && (
+            {users.length === 0 && (
               <tr>
                 <td className="p-3 text-center text-gray-500" colSpan="5">
                   No users found.
@@ -117,6 +233,37 @@ function Users() {
           </tbody>
         </table>
       </div>
+
+      {/* Pagination */}
+      {pagination.totalPages > 1 && (
+        <div className="flex items-center justify-end gap-2 mt-4 text-sm">
+          <button
+            onClick={() => goToPage(pagination.currentPage - 1)}
+            className="px-3 py-1 border rounded disabled:opacity-40"
+            disabled={pagination.currentPage === 1}
+          >
+            Prev
+          </button>
+          {Array.from({ length: pagination.totalPages }, (_, idx) => (
+            <button
+              key={idx + 1}
+              onClick={() => goToPage(idx + 1)}
+              className={`px-3 py-1 border rounded ${
+                pagination.currentPage === idx + 1 ? "bg-purple text-white" : ""
+              }`}
+            >
+              {idx + 1}
+            </button>
+          ))}
+          <button
+            onClick={() => goToPage(pagination.currentPage + 1)}
+            className="px-3 py-1 border rounded disabled:opacity-40"
+            disabled={pagination.currentPage === pagination.totalPages}
+          >
+            Next
+          </button>
+        </div>
+      )}
     </div>
   );
 }
