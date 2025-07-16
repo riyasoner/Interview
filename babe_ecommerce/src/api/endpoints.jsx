@@ -51,7 +51,30 @@ const endpoints = {
     deleteShippingFee:"/ecommerce/deleteShippingFee",
     getShippingFeeById:"/ecommerce/getShippingFeeById",
 
-    applyCoupon:"/ecommerce/applyCoupon"
+    applyCoupon:"/ecommerce/applyCoupon",
+
+    addAddress:"/ecommerce/addAddress",
+    updateAddress:"/ecommerce/updateAddress",
+    getAddressesByUser:"/ecommerce/getAddressesByUser",
+    deleteAddress:"/ecommerce/deleteAddress",
+
+    checkout:"/ecommerce/checkout",
+    createOrder:"/ecommerce/createOrder",
+
+    getSellerSummary:"/ecommerce/getSellerSummary",
+    getAllSellers:"/ecommerce/getAllSellers",
+
+    verifyRazorpayPayment:"/ecommerce/verifyRazorpayPayment",
+
+
+   getOrders :"/ecommerce/getOrders",
+   updateOrderStatus:"/ecommerce/updateOrderStatus",
+   deleteOrder:"/ecommerce/deleteOrder",
+   getOrderSummary:"/ecommerce/getOrderSummary"
+
+
+
+
 
 
     
