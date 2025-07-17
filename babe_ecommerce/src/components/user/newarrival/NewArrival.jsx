@@ -16,8 +16,8 @@ const NewArrival = () => {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const res = await get(endpoints.getAllProducts);
-        setProducts(res.data || []);
+        const res = await get(endpoints.getNewArrivalProducts);
+        setProducts(res.products || []);
       } catch (err) {
         console.error("Error fetching products:", err.message);
       }

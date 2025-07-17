@@ -12,6 +12,9 @@ import ViewProducts from './ViewProducts';
 import EditProducts from './EditProducts';
 import EditDiscount from './EditDiscount';
 import CreateDiscount from './CreateDiscount';
+import PayoutRequest from './PayoutRequest';
+import Inventory from './Inventory';
+import AddInventory from './AddInventory';
 
 
 function SellerDashboard() {
@@ -37,11 +40,15 @@ function SellerDashboard() {
             <Route path="products" element={<Products />} />
             <Route path="orders" element={<Order />} />
             <Route path="discount" element={<Discount />} />
-               <Route path="add_product" element={<AddProduct/>}/>
+            <Route path="add_product" element={<AddProduct/>}/>
              <Route path="/view_product/:id" element={<ViewProducts/>}/>
              <Route path="edit_product/:id" element={<EditProducts/>}/>
               <Route path="create_discount"  element={<CreateDiscount/>}/>
              <Route path="edit_discount/:id" element={<EditDiscount/>}/>
+             <Route path="payout_request" element={<PayoutRequest/>}/>
+             <Route path="inventory" element={<Inventory/>}/>
+             <Route path="add_inventory" element={<AddInventory/>}/>
+             
           
           </Routes>
         </div>

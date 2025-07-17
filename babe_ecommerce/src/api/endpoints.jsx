@@ -58,7 +58,7 @@ const endpoints = {
     getAddressesByUser:"/ecommerce/getAddressesByUser",
     deleteAddress:"/ecommerce/deleteAddress",
 
-    checkout:"/ecommerce/checkout",
+    
     createOrder:"/ecommerce/createOrder",
 
     getSellerSummary:"/ecommerce/getSellerSummary",
@@ -70,21 +70,33 @@ const endpoints = {
    getOrders :"/ecommerce/getOrders",
    updateOrderStatus:"/ecommerce/updateOrderStatus",
    deleteOrder:"/ecommerce/deleteOrder",
-   getOrderSummary:"/ecommerce/getOrderSummary"
+   getOrderSummary:"/ecommerce/getOrderSummary",
+
+   createAdminFeeConfig:"/ecommerce/createAdminFeeConfig",
+   getAdminFeeConfigById:"/ecommerce/getAdminFeeConfigById",
+   getAllAdminFeeConfigs:"/ecommerce/getAllAdminFeeConfigs",
+   updateAdminFeeConfig:"/ecommerce/updateAdminFeeConfig",
+   deleteAdminFeeConfig:"/ecommerce/deleteAdminFeeConfig",
+
+   createPayoutRequest:"/ecommerce/createPayoutRequest",
+   getAllPayoutRequests:"/ecommerce/getAllPayoutRequests",
+   getPayoutRequestById:"/ecommerce/getPayoutRequestById",
+   rejectPayoutRequest:"/ecommerce/rejectPayoutRequest",
+   approvePayoutRequest:"/ecommerce/approvePayoutRequest",
+   deletePayoutRequestById:"/ecommerce/deletePayoutRequestById",
+
+   checkout:"/ecommerce/checkout",
+
+   addOrUpdateInventory:"/ecommerce/addOrUpdateInventory",
+   getAllInventory:"/ecommerce/getAllInventory",
+   getInventoryBySeller:"/ecommerce/getInventoryBySeller",
+   deleteInventory:"/ecommerce/deleteInventory",
+   getInventoryById:"/ecommerce/getInventoryById",
+   getNewArrivalProducts:"/ecommerce/getNewArrivalProducts",
+   getOnSaleProducts:"/ecommerce/getOnSaleProducts"
 
 
-
-
-
-
-    
-
-
-
-
-
-
-
+  
 
 
 

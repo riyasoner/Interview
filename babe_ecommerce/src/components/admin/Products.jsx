@@ -102,7 +102,7 @@ const Products = () => {
             </tr>
           </thead>
           <tbody>
-            {products.map((product, index) => (
+            {products.length===0?(<tr><td  className="px-4 py-3" colSpan={"6"}>Not Found</td></tr>):products.map((product, index) => (
               <tr
                 key={index}
                 className="border-t hover:bg-gray-50 transition duration-200"

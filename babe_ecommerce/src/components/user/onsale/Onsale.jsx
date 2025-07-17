@@ -16,8 +16,8 @@ const NewArrival = () => {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const res = await get(endpoints.getAllProducts);
-        setProducts(res.data || []);
+        const res = await get(endpoints.getOnSaleProducts);
+        setProducts(res.products || []);
       } catch (err) {
         console.error("Error fetching products:", err.message);
       }
@@ -125,7 +125,7 @@ const NewArrival = () => {
       </section>
 
       {/* 🔝 Top Selling */}
-      <section className="py-12">
+      {/* <section className="py-12">
         <div className="max-w-7xl mx-auto px-4">
           <h2
             className="text-4xl font-bold mb-10 text-center"
@@ -147,7 +147,7 @@ const NewArrival = () => {
               }}>View All</p>
           </div>
         </div>
-      </section>
+      </section> */}
 
       {/* 🎽 Browse by Dress Style */}
       <section className="py-12">

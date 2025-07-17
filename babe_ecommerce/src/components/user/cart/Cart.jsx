@@ -13,13 +13,10 @@ const CartPage = () => {
   const [cartItems, setCartItems] = useState([]);
   const [couponCode, setCouponCode] = useState("");
   const [couponDiscount, setCouponDiscount] = useState(0);
-  const navigate = useNavigate();
   const [finalTotal, setFinalTotal] = useState(0);
   const [baseTotal, setBaseTotal] = useState(0);
-
-  
-
-const [couponId, setCouponId] = useState(null);
+  const [couponId, setCouponId] = useState(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     fetchCarts();
@@ -33,26 +30,24 @@ const [couponId, setCouponId] = useState(null);
       console.log("Error in fetching Cart", error);
     }
   };
-useEffect(() => {
-  const subtotal = cartItems.reduce(
-    (sum, item) => sum + item.quantity * item.priceAtTheTime,
-    0
-  );
-  const discount = cartItems.reduce((sum, item) => {
-    const pct = item.cartProduct?.discountPercent || 0;
-    return sum + item.quantity * item.priceAtTheTime * (pct / 100);
-  }, 0);
-  const delivery = 30;
-  const total = subtotal - discount + delivery;
 
-  setBaseTotal(total);
+  useEffect(() => {
+    const subtotal = cartItems.reduce(
+      (sum, item) => sum + item.quantity * item.priceAtTheTime,
+      0
+    );
+    const discount = cartItems.reduce((sum, item) => {
+      const pct = item.cartProduct?.discountPercent || 0;
+      return sum + item.quantity * item.priceAtTheTime * (pct / 100);
+    }, 0);
+    const total = subtotal - discount;
 
-  // Only update finalTotal if no coupon applied yet
-  if (couponDiscount === 0) {
-    setFinalTotal(total);
-  }
-}, [cartItems]);
+    setBaseTotal(total);
 
+    if (couponDiscount === 0) {
+      setFinalTotal(total);
+    }
+  }, [cartItems]);
 
   const handleDelete = async (cartId) => {
     try {
@@ -81,7 +76,37 @@ useEffect(() => {
   const inc = (cartId, qty) => updateCartQuantity(cartId, qty + 1);
   const dec = (cartId, qty) => updateCartQuantity(cartId, qty - 1);
 
- const handleCoupon = async () => {
+  const handleCoupon = async () => {
+    const subtotal = cartItems.reduce(
+      (sum, item) => sum + item.quantity * item.priceAtTheTime,
+      0
+    );
+    const discount = cartItems.reduce((sum, item) => {
+      const pct = item.cartProduct?.discountPercent || 0;
+      return sum + item.quantity * item.priceAtTheTime * (pct / 100);
+    }, 0);
+    const total = subtotal - discount;
+
+    const payload = {
+      userId,
+      code: couponCode,
+      totalAmount: total,
+    };
+
+    try {
+      const response = await post(endpoints.applyCoupon, payload);
+      toast.success(response.message || "Coupon applied successfully");
+
+      setCouponDiscount(parseFloat(response.discount || 0));
+      setFinalTotal(parseFloat(response.finalAmount || total));
+      setCouponId(response.couponId || null);
+      fetchCarts();
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Invalid coupon");
+      console.log("Error applying coupon", error);
+    }
+  };
+
   const subtotal = cartItems.reduce(
     (sum, item) => sum + item.quantity * item.priceAtTheTime,
     0
@@ -90,44 +115,7 @@ useEffect(() => {
     const pct = item.cartProduct?.discountPercent || 0;
     return sum + item.quantity * item.priceAtTheTime * (pct / 100);
   }, 0);
-  const delivery = 30;
-  const total = subtotal - discount + delivery;
-
-  const payload = {
-    userId,
-    code: couponCode,
-    totalAmount: total,
-  };
-
-  try {
-    const response = await post(endpoints.applyCoupon, payload);
-    toast.success(response.message || "Coupon applied successfully");
-
-    // ✅ Update all related states
-    setCouponDiscount(parseFloat(response.discount || 0));
-    setFinalTotal(parseFloat(response.finalAmount || total));
-    setCouponId(response.couponId || null);
-
-    fetchCarts(); // optional but good to refresh
-  } catch (error) {
-    toast.error(error.response?.data?.message || "Invalid coupon");
-    console.log("Error applying coupon", error);
-  }
-};
-
-
- const subtotal = cartItems.reduce(
-  (sum, item) => sum + item.quantity * item.priceAtTheTime,
-  0
-);
-
-const discount = cartItems.reduce((sum, item) => {
-  const pct = item.cartProduct?.discountPercent || 0;
-  return sum + item.quantity * item.priceAtTheTime * (pct / 100);
-}, 0);
-
-const delivery = 30;
-const total = subtotal - discount + delivery;
+  const total = subtotal - discount;
 
   return (
     <section>
@@ -144,7 +132,6 @@ const total = subtotal - discount + delivery;
               cartItems.map((item) => {
                 const product = item.cartProduct;
                 const variant = item.variant;
-
                 const imageUrl = variant?.variantImages?.[0]
                   ? `${variant.variantImages[0]}`
                   : product.images?.[0];
@@ -164,7 +151,6 @@ const total = subtotal - discount + delivery;
                         <h2 className="font-semibold text-base satosi_bold">
                           {product.title}
                         </h2>
-
                         {variant && (
                           <div className="text-gray-500 space-y-1 text-xs sm:text-sm">
                             <p>Variant: {variant.variantName}</p>
@@ -172,7 +158,6 @@ const total = subtotal - discount + delivery;
                             <p>Size: {variant.size}</p>
                           </div>
                         )}
-
                         <p className="text-gray-500 mt-1">
                           Quantity: {item.quantity}
                         </p>
@@ -236,11 +221,6 @@ const total = subtotal - discount + delivery;
                 </div>
               )}
 
-              <div className="flex justify-between">
-                <span className="text-gray-700">Delivery Fee</span>
-                <span className="font-semibold satosi_bold">₹{delivery}</span>
-              </div>
-
               <hr className="border-t my-2" />
               <div className="flex justify-between text-lg font-bold">
                 <span>Total</span>
@@ -274,7 +254,8 @@ const total = subtotal - discount + delivery;
                     cartItems,
                     finalTotal,
                     couponDiscount,
-                    couponCode
+                    couponCode,
+                    discount
                   },
                 });
               }}
@@ -314,22 +295,3 @@ const total = subtotal - discount + delivery;
 };
 
 export default CartPage;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

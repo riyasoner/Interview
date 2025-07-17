@@ -7,15 +7,18 @@ import { FaHeart } from "react-icons/fa";
 import { toast } from "react-toastify";
 
 const NewArrivals = () => {
-  const [products, setProducts] = useState([]);
+  const [newArrivalProducts, setNewArrivalProducts] = useState([]);
+  const [topSellingProducts, setTopSellingProducts] = useState([]);
   const { get, post } = useApi();
   const navigate = useNavigate();
 
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const res = await get(endpoints.getAllProducts);
-        setProducts(res.data || []);
+        const newRes = await get(endpoints.getNewArrivalProducts);
+        setNewArrivalProducts(newRes.products || []);
+        const topRes = await get(endpoints.getOnSaleProducts);
+        setTopSellingProducts(topRes.products || []);
       } catch (err) {
         console.error("Error fetching products:", err.message);
       }
@@ -24,7 +27,7 @@ const NewArrivals = () => {
   }, []);
 
   const addToWishList = async (product, e) => {
-    e.stopPropagation(); // prevent card click
+    e.stopPropagation();
     const payload = {
       userId: localStorage.getItem("userId"),
       productId: product.id,
@@ -107,16 +110,20 @@ const NewArrivals = () => {
           </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 mt-4">
-            {products.map((p) => (
+            {newArrivalProducts.map((p) => (
               <ProductCard key={p.id} product={p} />
             ))}
           </div>
 
           <div className="text-center mt-4">
-            <p style={{ textDecoration: "none", color: "black" }}
+            <p
+              style={{ textDecoration: "none", color: "black", cursor: "pointer" }}
               onClick={() => {
-                navigate("/new_arrival")
-              }}>View All</p>
+                navigate("/new_arrival");
+              }}
+            >
+              View All
+            </p>
           </div>
         </div>
       </section>
@@ -132,16 +139,20 @@ const NewArrivals = () => {
           </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 mt-4">
-            {products.map((p) => (
+            {topSellingProducts.map((p) => (
               <ProductCard key={p.id} product={p} />
             ))}
           </div>
 
           <div className="text-center mt-4">
-            <p style={{ textDecoration: "none", color: "black" }}
+            <p
+              style={{ textDecoration: "none", color: "black", cursor: "pointer" }}
               onClick={() => {
-                navigate("/on_sale")
-              }}>View All</p>
+                navigate("/on_sale");
+              }}
+            >
+              View All
+            </p>
           </div>
         </div>
       </section>
@@ -181,7 +192,6 @@ const NewArrivals = () => {
           </div>
         </div>
       </section>
-
     </>
   );
 };

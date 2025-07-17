@@ -12,6 +12,8 @@ import {
   FaPercent,
   FaSatellite,
   FaTruck,
+  FaMoneyBill,
+  FaMoneyCheckAlt,
 } from "react-icons/fa";
 
 const Sidebar = ({ userType, isOpen, setIsOpen }) => {
@@ -33,6 +35,9 @@ const Sidebar = ({ userType, isOpen, setIsOpen }) => {
     { name: "Users", icon: <FaUsers />, path: "/admin/users" },
     { name: "Seller", icon: <FaUsers />, path: "/admin/seller" },
      { name: "Shipping", icon: <FaTruck />, path: "/admin/shipping" },
+      { name: "Platform Charges", icon: <FaMoneyBill />, path: "/admin/platform_charges" },
+       { name: "Payout Request", icon: <FaMoneyCheckAlt />, path: "/admin/payout_request" },
+      //  { name: "Inventory Control", icon: <FaMoneyCheckAlt />, path: "/admin/inventory" },
 
    { name: "Discount", icon: <FaPercent />, path: "/admin/discount" },
     { name: "Logout", icon: <FaSignOutAlt />, path: "/logout" },
@@ -46,6 +51,10 @@ const Sidebar = ({ userType, isOpen, setIsOpen }) => {
     { name: "Products", icon: <FaBoxOpen />, path: "/seller/products" },
     { name: "Orders", icon: <FaShoppingCart />, path: "/seller/orders" },
     { name: "Discount", icon: <FaPercent />, path: "/seller/discount" },
+    { name: "Payout Request", icon: <FaMoneyCheckAlt />, path: "/seller/payout_request" },
+    { name: "Inventory Control", icon: <FaMoneyCheckAlt />, path: "/seller/inventory" },
+    
+
     { name: "Logout", icon: <FaSignOutAlt />, path: "/logout" },
   ];
 

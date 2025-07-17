@@ -75,7 +75,7 @@ const Products = () => {
 
         <button
           onClick={() => {
-            navigate("/admin/add_product")
+            navigate("/seller/add_product")
 
           }}
           className="flex items-center gap-2 bg-purple-800 text-white text-sm px-4 py-2 rounded-[10px] hover:bg-purple-700 transition" style={{ borderRadius: "10px", backgroundColor: "var(--purple)" }}
@@ -140,7 +140,7 @@ const Products = () => {
                   {/* View */}
                   <button
                     className="text-blue-600 hover:text-blue-800"
-                    onClick={() => navigate(`/admin/view_product/${product.id}`)}
+                    onClick={() => navigate(`/seller/view_product/${product.id}`)}
                   >
                     <AiOutlineEye size={18} />   {/* size prop optional */}
                   </button>
@@ -148,7 +148,7 @@ const Products = () => {
                   {/* Edit */}
                   <button
                     className="text-yellow-600 hover:text-yellow-800"
-                    onClick={() => navigate(`/admin/edit_product/${product.id}`)}
+                    onClick={() => navigate(`/seller/edit_product/${product.id}`)}
                   >
                     <FiEdit size={18} />
                   </button>

@@ -19,10 +19,13 @@ const Checkout = () => {
     const couponDiscount = state?.couponDiscount
     const couponCode = state?.couponCode
     const userId = localStorage.getItem("userId")
-    
+  
+
     const [savedAddresses, setSavedAddresses] = useState([]);
     const [shippingAddressId, setShippingAddressId] = useState(null);
     const [paymentMethod, setPaymentMethod] = useState("cod");
+    const [checkoutSummary, setCheckoutSummary] = useState(null);
+    const [isLoading, setIsLoading] = useState(false);
 
 
 
@@ -66,11 +69,25 @@ const Checkout = () => {
 
 
 
+    const goNext = async () => {
+        if (isLoading) return;
 
-
-    const goNext = () => {
-        if (currentStep < steps.length - 1) setCurrentStep(currentStep + 1);
+        if (currentStep === 1) {
+            setIsLoading(true);
+            try {
+                await handleCheckoutSummary(); // make sure it's async/await
+                setCurrentStep(currentStep + 1); // ✅ shift step increase here
+            } catch (error) {
+                console.error("Error in handleCheckoutSummary:", error);
+            } finally {
+                setIsLoading(false);
+            }
+        } else if (currentStep < steps.length - 1) {
+            setCurrentStep(currentStep + 1);
+        }
     };
+
+
 
     const goBack = () => {
         if (currentStep > 0) setCurrentStep(currentStep - 1);
@@ -85,9 +102,9 @@ const Checkout = () => {
         }, 0);
     };
 
-    const shippingCost = 50;
+
     const subtotal = calculateSubtotal();
-    const total = subtotal + shippingCost;
+    const total = subtotal;
 
     const OrderSummary = () => {
         return (
@@ -98,10 +115,7 @@ const Checkout = () => {
                         <span>Subtotal</span>
                         <span>₹{subtotal.toFixed(2)}</span>
                     </div>
-                    <div className="flex justify-between text-gray-700">
-                        <span>Shipping</span>
-                        <span>₹{shippingCost.toFixed(2)}</span>
-                    </div>
+
 
                     {/* Coupon Discount */}
                     {couponDiscount ? (
@@ -216,7 +230,7 @@ const Checkout = () => {
             const payload = {
                 userId: Number(userId),
                 shippingAddressId,
-                couponCode: couponCode || null,
+                // couponCode: couponCode || null,
                 items: cartItems.map((item) => ({
                     productId: item.cartProduct?.id,
                     variantId: item.variant?.id,
@@ -227,14 +241,22 @@ const Checkout = () => {
                 })),
             };
 
-            console.log("Payload:", payload);
+            // Validate checkout summary before placing order
+            if (!checkoutSummary || !checkoutSummary.finalAmount) {
+                toast.error("Checkout summary not available. Please try again.");
+                return;
+            }
 
-            // === COD Logic ===
+            const finalAmount = parseFloat(checkoutSummary.finalAmount); // from API response
+
+            // === COD Order Logic ===
             if (paymentMethod === "cod") {
                 const response = await post(endpoints.createOrder, {
                     ...payload,
                     paymentMethod: "cod",
+                    amount: finalAmount,
                 });
+
                 if (response.status) {
                     toast.success("Order placed with Cash on Delivery!");
                     // navigate("/thank-you");
@@ -244,7 +266,7 @@ const Checkout = () => {
                 return;
             }
 
-            // === Razorpay Online Payment ===
+            // === Razorpay Online Payment Logic ===
             if (paymentMethod === "online") {
                 const isScriptLoaded = await loadRazorpayScript();
                 if (!isScriptLoaded) {
@@ -252,13 +274,11 @@ const Checkout = () => {
                     return;
                 }
 
-                // Create Razorpay Order on Backend with full payload
                 const orderResponse = await post(endpoints.createOrder, {
                     ...payload,
-                    amount: finalTotal,
+                    amount: finalAmount,
                     paymentMethod: "online",
                 });
-                console.log(orderResponse)
 
                 if (!orderResponse.status) {
                     toast.error(orderResponse.message || "Failed to initiate payment.");
@@ -267,7 +287,7 @@ const Checkout = () => {
 
                 const razorpayOptions = {
                     key: orderResponse.razorpayKeyId,
-                    amount: orderResponse.amount,
+                    amount: orderResponse.amount, // amount in paisa
                     currency: "INR",
                     name: "Your Store",
                     order_id: orderResponse.razorpayOrderId,
@@ -281,11 +301,12 @@ const Checkout = () => {
                             });
 
                             if (verifyResponse.status) {
-                                // Finalize Order after verification
+                                // Finalize Order after successful payment verification
                                 const finalOrder = await post(endpoints.createOrder, {
                                     ...payload,
                                     paymentMethod: "online",
                                     razorpayPaymentId: razorpayResponse.razorpay_payment_id,
+                                    amount: finalAmount,
                                 });
 
                                 if (finalOrder.status) {
@@ -303,7 +324,7 @@ const Checkout = () => {
                         }
                     },
                     prefill: {
-                        name:  "Customer Name",
+                        name: "Customer Name",
                         email: "customer@example.com",
                         contact: "9999999999",
                     },
@@ -326,6 +347,37 @@ const Checkout = () => {
             toast.error("Something went wrong during order placement.");
         }
     };
+
+
+
+    const handleCheckoutSummary = async () => {
+        try {
+            const payload = {
+                userId: Number(userId),
+                shippingAddressId,
+                couponCode: couponCode || null,
+                items: cartItems.map((item) => ({
+                    productId: item.cartProduct?.id,
+                    variantId: item.variant?.id,
+                    quantity: item.quantity,
+                })),
+            };
+
+            const response = await post(endpoints.checkout, payload);
+
+            if (response.status) {
+                setCheckoutSummary(response); // save for Order Summary
+                toast.success("Checkout summary loaded");
+            } else {
+                toast.error(response.message || "Checkout failed.");
+            }
+
+        } catch (err) {
+            console.error(err);
+            toast.error("Error while generating checkout summary");
+        }
+    };
+
 
 
 
@@ -413,7 +465,7 @@ const Checkout = () => {
                     )}
 
                     {currentStep === 1 && (
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 satosi_regular">
+                        <div className="grid grid-cols-1 md:grid-cols-1 gap-6 satosi_regular">
                             {/* Left Side - Shipping & Billing Address */}
                             <div className="md:col-span-2 w-full bg-white shadow rounded-xl">
                                 <div className="p-6">
@@ -590,9 +642,9 @@ const Checkout = () => {
                             </div>
 
                             {/* Right Side - Order Summary */}
-                            <div className="md:col-span-1">
+                            {/* <div className="md:col-span-1">
                                 <OrderSummary />
-                            </div>
+                            </div> */}
                         </div>
                     )}
 
@@ -601,6 +653,7 @@ const Checkout = () => {
 
                     {currentStep === 2 && (
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 satosi_regular">
+                            {/* Payment Section */}
                             <div className="md:col-span-2 bg-white shadow rounded-lg p-6">
                                 <h3 className="text-xl font-semibold mb-6 satosi_bold">
                                     Payment & Final Review
@@ -647,10 +700,44 @@ const Checkout = () => {
                                 </div>
                             </div>
 
-                            {/* Order Summary */}
-                            <OrderSummary />
+                            {/* Order Summary Section (Design same as you provided) */}
+                            <div className="bg-white shadow rounded-lg p-4 md:p-6 h-fit">
+                                <h3 className="text-xl font-semibold mb-4 md:mb-6 satosi_bold">
+                                    Order Summary
+                                </h3>
+                                <div className="space-y-3 text-base">
+
+                                    {/* Subtotal */}
+                                    <div className="flex justify-between text-gray-700">
+                                        <span>Subtotal</span>
+                                        <span>₹{checkoutSummary.totalAmount}</span>
+                                    </div>
+
+                                    {/* Coupon Discount */}
+                                    {parseFloat(checkoutSummary.discount) > 0 && (
+                                        <div className="flex justify-between text-red-600">
+                                            <span>Coupon Discount</span>
+                                            <span>-₹{parseFloat(checkoutSummary.discount).toFixed(2)}</span>
+                                        </div>
+                                    )}
+
+                                    {/* Shipping Fee */}
+                                    <div className="flex justify-between text-gray-700">
+                                        <span>Shipping</span>
+                                        <span>₹{checkoutSummary.shippingFee}</span>
+                                    </div>
+
+                                    {/* Total */}
+                                    <div className="border-t pt-4 flex justify-between text-lg font-semibold satosi_bold">
+                                        <span>Total</span>
+                                        <span>₹{checkoutSummary.finalAmount}</span>
+                                    </div>
+                                </div>
+                            </div>
+
                         </div>
                     )}
+
 
                 </div>
 
@@ -667,11 +754,10 @@ const Checkout = () => {
                     )}
 
                     {currentStep !== steps.length - 1 && (
-                        <button
-                            className="px-6 py-2 bg-purple text-white rounded hover:bg-purple-800"
-                            onClick={goNext}
+                        <button onClick={goNext} disabled={isLoading}
+                            className="px-4 py-2 button rounded"
                         >
-                            Next
+                            {isLoading ? "Please wait..." : "Next"}
                         </button>
                     )}
 
