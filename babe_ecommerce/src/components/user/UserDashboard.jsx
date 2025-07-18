@@ -9,6 +9,7 @@ import Onsale from './onsale/Onsale'
 import Checkout from './Checkout/Checkout'
 import Wishlist from './Wishlist/Wishlist'
 import MyOrder from './Order/MyOrder'
+import Thank from './pages/Thank'
 
 
 function UserDashboard() {
@@ -27,6 +28,7 @@ function UserDashboard() {
             <Route path="checkout" element={<Checkout/>}/>
             <Route path="wishlist" element={<Wishlist/>}/>
             <Route path="myorder" element={<MyOrder/>}/>
+            <Route path="thankyou" element={<Thank/>}/>
         </Routes>
     </div>
   )

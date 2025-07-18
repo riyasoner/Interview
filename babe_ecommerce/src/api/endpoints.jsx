@@ -93,7 +93,18 @@ const endpoints = {
    deleteInventory:"/ecommerce/deleteInventory",
    getInventoryById:"/ecommerce/getInventoryById",
    getNewArrivalProducts:"/ecommerce/getNewArrivalProducts",
-   getOnSaleProducts:"/ecommerce/getOnSaleProducts"
+   getOnSaleProducts:"/ecommerce/getOnSaleProducts",
+
+   addOrUpdateReview:"/ecommerce/addOrUpdateReview",
+   getReviewsByProduct:"/ecommerce/getReviewsByProduct",
+   deleteReview:"/ecommerce/deleteReview",
+
+   getOrderById:"/ecommerce/getOrderById",
+
+   getUserById:"/ecommerce/getUserById",
+
+   approveSeller:"/ecommerce/approveSeller",
+   verifyUser:"/ecommerce/verifyUser"
 
 
   

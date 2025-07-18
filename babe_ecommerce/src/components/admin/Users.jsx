@@ -4,18 +4,19 @@ import { FiPlus } from "react-icons/fi";
 import useApi from "../../hooks/useApi";
 import endpoints from "../../api/endpoints";
 import { FaUsers, FaUserPlus, FaStore, FaCheckCircle } from "react-icons/fa";
+import { toast } from "react-toastify";
 
 
-const LIMIT = 10;           
+const LIMIT = 10;
 
 function Users() {
-  const { get } = useApi();
+  const { get, patch } = useApi();
 
   // ─────────── state ───────────
   const [users, setUsers] = useState([]);
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("All");
-  const [stats,setStats]=useState(null)
+  const [stats, setStats] = useState(null)
 
 
 
@@ -26,7 +27,7 @@ function Users() {
     limit: LIMIT,
 
   });
-  
+
 
   // ─────────── data fetcher ───────────
   const fetchUsers = async ({ page = 1, searchText = "", role = "All" } = {}) => {
@@ -52,14 +53,14 @@ function Users() {
     fetchStats();
   }, []);
 
-  const fetchStats=async()=>{
+  const fetchStats = async () => {
     try {
-      const response=await get(endpoints.getUserSummary)
+      const response = await get(endpoints.getUserSummary)
       setStats(response.data || {})
-      
+
     } catch (error) {
-      console.log("Error in fetching stats ",error)
-      
+      console.log("Error in fetching stats ", error)
+
     }
   }
 
@@ -67,7 +68,7 @@ function Users() {
   useEffect(() => {
     const id = setTimeout(() => fetchUsers({ page: 1, searchText: search, role: roleFilter }), 300);
     return () => clearTimeout(id);
-   
+
   }, [search]);
 
   // refetch when role filter changes
@@ -83,51 +84,61 @@ function Users() {
     }
   };
 
+  const handleApproved = async (id) => {
+    try {
+      const response = await patch(`${endpoints.verifyUser}/${id}`, {})
+      toast.success(response.message)
+
+    } catch (error) {
+      console.log("Error in Approved User", error)
+    }
+  }
+
   return (
     <div className="p-6">
-              {stats && (
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-      {[
-        {
-          title: "Total Users",
-          count: stats.totalUsers ?? 0,
-          icon: <FaUsers className="text-purple" />,
-        },
-        {
-          title: "New Users",
-          count: stats.newUsers ?? 0,
-          icon: <FaUserPlus className="text-purple" />,
-        },
-        {
-          title: "Active Sellers",
-          count: stats.activeSellers ?? 0,
-          icon: <FaStore className="text-purple" />,
-        },
-        {
-          title: "Verified Users",
-          count: stats.verifiedUsers ?? 0,
-          icon: <FaCheckCircle className="text-purple" />,
-        },
-      ].map((item, idx) => (
-        <div
-          key={idx}
-          className="rounded-lg border p-4 shadow-sm bg-white flex justify-between items-center"
-        >
-          <div>
-            <h4 className="text-sm text-gray-600 satosi_light">{item.title}</h4>
-            <p className="text-xl font-bold">{item.count}</p>
-          </div>
-          <div className="w-8 h-8 bg-red-100 rounded-full flex items-center justify-center">
-            {item.icon}
-          </div>
+      {stats && (
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+          {[
+            {
+              title: "Total Users",
+              count: stats.totalUsers ?? 0,
+              icon: <FaUsers className="text-purple" />,
+            },
+            {
+              title: "New Users",
+              count: stats.newUsers ?? 0,
+              icon: <FaUserPlus className="text-purple" />,
+            },
+            {
+              title: "Active Sellers",
+              count: stats.activeSellers ?? 0,
+              icon: <FaStore className="text-purple" />,
+            },
+            {
+              title: "Verified Users",
+              count: stats.verifiedUsers ?? 0,
+              icon: <FaCheckCircle className="text-purple" />,
+            },
+          ].map((item, idx) => (
+            <div
+              key={idx}
+              className="rounded-lg border p-4 shadow-sm bg-white flex justify-between items-center"
+            >
+              <div>
+                <h4 className="text-sm text-gray-600 satosi_light">{item.title}</h4>
+                <p className="text-xl font-bold">{item.count}</p>
+              </div>
+              <div className="w-8 h-8 bg-red-100 rounded-full flex items-center justify-center">
+                {item.icon}
+              </div>
+            </div>
+          ))}
         </div>
-      ))}
-    </div>
-  )}
+      )}
       {/* Header */}
       <div className="flex justify-between items-center mb-6">
 
-  
+
 
         <div>
           <h2 className="text-2xl font-bold text-gray-800 flex items-center gap-2">
@@ -139,7 +150,7 @@ function Users() {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        {/* <div className="flex items-center gap-3">
           <button className="border px-4 py-2 rounded-md text-sm" style={{ borderRadius: "10px" }}>
             Export
           </button>
@@ -149,7 +160,7 @@ function Users() {
           >
             <FiPlus className="text-white" /> Add User
           </button>
-        </div>
+        </div> */}
       </div>
 
       {/* Filters */}
@@ -189,6 +200,7 @@ function Users() {
               <th className="px-4 py-3">User</th>
               <th className="px-4 py-3">Email</th>
               <th className="px-4 py-3">Role</th>
+              <th className="px-4">Approve</th>
               <th className="px-4 py-3">Actions</th>
             </tr>
           </thead>
@@ -202,21 +214,24 @@ function Users() {
                 <td className="px-4 py-3">{u.email}</td>
                 <td className="px-4 py-3">
                   <span
-                    className={`text-xs px-2 py-1 rounded-full font-medium ${
-                      u.userType === "admin"
+                    className={`text-xs px-2 py-1 rounded-full font-medium ${u.userType === "admin"
                         ? "bg-red-100 text-red-600"
                         : u.userType === "seller"
-                        ? "bg-blue-100 text-blue-600"
-                        : "bg-green-100 text-green-600"
-                    }`}
+                          ? "bg-blue-100 text-blue-600"
+                          : "bg-green-100 text-green-600"
+                      }`}
                   >
                     {u.userType}
                   </span>
                 </td>
+                <td className="px-4 py-3"><button
+                  className="bg-green-500 hover:bg-green-600 text-white px-4 py-1 rounded-md shadow-sm transition duration-200"
+                  onClick={() => handleApproved(u.id)}
+                >
+                  Approve
+                </button></td>
                 <td className="px-4 py-3 flex gap-3">
-                  <button className="text-blue-600 hover:text-blue-800">
-                    <FaEdit />
-                  </button>
+                  
                   <button className="text-red-600 hover:text-red-800">
                     <FaTrash />
                   </button>
@@ -248,9 +263,8 @@ function Users() {
             <button
               key={idx + 1}
               onClick={() => goToPage(idx + 1)}
-              className={`px-3 py-1 border rounded ${
-                pagination.currentPage === idx + 1 ? "bg-purple text-white" : ""
-              }`}
+              className={`px-3 py-1 border rounded ${pagination.currentPage === idx + 1 ? "bg-purple text-white" : ""
+                }`}
             >
               {idx + 1}
             </button>

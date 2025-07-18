@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef, useCallback } from "react";
 import "../../../App.css";
 import useApi from "../../../hooks/useApi";
 import endpoints from "../../../api/endpoints";
@@ -8,25 +8,50 @@ import { toast } from "react-toastify";
 import Navbar from "../../../layout/Navbar";
 import Footer from "../../../layout/Footer";
 
+const LIMIT = 10;
+
 const NewArrival = () => {
   const [products, setProducts] = useState([]);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(true);
   const { get, post } = useApi();
   const navigate = useNavigate();
+  const observer = useRef();
+
+  // Fetch paginated products
+  const fetchProducts = async (pageNum) => {
+    try {
+      const res = await get(`${endpoints.getOnSaleProducts}?page=${pageNum}&limit=${LIMIT}`);
+      if (res.products?.length) {
+        setProducts((prev) => [...prev, ...res.products]);
+        setHasMore(res.products.length === LIMIT);
+      } else {
+        setHasMore(false);
+      }
+    } catch (err) {
+      console.error("Error fetching products:", err.message);
+    }
+  };
 
   useEffect(() => {
-    const fetchProducts = async () => {
-      try {
-        const res = await get(endpoints.getOnSaleProducts);
-        setProducts(res.products || []);
-      } catch (err) {
-        console.error("Error fetching products:", err.message);
-      }
-    };
-    fetchProducts();
-  }, []);
+    fetchProducts(page);
+  }, [page]);
+
+  const lastProductRef = useCallback(
+    (node) => {
+      if (observer.current) observer.current.disconnect();
+      observer.current = new IntersectionObserver((entries) => {
+        if (entries[0].isIntersecting && hasMore) {
+          setPage((prev) => prev + 1);
+        }
+      });
+      if (node) observer.current.observe(node);
+    },
+    [hasMore]
+  );
 
   const addToWishList = async (product, e) => {
-    e.stopPropagation(); // prevent card click
+    e.stopPropagation();
     const payload = {
       userId: localStorage.getItem("userId"),
       productId: product.id,
@@ -39,67 +64,60 @@ const NewArrival = () => {
     }
   };
 
-  const getFirstImage = (product) => {
-    if (product.images?.length) return product.images[0];
-    if (product.variants?.length && product.variants[0].images?.length)
-      return product.variants[0].images[0];
-    return "/placeholder.png";
-  };
+  const getFirstImage = (product) =>
+    product.images?.[0] || product.variants?.[0]?.images?.[0] || "/placeholder.png";
 
   const getOldPrice = (p) =>
-    p.discountPercent
-      ? (p.price / (1 - p.discountPercent / 100)).toFixed(0)
-      : null;
+    p.discountPercent ? (p.price / (1 - p.discountPercent / 100)).toFixed(0) : null;
 
   const repeatRating = (rating = 4) => "⭐".repeat(Math.floor(rating));
 
-  const ProductCard = ({ product }) => (
-    <div
-      className="border rounded-xl p-4 shadow-sm hover:shadow-md transition cursor-pointer relative"
-      onClick={() =>
-        navigate("/product_page", { state: { productId: product.id } })
-      }
-    >
-      <button
-        onClick={(e) => addToWishList(product, e)}
-        className="absolute right-2 top-2 z-10"
+  const ProductCard = ({ product, isLast }) => {
+    return (
+      <div
+        ref={isLast ? lastProductRef : null}
+        className="border rounded-xl p-4 shadow-sm hover:shadow-md transition cursor-pointer relative"
+        onClick={() =>
+          navigate("/product_page", { state: { productId: product.id } })
+        }
       >
-        <FaHeart className="text-red-700 text-xl" />
-      </button>
+        <button
+          onClick={(e) => addToWishList(product, e)}
+          className="absolute right-2 top-2 z-10"
+        >
+          <FaHeart className="text-red-700 text-xl" />
+        </button>
 
-      <img
-        src={getFirstImage(product)}
-        alt={product.title}
-        className="w-full h-52 object-cover mb-4 rounded-lg"
-      />
+        <img
+          src={getFirstImage(product)}
+          alt={product.title}
+          className="w-full h-52 object-cover mb-4 rounded-lg"
+        />
 
-      <h3
-        className="font-medium text-gray-800 mb-1"
-        style={{ fontFamily: "satosi_bold", fontSize: 20 }}
-      >
-        {product.title}
-      </h3>
+        <h3 className="font-medium text-gray-800 mb-1" style={{ fontFamily: "satosi_bold", fontSize: 20 }}>
+          {product.title}
+        </h3>
 
-      <div className="flex items-center text-yellow-500 text-sm mb-1">
-        {repeatRating(product.rating)}
-        <span className="ml-1 text-gray-500">({product.rating ?? 4})</span>
+        <div className="flex items-center text-yellow-500 text-sm mb-1">
+          {repeatRating(product.rating)}
+          <span className="ml-1 text-gray-500">({product.rating ?? 4})</span>
+        </div>
+
+        <div className="text-lg font-semibold text-gray-900">
+          ₹{product.price}
+          {getOldPrice(product) && (
+            <span className="ml-2 text-sm line-through text-red-500">
+              ₹{getOldPrice(product)}
+            </span>
+          )}
+        </div>
       </div>
-
-      <div className="text-lg font-semibold text-gray-900">
-        ₹{product.price}
-        {getOldPrice(product) && (
-          <span className="ml-2 text-sm line-through text-red-500">
-            ₹{getOldPrice(product)}
-          </span>
-        )}
-      </div>
-    </div>
-  );
+    );
+  };
 
   return (
     <>
       <Navbar />
-      {/* 🆕 New Arrivals */}
       <section id="newarrivals" className="py-12">
         <div className="max-w-7xl mx-auto px-4">
           <h2
@@ -110,78 +128,18 @@ const NewArrival = () => {
           </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 mt-4">
-            {products.map((p) => (
-              <ProductCard key={p.id} product={p} />
+            {products.map((product, index) => (
+              <ProductCard
+                key={product.id}
+                product={product}
+                isLast={index === products.length - 1}
+              />
             ))}
           </div>
 
-          <div className="text-center mt-4">
-            <p style={{ textDecoration: "none", color: "black" }}
-              onClick={() => {
-                navigate("/new_arrival")
-              }}>View All</p>
-          </div>
-        </div>
-      </section>
-
-      {/* 🔝 Top Selling */}
-      {/* <section className="py-12">
-        <div className="max-w-7xl mx-auto px-4">
-          <h2
-            className="text-4xl font-bold mb-10 text-center"
-            style={{ fontFamily: "IntegralCF, sans-serif" }}
-          >
-            TOP SELLING
-          </h2>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 mt-4">
-            {products.map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
-          </div>
-
-          <div className="text-center mt-4">
-            <p style={{ textDecoration: "none", color: "black" }}
-              onClick={() => {
-                navigate("/on_sale")
-              }}>View All</p>
-          </div>
-        </div>
-      </section> */}
-
-      {/* 🎽 Browse by Dress Style */}
-      <section className="py-12">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="bg-gray-200 p-12 rounded-2xl">
-            <h2
-              className="text-3xl md:text-4xl font-bold text-center mb-10"
-              style={{ fontFamily: "IntegralCF, sans-serif" }}
-            >
-              BROWSE BY DRESS STYLE
-            </h2>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 mt-8">
-              {[
-                { label: "Casual", span: "col-span-1", image: "/photo/casual.jpg" },
-                { label: "Formal", span: "md:col-span-2", image: "/photo/formal.jpg" },
-                { label: "Party", span: "md:col-span-2", image: "/photo/Party.jpg" },
-                { label: "Gym", span: "col-span-1", image: "/photo/dressStyle4.png" },
-              ].map((item, index) => (
-                <div
-                  key={index}
-                  className={`rounded-[20px] overflow-hidden shadow-sm flex items-center justify-center bg-cover bg-center h-48 sm:h-56 md:h-64 ${item.span}`}
-                  style={{ backgroundImage: `url('${item.image}')` }}
-                >
-                  <span
-                    className="p-4 text-white text-xl font-semibold bg-black/50 rounded"
-                    style={{ fontFamily: "satosi_bold, sans-serif" }}
-                  >
-                    {item.label}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
+          {!hasMore && (
+            <p className="text-center mt-6 text-gray-500">🎉 You’ve reached the end!</p>
+          )}
         </div>
       </section>
       <Footer />

@@ -6,6 +6,7 @@ import useApi from "../../../hooks/useApi";
 import endpoints from "../../../api/endpoints";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
+import EmptyCart from "../pages/EmptyCart";
 
 const CartPage = () => {
   const { get, post, del, patch } = useApi();
@@ -127,7 +128,7 @@ const CartPage = () => {
           {/* Left: Cart Items */}
           <div className="lg:col-span-2 space-y-6">
             {cartItems.length === 0 ? (
-              <div>Cart Not Found</div>
+              <EmptyCart/>
             ) : (
               cartItems.map((item) => {
                 const product = item.cartProduct;

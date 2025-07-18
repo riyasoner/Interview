@@ -6,6 +6,7 @@ import { useNavigate } from "react-router-dom";
 import useApi from "../../../hooks/useApi";
 import endpoints from "../../../api/endpoints";
 import { toast } from "react-toastify";
+import EmptyWishlist from "../pages/EmptyWishlist";
 
 function Wishlist() {
   const [wishlist, setWishlist] = useState([]);
@@ -50,14 +51,16 @@ function Wishlist() {
 
       <div className="min-h-screen px-4 py-10 bg-gradient-to-b from-gray-100 to-white">
         <div className="max-w-7xl mx-auto">
-          <h2 className="text-4xl font-bold text-center mb-10 text-gray-800 integral">
-            My Wishlist
-          </h2>
+          {wishlist.length > 0 && (
+            <h2 className="text-4xl font-bold text-center mb-10 text-gray-800 integral">
+              My Wishlist
+            </h2>
+          )}
 
           {wishlist.length === 0 ? (
-            <div className="text-center text-gray-500 text-lg">
-              Your wishlist is empty 😢
-            </div>
+           
+              <EmptyWishlist />
+            
           ) : (
             <div className="grid gap-8 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 mt-4">
               {wishlist.map((item) => {

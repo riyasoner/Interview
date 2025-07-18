@@ -1,57 +1,133 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Navbar from "../../../layout/Navbar";
 import Footer from "../../../layout/Footer";
-import { FaBoxOpen } from "react-icons/fa";
+import useApi from "../../../hooks/useApi";
+import endpoints from "../../../api/endpoints";
 
 const MyOrder = () => {
-  return (
-    <div className="min-h-screen bg-gray-50">
-      <Navbar />
+  const userId = localStorage.getItem("userId");
+  const { get } = useApi();
+  const [orders, setOrders] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-      <div className="max-w-5xl mx-auto px-4 py-10 satosi_regular">
-        <h2 className="text-2xl font-bold mb-6 integral">Your Orders</h2>
+  useEffect(() => {
+    fetchOrdersByUserId();
+  }, []);
 
-        <div className="bg-white shadow rounded-lg p-6 border mt-10 border-gray-200">
-          <div className="flex justify-between items-center mb-2">
+  const fetchOrdersByUserId = async () => {
+    try {
+      const response = await get(`${endpoints.getOrders}?userId=${userId}`);
+      setOrders(response.data || []);
+    } catch (error) {
+      console.error("Error fetching orders:", error);
+      setOrders([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const renderOrders = () => {
+    if (loading) {
+      return <p className="text-center text-gray-500 py-10">Loading your orders...</p>;
+    }
+
+    if (!orders.length) {
+      return (
+        <div className="text-center text-gray-600 text-lg py-20">
+          You haven't placed any orders yet.
+        </div>
+      );
+    }
+
+    return orders.map((order) => {
+      const {
+        id,
+        createdAt,
+        paymentStatus,
+        finalAmount,
+        discount,
+        paymentMethod,
+        items = [],
+      } = order;
+
+      return (
+        <div
+          key={id}
+          className="bg-white shadow-md border border-gray-200 rounded-2xl p-6 mb-8"
+        >
+          {/* Order Header */}
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-2">
             <div>
-              <p className="text-sm text-gray-600 font-medium">
-                Order <span className="text-black">#fc190434-576a-4557-82d4-2e1de48ccab7</span>
+              <p className="text-gray-700 font-medium">
+                <span className="text-black">Order ID:</span> #{id}
               </p>
-              <p className="text-xs text-gray-500">Placed on 01/07/2025</p>
+              <p className="text-xs text-gray-500">
+                Placed on: {new Date(createdAt).toLocaleDateString("en-IN")}
+              </p>
             </div>
-            <span className="text-xs px-2 py-1 bg-yellow-100 text-yellow-700 rounded-full border border-yellow-300">
-              pending
+            <span
+              className={`text-xs px-3 py-1 rounded-full border font-medium ${
+                paymentStatus === "Paid"
+                  ? "bg-green-100 text-green-700 border-green-300"
+                  : "bg-yellow-100 text-yellow-700 border-yellow-300"
+              }`}
+            >
+              {paymentStatus}
             </span>
           </div>
 
-          <hr className="my-3" />
-
-          {/* Order Item */}
-          <div className="flex gap-4 items-center">
-            <img
-              src="https://picsum.photos/200/300"
-              alt="Product"
-              className="w-20 h-20 object-cover rounded-md border"
-            />
-            <div className="flex-1">
-              <p className="font-semibold">sd</p>
-              <p className="text-sm text-gray-600">Size: s,m | Color: red</p>
-              <p className="text-sm text-gray-600">Quantity: 1</p>
-            </div>
-            <p className="text-right text-lg font-semibold text-gray-800 satosi_bold">₹425.22</p>
+          <div className="space-y-4">
+            {items.map((item) => {
+              const { product = {}, variant = {} } = item;
+              return (
+                <div
+                  key={item.id}
+                  className="flex flex-col sm:flex-row gap-4 items-start sm:items-center border-t pt-4"
+                >
+                  <img
+                    src={variant?.variantImages?.[0] || "https://via.placeholder.com/80"}
+                    alt={product?.title}
+                    className="w-24 h-24 object-cover rounded-md border"
+                  />
+                  <div className="flex-1">
+                    <p className="font-semibold text-gray-800">{product?.title}</p>
+                    <p className="text-sm text-gray-600">
+                      Size: {variant?.size} | Color: {variant?.color}
+                    </p>
+                    <p className="text-sm text-gray-600">Quantity: {item?.quantity}</p>
+                  </div>
+                  <p className="text-lg font-semibold text-gray-900">
+                    ₹{item?.price}
+                  </p>
+                </div>
+              );
+            })}
           </div>
 
-          <hr className="my-4" />
-
-          {/* Summary */}
-          <div className="text-sm text-gray-600 space-y-1">
-            <p>Discount: ₹0.00</p>
-            <p className="font-semibold text-black">Total Paid: ₹435.22</p>
-            <p className="text-gray-500">Payment: cash_on_delivery (pending)</p>
+          <div className="mt-6 border-t pt-4 grid grid-cols-1 sm:grid-cols-3 gap-2 text-sm text-gray-600">
+            <p>Discount: <span className="text-black">₹{discount}</span></p>
+            <p className="font-semibold text-black">Total Paid: ₹{finalAmount}</p>
+            <p>
+              Payment Method:{" "}
+              <span className="capitalize text-black">
+                {paymentMethod} ({paymentStatus})
+              </span>
+            </p>
           </div>
         </div>
-      </div>
+      );
+    });
+  };
 
+  return (
+    <div className="min-h-screen bg-gray-50 flex flex-col">
+      <Navbar />
+      <main className="flex-grow max-w-5xl mx-auto w-full px-4 py-10">
+        <h2 className="text-3xl font-bold text-gray-800 mb-8 text-center sm:text-left">
+          My Orders
+        </h2>
+        {renderOrders()}
+      </main>
       <Footer />
     </div>
   );

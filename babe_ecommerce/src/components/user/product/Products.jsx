@@ -114,12 +114,12 @@ function Products() {
             ))}
           </div>
 
-          <div className="text-center mt-4">
+          {/* <div className="text-center mt-4">
             <p style={{ textDecoration: "none", color: "black" }}
               onClick={() => {
                 navigate("/new_arrival")
               }}>View All</p>
-          </div>
+          </div> */}
 
             <div className=''>
           <div className="text-center mt-4">

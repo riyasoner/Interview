@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import Navbar from "../../../layout/Navbar";
 import Footer from "../../../layout/Footer";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import endpoints from "../../../api/endpoints";
 import useApi from "../../../hooks/useApi";
@@ -15,10 +15,12 @@ const Checkout = () => {
     const { post, get, del, patch } = useApi()
     const { state } = useLocation();
     const cartItems = state?.cartItems || [];
+    const navigate=useNavigate()
     const finalTotal = state?.finalTotal
     const couponDiscount = state?.couponDiscount
     const couponCode = state?.couponCode
     const userId = localStorage.getItem("userId")
+    console.log(cartItems)
   
 
     const [savedAddresses, setSavedAddresses] = useState([]);
@@ -230,7 +232,7 @@ const Checkout = () => {
             const payload = {
                 userId: Number(userId),
                 shippingAddressId,
-                // couponCode: couponCode || null,
+                couponCode: couponCode || null,
                 items: cartItems.map((item) => ({
                     productId: item.cartProduct?.id,
                     variantId: item.variant?.id,
@@ -259,7 +261,10 @@ const Checkout = () => {
 
                 if (response.status) {
                     toast.success("Order placed with Cash on Delivery!");
-                    // navigate("/thank-you");
+                    console.log(response)
+                    await clearCart();
+                    navigate("/thankyou");
+
                 } else {
                     toast.error(response.message || "Failed to place order");
                 }
@@ -311,7 +316,8 @@ const Checkout = () => {
 
                                 if (finalOrder.status) {
                                     toast.success("Payment successful and order placed!");
-                                    // navigate("/thank-you");
+                                    await clearCart();
+                                    navigate("/thankyou");
                                 } else {
                                     toast.error("Payment succeeded, but order placement failed.");
                                 }
@@ -367,7 +373,7 @@ const Checkout = () => {
 
             if (response.status) {
                 setCheckoutSummary(response); // save for Order Summary
-                toast.success("Checkout summary loaded");
+               
             } else {
                 toast.error(response.message || "Checkout failed.");
             }
@@ -377,6 +383,19 @@ const Checkout = () => {
             toast.error("Error while generating checkout summary");
         }
     };
+
+
+   const clearCart = async () => {
+  try {
+    for (const item of cartItems) {
+       await del(`${endpoints.removeCartItem}/${item.id}`);
+    }
+    console.log("All items removed from cart.");
+  } catch (error) {
+    console.error("Error clearing cart", error);
+  }
+};
+
 
 
 

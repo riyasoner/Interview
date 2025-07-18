@@ -1,44 +1,63 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Navbar from "../../../layout/Navbar";
 import Footer from "../../../layout/Footer";
 import FiltersSidebar from "./FiltersSidebar";
 import ProductCard from "./ProductCard";
+import useApi from "../../../hooks/useApi";
+import endpoints from "../../../api/endpoints";
 
 const ProductList = () => {
   const [selectedFilters, setSelectedFilters] = useState({
     sizes: [],
     styles: [],
     colors: [],
+    minPrice: "",
+    maxPrice: "",
+    search: "",
+    categoryId: "",
+    page: 1,
+    price: "",
   });
 
-  const products = [
-    {
-      name: "Gradient Graphic T-shirt",
-      price: 145,
-      rating: 3.5,
-      img: "/photo/shirt.png",
-    },
-    {
-      name: "Polo with Tipping Details",
-      price: 180,
-      rating: 4.5,
-      img: "/photo/jeans.png",
-    },
-    {
-      name: "Black Striped T-shirt",
-      price: 120,
-      oldPrice: 150,
-      discount: "30%",
-      rating: 5,
-      img: "/photo/tshirt-o.png",
-    },
-    {
-      name: "Checkered Shirt",
-      price: 180,
-      rating: 4.5,
-      img: "/photo/Tshirt.png",
-    },
-  ];
+  const [products, setProducts] = useState([]);
+  const [totalPages, setTotalPages] = useState(1);
+  const [applyTrigger, setApplyTrigger] = useState(false);
+
+  const { get } = useApi();
+
+  const fetchProducts = async () => {
+    try {
+      const response = await get(endpoints.getAllProducts, {
+        params: {
+          size: selectedFilters.sizes.join(","),
+          style: selectedFilters.styles.join(","),
+          color: selectedFilters.colors.join(","),
+          minPrice: selectedFilters.minPrice,
+          maxPrice: selectedFilters.maxPrice,
+          search: selectedFilters.search,
+          categoryId: selectedFilters.categoryId,
+          page: selectedFilters.page,
+          price: selectedFilters.price,
+        },
+      });
+
+      setProducts(response.data || []);
+      setTotalPages(response.data.totalPages || 1);
+    } catch (error) {
+      console.error("Error fetching products:", error);
+    }
+  };
+
+  useEffect(() => {
+    fetchProducts(); // fetch all on initial load
+  }, []);
+
+  useEffect(() => {
+    if (applyTrigger) {
+      fetchProducts();
+      setApplyTrigger(false);
+    }
+  }, [applyTrigger]);
 
   return (
     <section>
@@ -47,21 +66,46 @@ const ProductList = () => {
         <FiltersSidebar
           selectedFilters={selectedFilters}
           setSelectedFilters={setSelectedFilters}
+          onApplyFilters={() => setApplyTrigger(true)}
         />
 
         <div className="flex-1">
           <div className="flex justify-between items-center mb-4">
-            <h2 className="text-xl font-semibold satosi_bold">Casual</h2>
+            <h2 className="text-xl font-semibold satosi_bold">Products</h2>
             <span className="text-sm text-gray-500 satosi_light">
-              Showing 1–10 of 100 Products
+              Showing {products.length} Products
             </span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-            {products.map((item, i) => (
+            {products.length===0?(<div>Products Not Found</div>):products.map((item, i) => (
               <ProductCard key={i} item={item} />
             ))}
           </div>
+
+          {/* Pagination (if needed) */}
+          {totalPages > 1 && (
+            <div className="flex justify-center mt-4 space-x-2">
+              {Array.from({ length: totalPages }, (_, index) => (
+                <button
+                  key={index}
+                  onClick={() =>
+                    setSelectedFilters((prev) => ({
+                      ...prev,
+                      page: index + 1,
+                    }))
+                  }
+                  className={`px-3 py-1 rounded ${
+                    selectedFilters.page === index + 1
+                      ? "bg-black text-white"
+                      : "bg-gray-200"
+                  }`}
+                >
+                  {index + 1}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </div>
       <Footer />

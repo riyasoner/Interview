@@ -1,11 +1,32 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { IoChevronDownSharp, IoChevronForward } from "react-icons/io5";
-import { FiFilter, FiSliders } from "react-icons/fi";
+import { FiSliders } from "react-icons/fi";
+import useApi from "../../../hooks/useApi";
+import endpoints from "../../../api/endpoints";
 
-
-const FiltersSidebar = ({ selectedFilters, setSelectedFilters }) => {
+const FiltersSidebar = ({ selectedFilters, setSelectedFilters, onApplyFilters }) => {
   const [openIndex, setOpenIndex] = useState(null);
   const [showMobileFilters, setShowMobileFilters] = useState(false);
+  const [categories, setCategories] = useState([]);
+  const { get } = useApi();
+
+  useEffect(() => {
+    fetchCategories();
+  }, []);
+
+  const fetchCategories = async () => {
+    try {
+      const response = await get(endpoints.getAllCategories);
+      const transformedData = (response.data || []).map((cat) => ({
+        id: cat.id,
+        name: cat.name,
+        subItems: cat.subcategories.map((sub) => ({ id: sub.id, name: sub.name })),
+      }));
+      setCategories(transformedData);
+    } catch (error) {
+      console.log("Error fetching categories", error);
+    }
+  };
 
   const toggleDropdown = (index) => {
     setOpenIndex(openIndex === index ? null : index);
@@ -38,48 +59,48 @@ const FiltersSidebar = ({ selectedFilters, setSelectedFilters }) => {
     }));
   };
 
-  const categories = [
-    {
-      name: "T-shirts",
-      subItems: ["Oversized", "Graphic Tees", "Plain Tees"],
-    },
-    {
-      name: "Shorts",
-      subItems: ["Denim Shorts", "Cargo Shorts", "Gym Shorts"],
-    },
-    {
-      name: "Shirts",
-      subItems: ["Formal", "Casual", "Checkered"],
-    },
-    {
-      name: "Hoodie",
-      subItems: ["Pullover", "Zipper", "Sleeveless"],
-    },
-    {
-      name: "Jeans",
-      subItems: ["Slim Fit", "Regular Fit", "Distressed"],
-    },
-  ];
+  const toggleCategory = (categoryId) => {
+    setSelectedFilters((prev) => ({
+      ...prev,
+      categoryId: prev.categoryId === categoryId ? "" : categoryId, 
+      page: 1,
+    }));
+  };
+
+
+  const handlePriceChange = (e) => {
+    const newMax = parseInt(e.target.value);
+    setSelectedFilters((prev) => ({
+      ...prev,
+      maxPrice: newMax,
+    }));
+  };
 
   const FiltersContent = () => (
     <div className="space-y-6">
       {/* Categories */}
       <div className="space-y-1 text-gray-700 text-sm">
         {categories.map((cat, index) => (
-          <div key={index}>
+          <div key={cat.id}>
             <div
               onClick={() => toggleDropdown(index)}
               className="cursor-pointer hover:text-black flex justify-between items-center"
             >
               {cat.name}
-              <span className="text-sm">
-                {openIndex === index ? <IoChevronDownSharp /> : <IoChevronForward />}
-              </span>
+              <span>{openIndex === index ? <IoChevronDownSharp /> : <IoChevronForward />}</span>
             </div>
+
             {openIndex === index && (
               <div className="ml-4 mt-1 space-y-1 text-gray-600">
-                {cat.subItems.map((sub, i) => (
-                  <div key={i} className="hover:text-black cursor-pointer">{sub}</div>
+                {cat.subItems.map((sub) => (
+                  <div
+                    key={sub.id}
+                    onClick={() => toggleCategory(sub.id)}
+                    className={`cursor-pointer hover:text-black ${selectedFilters.categoryId === sub.id ? "text-black font-semibold" : ""
+                      }`}
+                  >
+                    {sub.name}
+                  </div>
                 ))}
               </div>
             )}
@@ -91,51 +112,59 @@ const FiltersSidebar = ({ selectedFilters, setSelectedFilters }) => {
       <div>
         <h3 className="text-sm font-medium text-gray-800 mb-1">Price</h3>
         <div className="flex justify-between text-xs text-gray-500">
-          <span>$50</span>
-          <span>$200</span>
+          <span>${selectedFilters.minPrice || 0}</span>
+          <span>${selectedFilters.maxPrice || 200}</span>
         </div>
-        <input type="range" min="50" max="200" className="w-full accent-black" />
+        <input
+          type="range"
+          min="50"
+          max="2000"
+          value={selectedFilters.maxPrice || 200}
+          onChange={handlePriceChange}
+          className="w-full accent-black"
+        />
       </div>
 
+      {/* Colors */}
       {/* Colors */}
       <div>
         <h3 className="text-sm font-medium text-gray-800 mb-2">Colors</h3>
         <div className="flex flex-wrap gap-2">
-          {["#22c55e", "#ef4444", "#facc15", "#fb923c", "#3b82f6", "#a855f7", "#000000", "#ffffff", "#06b6d4"].map((color, i) => (
+          {[
+            "green", "red", "yellow", "orange", "blue", "purple", "black", "white", "cyan"
+          ].map((color, i) => (
             <div
               key={i}
               onClick={() => toggleColor(color)}
-              className={`w-6 h-6 rounded-full border-2 cursor-pointer ${
-                selectedFilters.colors.includes(color)
-                  ? "border-black scale-110"
-                  : "border-gray-300"
-              }`}
+              className={`w-6 h-6 rounded-full border-2 cursor-pointer ${selectedFilters.colors.includes(color) ? "border-black scale-110" : "border-gray-300"
+                }`}
               style={{ backgroundColor: color }}
+              title={color}
             />
           ))}
         </div>
       </div>
 
+
       {/* Sizes */}
       <div>
         <h3 className="text-sm font-medium text-gray-800 mb-2">Size</h3>
         <div className="flex flex-wrap gap-2">
-          {["XX-Small", "X-Small", "Small", "Medium", "Large", "X-Large", "XX-Large", "3X-Large", "4X-Large"].map((size, i) => (
+          {["L", "M", "XL", "XXL"].map((size, i) => (
             <button
               key={i}
               onClick={() => toggleSize(size)}
-              className={`text-sm px-3 py-1 rounded-full border ${
-                selectedFilters.sizes.includes(size)
-                  ? "bg-black text-white border-black"
-                  : "bg-gray-100 text-gray-700 border-gray-300 hover:bg-gray-200"
-              }`}
-              style={{ borderRadius: "100px" }}
+              className={`text-sm px-3 py-1 rounded-full border ${selectedFilters.sizes.includes(size)
+                ? "bg-black text-white border-black"
+                : "bg-gray-100 text-gray-700 border-gray-300 hover:bg-gray-200"
+                }`}
             >
               {size}
             </button>
           ))}
         </div>
       </div>
+
 
       {/* Styles */}
       <div>
@@ -145,9 +174,8 @@ const FiltersSidebar = ({ selectedFilters, setSelectedFilters }) => {
             <div
               key={i}
               onClick={() => toggleStyle(style)}
-              className={`cursor-pointer hover:text-black ${
-                selectedFilters.styles.includes(style) ? "font-semibold text-black" : ""
-              }`}
+              className={`cursor-pointer hover:text-black ${selectedFilters.styles.includes(style) ? "font-semibold text-black" : ""
+                }`}
             >
               {style}
             </div>
@@ -160,15 +188,15 @@ const FiltersSidebar = ({ selectedFilters, setSelectedFilters }) => {
   return (
     <>
       {/* Mobile Toggle Button */}
-     <div className="lg:hidden p-4">
-  <button
-    onClick={() => setShowMobileFilters(true)}
-    className="text-black p-2 rounded-full text-2xl hover:bg-gray-100"
-    aria-label="Show Filters"
-  >
-   <FiSliders className="text-2xl" />
-  </button>
-</div>
+      <div className="lg:hidden p-4">
+        <button
+          onClick={() => setShowMobileFilters(true)}
+          className="text-black p-2 rounded-full text-2xl hover:bg-gray-100"
+          aria-label="Show Filters"
+        >
+          <FiSliders />
+        </button>
+      </div>
 
       {/* Mobile Filter Modal */}
       {showMobileFilters && (
@@ -176,7 +204,6 @@ const FiltersSidebar = ({ selectedFilters, setSelectedFilters }) => {
           <div className="bg-white p-6 w-11/12 max-w-md rounded-xl overflow-y-auto max-h-[90vh]">
             <div className="flex justify-between items-center mb-4">
               <h2 className="text-lg font-semibold">Filters</h2>
-             
               <button
                 onClick={() => setShowMobileFilters(false)}
                 className="text-gray-500 hover:text-black text-xl"
@@ -185,19 +212,33 @@ const FiltersSidebar = ({ selectedFilters, setSelectedFilters }) => {
               </button>
             </div>
             <FiltersContent />
+            <button
+              onClick={() => {
+                onApplyFilters();
+                setShowMobileFilters(false);
+              }}
+              className="mt-4 w-full py-2 button text-white rounded-lg hover:bg-gray-900"
+            >
+              Apply Filters
+            </button>
           </div>
         </div>
       )}
 
       {/* Desktop Sidebar */}
       <div className="hidden lg:block w-full lg:w-1/4 p-5 border rounded-xl bg-white">
-      <div className="flex justify-between">
-        <h2 className="text-lg font-semibold text-gray-800">Filters </h2>
-        <FiSliders className="text-2xl mt-2" />
+        <div className="flex justify-between">
+          <h2 className="text-lg font-semibold text-gray-800">Filters</h2>
+          <FiSliders className="text-2xl mt-2" />
         </div>
-        
         <div className="mt-4">
           <FiltersContent />
+          <button
+            onClick={onApplyFilters}
+            className="mt-6 w-full py-2 mt-4 button text-white rounded-lg hover:bg-gray-900"
+          >
+            Apply Filters
+          </button>
         </div>
       </div>
     </>
