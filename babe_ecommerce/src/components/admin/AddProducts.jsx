@@ -137,6 +137,7 @@ const AddProduct = () => {
       formData.append("variants", JSON.stringify(values.variants));
       formData.append("addedBy", userType);
       formData.append("sellerId", userId);
+      formData.append("adminId",userId)
 
       const response = await post(endpoints.addProduct, formData);
       toast.success(response.message || "Product added successfully");

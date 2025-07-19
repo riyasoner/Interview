@@ -192,7 +192,7 @@ const updateVariantBySelection = (newColor, newSize) => {
                   key={size}
                   className={`px-4 py-2 text-sm border ${
                     selectedSize === size
-                      ? "bg-black text-white"
+                      ? "bg-purple text-white"
                       : "bg-gray-100 text-gray-600 border-gray-300"
                   }`}
                   onClick={() => {
@@ -224,7 +224,7 @@ const updateVariantBySelection = (newColor, newSize) => {
             </div>
 
             <button
-              className="bg-black w-90 satosi_light text-white px-6 py-3 hover:opacity-90"
+              className="button w-90 satosi_light text-white px-6 py-3 hover:opacity-90"
               style={{ borderRadius: "100px" }}
               onClick={() => {
                 addToCart(product);

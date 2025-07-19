@@ -227,6 +227,7 @@ const Checkout = () => {
         }
     };
 
+    
     const placeOrder = async () => {
         try {
             const payload = {
@@ -252,6 +253,7 @@ const Checkout = () => {
             const finalAmount = parseFloat(checkoutSummary.finalAmount); // from API response
 
             // === COD Order Logic ===
+           
             if (paymentMethod === "cod") {
                 const response = await post(endpoints.createOrder, {
                     ...payload,

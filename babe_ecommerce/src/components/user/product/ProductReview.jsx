@@ -3,6 +3,7 @@ import { toast } from "react-toastify";
 import useApi from "../../../hooks/useApi";
 import endpoints from "../../../api/endpoints";
 import { useLocation } from "react-router-dom";
+import { FaStar, FaCogs, FaFolderOpen, FaShieldAlt, FaUndo, FaTruck } from "react-icons/fa";
 
 
 
@@ -92,74 +93,99 @@ const ProductReview = () => {
       </div>
 
       {/* Tab Content */}
-      {activeTab === "Product Details" && product && (
-        <div className="text-gray-800 text-sm leading-relaxed space-y-6 bg-white p-6 rounded-2xl shadow-md">
-          {/* Title and Brand */}
-          <div>
-            <h2 className="text-2xl font-bold mb-1">{product.title}</h2>
-            <p className="text-gray-500">by <span className="font-semibold">{product.brand}</span></p>
-          </div>
+{activeTab === "Product Details" && product && (
+  <div className="text-gray-800 text-sm leading-relaxed space-y-8 bg-white p-8 rounded-3xl shadow-xl border border-gray-100">
+    
+    {/* Title and Brand */}
+    <div>
+      <h2 className="text-3xl font-bold text-gray-900 mb-2">{product.title}</h2>
+      <p className="text-gray-500 text-sm">
+        by <span className="font-semibold">{product.brand}</span>
+      </p>
+    </div>
 
-          {/* Price & Discount */}
-          <div className="flex items-center gap-3">
-            <p className="text-xl font-semibold text-black">₹{product.price}</p>
-            {product.discountPercent > 0 && (
-              <span className="text-sm bg-green-100 text-green-700 px-2 py-1 rounded-full">
-                {product.discountPercent}% OFF
-              </span>
-            )}
-          </div>
-
-          {/* Features */}
-          {product.features && (
-            <div>
-              <h3 className="font-semibold text-base mb-1">🌟 Features</h3>
-              <ul className="list-disc list-inside text-gray-700">
-                {JSON.parse(product.features).map((feature, index) => (
-                  <li key={index}>{feature}</li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          {/* Specifications */}
-          {product.specifications && (
-            <div>
-              <h3 className="font-semibold text-base mb-1">⚙️ Specifications</h3>
-              <ul className="grid grid-cols-2 gap-2 text-gray-700">
-                {Object.entries(JSON.parse(product.specifications)).map(([key, value]) => (
-                  <li key={key} className="flex justify-between">
-                    <span className="capitalize">{key}</span>
-                    <span className="font-medium">{value}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          {/* Category */}
-          <div>
-            <h3 className="font-semibold text-base mb-1">📂 Category</h3>
-            <p className="text-gray-700 capitalize">{product.category?.name}</p>
-          </div>
-
-          {/* Warranty, Return, Shipping */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="bg-gray-50 p-4 rounded-xl">
-              <h4 className="font-semibold mb-1">🛡️ Warranty</h4>
-              <p className="text-gray-700">{product.warranty || "No warranty"}</p>
-            </div>
-            <div className="bg-gray-50 p-4 rounded-xl">
-              <h4 className="font-semibold mb-1">🔁 Return Policy</h4>
-              <p className="text-gray-700">{product.returnPolicy}</p>
-            </div>
-            <div className="bg-gray-50 p-4 rounded-xl">
-              <h4 className="font-semibold mb-1">🚚 Shipping Info</h4>
-              <p className="text-gray-700">{product.shippingInfo}</p>
-            </div>
-          </div>
-        </div>
+    {/* Price & Discount */}
+    <div className="flex items-center gap-4">
+      <p className="text-2xl font-semibold text-gray-900">₹{product.price}</p>
+      {product.discountPercent > 0 && (
+        <span className="text-xs font-medium bg-green-100 text-green-700 px-3 py-1 rounded-full shadow-sm">
+          {product.discountPercent}% OFF
+        </span>
       )}
+    </div>
+
+    {/* Features */}
+    {product.features && (
+      <div>
+        <h3 className="font-semibold text-lg mb-3 flex items-center gap-2 text-gray-700">
+          <FaStar className="text-yellow-500" /> Features
+        </h3>
+        <ul className="list-disc list-inside text-gray-700 space-y-1 pl-2">
+          {JSON.parse(product.features).map((feature, index) => (
+            <li key={index} className="text-sm">{feature}</li>
+          ))}
+        </ul>
+      </div>
+    )}
+
+    {/* Specifications */}
+    {product.specifications && (
+      <div>
+        <h3 className="font-semibold text-lg mb-3 flex items-center gap-2 text-gray-700">
+          <FaCogs className="text-gray-600" /> Specifications
+        </h3>
+        <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-gray-700">
+          {Object.entries(JSON.parse(product.specifications)).map(
+            ([key, value]) => (
+              <li key={key} className="flex justify-between bg-gray-50 p-3 rounded-lg shadow-sm">
+                <span className="capitalize">{key}</span>
+                <span className="font-medium">{value}</span>
+              </li>
+            )
+          )}
+        </ul>
+      </div>
+    )}
+
+    {/* Category */}
+    <div>
+      <h3 className="font-semibold text-lg mb-3 flex items-center gap-2 text-gray-700">
+        <FaFolderOpen className="text-gray-500" /> Category
+      </h3>
+      <p className="text-sm text-gray-700 capitalize">{product.category?.name}</p>
+    </div>
+
+    {/* Warranty, Return, Shipping Info */}
+    <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+      {/* Warranty */}
+      <div className="bg-gray-50 hover:shadow-md transition p-5 rounded-xl">
+        <h4 className="font-semibold mb-2 flex items-center gap-2 text-blue-600">
+          <FaShieldAlt /> Warranty
+        </h4>
+        <p className="text-sm text-gray-700">
+          {product.warranty || "No warranty"}
+        </p>
+      </div>
+
+      {/* Return Policy */}
+      <div className="bg-gray-50 hover:shadow-md transition p-5 rounded-xl">
+        <h4 className="font-semibold mb-2 flex items-center gap-2 text-red-500">
+          <FaUndo /> Return Policy
+        </h4>
+        <p className="text-sm text-gray-700">{product.returnPolicy}</p>
+      </div>
+
+      {/* Shipping Info */}
+      <div className="bg-gray-50 hover:shadow-md transition p-5 rounded-xl">
+        <h4 className="font-semibold mb-2 flex items-center gap-2 text-green-600">
+          <FaTruck /> Shipping Info
+        </h4>
+        <p className="text-sm text-gray-700">{product.shippingInfo}</p>
+      </div>
+    </div>
+  </div>
+)}
+
 
 
 
@@ -167,14 +193,14 @@ const ProductReview = () => {
         <>
           <div className="flex justify-between items-center mb-6">
             <h2 className="text-2xl font-semibold satosi_bold">
-              All Reviews (451)
+              All Reviews 
             </h2>
             <div className="flex gap-3">
-              <button className="border px-4 py-2 rounded-full text-sm">
+              {/* <button className="border px-4 py-2 rounded-full text-sm">
                 Latest
-              </button>
+              </button> */}
               <button
-                className="bg-black text-white px-4 py-2 rounded-full text-sm"
+                className="button text-white px-4 py-2 rounded-full text-sm"
                 onClick={() => setShowModal(true)}
               >
                 Write a Review

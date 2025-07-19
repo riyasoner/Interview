@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from "react";
 import {
   FaShoppingCart, FaUser, FaSearch, FaBars, FaTimes,
   FaHeart, FaSignInAlt, FaBoxOpen,
+  FaRegHeart,
 } from "react-icons/fa";
 import { IoMdArrowDropdown } from "react-icons/io";
 import { NavLink, Link, useNavigate } from "react-router-dom";
@@ -91,10 +92,10 @@ const Navbar = () => {
         <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
           {/* Logo */}
           <div
-            className="text-2xl font-bold text-black cursor-pointer"
+            className="text-2xl font-bold text-purple cursor-pointer"
             onClick={() => navigate("/")}
           >
-            SHOP.CO
+            Bab
           </div>
 
           {/* ------------ desktop links ------------ */}
@@ -103,7 +104,7 @@ const Navbar = () => {
               to="/"
               style={{ textDecoration: "none" }}
               className={({ isActive }) =>
-                `pb-1 ${isActive ? "border-b-2 border-black text-black" : "text-gray"}`
+                `pb-1 ${isActive ? "border-b-2 border-purple text-purple" : "text-gray"}`
               }
             >
               Home
@@ -115,7 +116,7 @@ const Navbar = () => {
               onMouseEnter={handleMouseEnter}
               onMouseLeave={handleMouseLeave}
             >
-              <button className="flex items-center gap-1 hover:text-black">
+              <button className="flex items-center gap-1 hover:text-purple">
                 Shop <IoMdArrowDropdown size={16} />
               </button>
 
@@ -131,7 +132,7 @@ const Navbar = () => {
                     >
                       <NavLink
                         to={cat.path}
-                        className="block px-4 py-2 text-gray hover:bg-gray-100 flex justify-between items-center"
+                        className="block px-4 py-2 text-purple hover:bg-gray-100 flex justify-between items-center"
                         style={{ textDecoration: "none" }}
                       >
                         {cat.name} <span>&gt;</span>
@@ -139,12 +140,12 @@ const Navbar = () => {
 
                       {/* SUB‑MENU */}
                       {activeCat === cat.id && (
-                        <ul className="absolute top-0 mt-2 left-full w-44 bg-white border rounded-md shadow-md">
+                        <ul className="absolute top-0 mt-2 left-full w-44  bg-white border rounded-md shadow-md">
                           {cat.subs.map((sub) => (
                             <li key={sub.id}>
                               <NavLink
                                 to={sub.path}
-                                className="block px-4 py-2 text-gray hover:bg-gray-100 whitespace-nowrap"
+                                className="block px-4 py-2 text-purple hover:bg-gray-100 whitespace-nowrap"
                                 style={{ textDecoration: "none" }}
                               >
                                 {sub.name}
@@ -161,13 +162,13 @@ const Navbar = () => {
 
             {/* Direct links */}
             <NavLink to="/on_sale"   className={({ isActive }) =>
-                `pb-1 ${isActive ? "border-b-2 border-black text-black" : "text-gray"}`
+                `pb-1 ${isActive ? "border-b-2 border-purple text-purple" : "text-gray"}`
               }  style={{ textDecoration: "none" }}>On Sale</NavLink>
             <NavLink to="/new_arrival"  className={({ isActive }) =>
-                `pb-1 ${isActive ? "border-b-2 border-black text-black" : "text-gray"}`
+                `pb-1 ${isActive ? "border-b-2 border-purple text-purple" : "text-gray"}`
               } style={{ textDecoration: "none" }}>New Arrivals</NavLink>
             <NavLink to="/product_list" className={({ isActive }) =>
-                `pb-1 ${isActive ? "border-b-2 border-black text-black" : "text-gray"}`
+                `pb-1 ${isActive ? "border-b-2 border-purple text-purple" : "text-gray"}`
               }style={{ textDecoration: "none" }}>Brands</NavLink>
           </div>
 
@@ -179,11 +180,11 @@ const Navbar = () => {
 
           {/* ------------ icons & profile ------------ */}
           <div className="flex items-center gap-4">
-            <Link to="/wishlist" className="text-black"><FaHeart size={20} /></Link>
-            <Link to="/cart"     className="text-black"><FaShoppingCart size={20} /></Link>
+            <Link to="/wishlist" className=" text-purple"><FaRegHeart size={20} className="" /></Link>
+            <Link to="/cart"     className="text-purple"><FaShoppingCart size={20} /></Link>
 
             <div className="relative" ref={profileRef}>
-              <button onClick={() => setIsProfileDropdownOpen(!isProfileDropdownOpen)} className="text-black">
+              <button onClick={() => setIsProfileDropdownOpen(!isProfileDropdownOpen)} className="text-purple">
                 <FaUser size={20} />
               </button>
 

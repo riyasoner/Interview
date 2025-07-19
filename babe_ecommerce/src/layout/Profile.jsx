@@ -62,25 +62,23 @@ const Profile = () => {
       return (
       
       
-<div className="min-h-screen flex items-center justify-center  from-green-100 via-white to-blue-100 px-4">
-  
-  <div className="w-full max-w-md backdrop-blur-xl bg-white/80 rounded-3xl shadow-2xl p-8 border border-gray-300 transition-all duration-300 hover:shadow-3xl">
+<div className="px-4 py-10 flex items-center justify-center">
+  <div className="w-full max-w-4xl flex flex-col md:flex-row items-center backdrop-blur-xl bg-white/80 rounded-3xl shadow-2xl p-6 border border-gray-300 transition-all duration-300 hover:shadow-3xl">
 
-    {/* Profile Image */}
-    <div className="flex flex-col items-center mb-8">
-      <div className="w-36 h-36 rounded-full border-4 border-green-400 shadow-lg overflow-hidden">
-        <img
-          src={user?.profileImage || "https://via.placeholder.com/150"}
-          alt="Profile"
-          className="w-full h-full object-cover"
-        />
-      </div>
-      <h2 className="mt-4 text-2xl font-bold text-gray-800">{user?.fullName}</h2>
-      <p className="text-sm text-gray-500">{user?.userType}</p>
+    {/* Left: Profile Image */}
+    <div className="w-40 h-40 md:w-60 md:h-60 rounded-full border-4 border-green-400 shadow-lg overflow-hidden mb-6 md:mb-0 md:mr-10">
+      <img
+        src={user?.profileImage || "https://via.placeholder.com/150"}
+        alt="Profile"
+        className="w-full h-full object-cover"
+      />
     </div>
 
-    {/* User Details */}
-    <div className="space-y-4 text-[15px] text-gray-700">
+    {/* Right: User Details */}
+    <div className="flex-1 space-y-4 text-gray-700">
+      <h2 className="text-2xl font-bold text-gray-800">{user?.fullName}</h2>
+      <p className="text-sm text-gray-500">{user?.userType}</p>
+
       <div className="flex items-center gap-3">
         <FaEnvelope className="text-blue-500" />
         <span className="font-semibold text-gray-900">Email:</span>
@@ -113,6 +111,7 @@ const Profile = () => {
     </div>
   </div>
 </div>
+
       );
     }
 
@@ -140,7 +139,7 @@ const Profile = () => {
             <div className="space-y-2">
               <div className="flex items-center gap-2 text-sm text-gray-700">
                 <FaBoxOpen className="text-blue-500" />
-                <span className="font-semibold">Order Status:</span> {ord.orderStatus}
+                <span className="font-semibold">Delivery Status:</span> {ord.orderStatus}
               </div>
               <div className="flex items-center gap-2 text-sm text-gray-700">
                 <FaTruck className="text-green-500" />
@@ -267,7 +266,7 @@ const Profile = () => {
     <>
       <Navbar />
       <div className="min-h-screen bg-gray-100 p-6">
-        <div className="max-w-6xl mx-auto bg-white rounded-2xl shadow-lg md:flex overflow-hidden" style={{ height: "100vh" }}>
+        <div className="max-w-6xl mx-auto bg-white rounded-2xl shadow-lg md:flex overflow-hidden" >
           <div className="w-full md:w-1/4 bg-gray-50 border-r p-6 space-y-8">
             <div className="flex items-center gap-3">
               <FaUserCircle size={40} className="text-gray-700" />
@@ -283,7 +282,7 @@ const Profile = () => {
                   key={tab.key}
                   onClick={() => setActiveTab(tab.key)}
                   className={`flex items-center gap-3 px-4 py-2 w-full rounded-lg text-left ${activeTab === tab.key
-                    ? "bg-black text-white"
+                    ? "button text-white"
                     : tab.danger
                       ? "text-red-600 hover:bg-red-50"
                       : "hover:bg-gray-200 text-gray-800"

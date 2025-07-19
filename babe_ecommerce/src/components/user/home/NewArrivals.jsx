@@ -3,7 +3,7 @@ import "../../../App.css";
 import useApi from "../../../hooks/useApi";
 import endpoints from "../../../api/endpoints";
 import { useNavigate } from "react-router-dom";
-import { FaHeart } from "react-icons/fa";
+import { FaHeart, FaRegHeart } from "react-icons/fa";
 import { toast } from "react-toastify";
 
 const NewArrivals = () => {
@@ -39,12 +39,15 @@ const NewArrivals = () => {
       console.log(error.message);
     }
   };
-
   const getFirstImage = (product) => {
-    if (product.images?.length) return product.images[0];
-    if (product.variants?.length && product.variants[0].images?.length)
-      return product.variants[0].images[0];
-    return "/placeholder.png";
+    const baseUrl = import.meta.env.VITE_APP_API_BASE_URL;
+    if (product.images?.[0]) {
+      return `${baseUrl}/${product.images[0]}`;
+    } else if (product.variants?.[0]?.images?.[0]) {
+      return `${baseUrl}/${product.variants[0].images[0]}`;
+    } else {
+      return "/photo/dressStyle1.png";
+    }
   };
 
   const getOldPrice = (p) =>
@@ -56,24 +59,29 @@ const NewArrivals = () => {
 
   const ProductCard = ({ product }) => (
     <div
-      className="border rounded-xl p-4 shadow-sm hover:shadow-md transition cursor-pointer relative"
+      className="border rounded-2xl p-4 shadow-sm hover:shadow-lg hover:scale-[1.015] transition-all duration-300 cursor-pointer relative group bg-white"
       onClick={() =>
         navigate("/product_page", { state: { productId: product.id } })
       }
     >
+      {/* Wishlist Heart Button */}
       <button
         onClick={(e) => addToWishList(product, e)}
         className="absolute right-2 top-2 z-10"
       >
-        <FaHeart className="text-red-700 text-xl" />
+        <FaRegHeart className="text-purple text-xl group-hover:scale-110 transition-transform duration-300" />
       </button>
 
-      <img
-        src={getFirstImage(product)}
-        alt={product.title}
-        className="w-full h-52 object-cover mb-4 rounded-lg"
-      />
+      {/* Product Image */}
+      <div className="overflow-hidden rounded-xl mb-4">
+        <img
+          src={getFirstImage(product)}
+          alt={product.title}
+          className="w-full h-52 object-cover transform group-hover:scale-105 transition-transform duration-300"
+        />
+      </div>
 
+      {/* Product Title */}
       <h3
         className="font-medium text-gray-800 mb-1"
         style={{ fontFamily: "satosi_bold", fontSize: 20 }}
@@ -81,11 +89,13 @@ const NewArrivals = () => {
         {product.title}
       </h3>
 
+      {/* Rating */}
       <div className="flex items-center text-yellow-500 text-sm mb-1">
         {repeatRating(product.rating)}
         <span className="ml-1 text-gray-500">({product.rating ?? 4})</span>
       </div>
 
+      {/* Price */}
       <div className="text-lg font-semibold text-gray-900">
         ₹{product.price}
         {getOldPrice(product) && (
@@ -94,7 +104,21 @@ const NewArrivals = () => {
           </span>
         )}
       </div>
+
+      {/* Buttons */}
+      <div className="w-full flex flex-col sm:flex-row gap-4 mt-6">
+        <button className="w-full sm:w-1/2 bg-gray-100 text-gray-500 font-semibold py-3 rounded-2xl transition-all duration-300 shadow-sm hover:shadow-md hover:bg-gray-200 hover:text-gray-700 cursor-pointer">
+          Add To Cart
+        </button>
+        <button className="w-full sm:w-1/2 bg-purple-500 text-white font-semibold py-3 rounded-2xl hover:bg-purple-700 transition-all duration-300 shadow-md hover:shadow-lg"
+          onClick={() => {
+            navigate("/product_page", { state: { productId: product.id } })
+          }}>
+          Buy Now
+        </button>
+      </div>
     </div>
+
   );
 
   return (
@@ -115,16 +139,15 @@ const NewArrivals = () => {
             ))}
           </div>
 
-          <div className="text-center mt-4">
+          <div className="text-center mt-6">
             <p
-              style={{ textDecoration: "none", color: "black", cursor: "pointer" }}
-              onClick={() => {
-                navigate("/new_arrival");
-              }}
+              onClick={() => navigate("/new_arrival")}
+              className="inline-block text-lg font-semibold text-purple-600 hover:text-purple-800 transition-colors duration-300 relative cursor-pointer after:block after:w-0 after:h-[2px] after:bg-purple-600 after:transition-all after:duration-300 hover:after:w-full"
             >
               View All
             </p>
           </div>
+
         </div>
       </section>
 
@@ -144,12 +167,10 @@ const NewArrivals = () => {
             ))}
           </div>
 
-          <div className="text-center mt-4">
+          <div className="text-center mt-6">
             <p
-              style={{ textDecoration: "none", color: "black", cursor: "pointer" }}
-              onClick={() => {
-                navigate("/on_sale");
-              }}
+              onClick={() => navigate("/on_sale")}
+              className="inline-block text-lg font-semibold text-purple-600 hover:text-purple-800 transition-colors duration-300 relative cursor-pointer after:block after:w-0 after:h-[2px] after:bg-purple-600 after:transition-all after:duration-300 hover:after:w-full"
             >
               View All
             </p>

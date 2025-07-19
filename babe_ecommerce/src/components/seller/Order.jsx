@@ -24,6 +24,7 @@ const Orders = () => {
   const [editOrderId, setEditOrderId] = useState(null);
   const [editStatus, setEditStatus] = useState("");
   const userId=localStorage.getItem("userId")
+  
 
   useEffect(() => {
     fetchOrders();
@@ -32,8 +33,8 @@ const Orders = () => {
 
   const fetchOrders = async () => {
     try {
-      const response = await get(`${endpoints.getOrders}?sellerId=${userId}&page=${currentPage}`);
-      setOrders(response.data || []);
+      const response = await get(`${endpoints.getOrdersBySellerId}/${userId}?page=${currentPage}`);
+      setOrders(response.orders || []);
       setTotalPages(response.totalPages || 1);
     } catch (error) {
       console.log("Error for Fetching Orders", error);

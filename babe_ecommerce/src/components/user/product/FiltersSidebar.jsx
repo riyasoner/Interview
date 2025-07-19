@@ -167,21 +167,7 @@ const FiltersSidebar = ({ selectedFilters, setSelectedFilters, onApplyFilters })
 
 
       {/* Styles */}
-      <div>
-        <h3 className="text-sm font-medium text-gray-800 mb-2">Dress Style</h3>
-        <div className="space-y-1 text-sm text-gray-700">
-          {["Casual", "Formal", "Party", "Gym"].map((style, i) => (
-            <div
-              key={i}
-              onClick={() => toggleStyle(style)}
-              className={`cursor-pointer hover:text-black ${selectedFilters.styles.includes(style) ? "font-semibold text-black" : ""
-                }`}
-            >
-              {style}
-            </div>
-          ))}
-        </div>
-      </div>
+    
     </div>
   );
 

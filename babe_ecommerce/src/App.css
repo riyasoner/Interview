@@ -71,10 +71,14 @@
 .bg-purple{
   background-color: var(--purple);
 }
+.border-purple{
+  border-color:  var(--purple);
+}
 
 .text-purple{
   color: var(--purple);
 }
+
 
 .text-green {
   color: var(--primary-green);

@@ -104,7 +104,9 @@ const endpoints = {
    getUserById:"/ecommerce/getUserById",
 
    approveSeller:"/ecommerce/approveSeller",
-   verifyUser:"/ecommerce/verifyUser"
+   verifyUser:"/ecommerce/verifyUser",
+
+   getOrdersBySellerId:"/ecommerce/getOrdersBySellerId"
 
 
   

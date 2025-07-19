@@ -64,8 +64,16 @@ const NewArrival = () => {
     }
   };
 
-  const getFirstImage = (product) =>
-    product.images?.[0] || product.variants?.[0]?.images?.[0] || "/placeholder.png";
+const getFirstImage = (product) => {
+  const baseUrl = import.meta.env.VITE_APP_API_BASE_URL;
+  if (product.images?.[0]) {
+    return `${baseUrl}/${product.images[0]}`;
+  } else if (product.variants?.[0]?.images?.[0]) {
+    return `${baseUrl}/${product.variants[0].images[0]}`;
+  } else {
+    return "/photo/dressStyle1.png";
+  }
+};
 
   const getOldPrice = (p) =>
     p.discountPercent ? (p.price / (1 - p.discountPercent / 100)).toFixed(0) : null;

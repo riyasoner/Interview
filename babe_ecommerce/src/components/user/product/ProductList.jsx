@@ -77,11 +77,18 @@ const ProductList = () => {
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-            {products.length===0?(<div>Products Not Found</div>):products.map((item, i) => (
-              <ProductCard key={i} item={item} />
-            ))}
+          <div className="h-[500px] overflow-y-auto">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+              {products.length === 0 ? (
+                <div>Products Not Found</div>
+              ) : (
+                products.map((item, i) => (
+                  <ProductCard key={i} item={item} />
+                ))
+              )}
+            </div>
           </div>
+
 
           {/* Pagination (if needed) */}
           {totalPages > 1 && (
@@ -95,11 +102,10 @@ const ProductList = () => {
                       page: index + 1,
                     }))
                   }
-                  className={`px-3 py-1 rounded ${
-                    selectedFilters.page === index + 1
+                  className={`px-3 py-1 rounded ${selectedFilters.page === index + 1
                       ? "bg-black text-white"
                       : "bg-gray-200"
-                  }`}
+                    }`}
                 >
                   {index + 1}
                 </button>

@@ -13,6 +13,13 @@ const AddInventory = () => {
   const userId = localStorage.getItem("userId");
   const { state } = useLocation();
   const id = state?.id;
+  const successMessage=state?.successMessage;
+
+    useEffect(() => {
+    if (successMessage) {
+      toast.info(successMessage); // 👈 use toast or show message box
+    }
+  }, [successMessage]);
 
   const [products, setProducts] = useState([]);
   const [initialValues, setInitialValues] = useState({
@@ -31,7 +38,7 @@ const AddInventory = () => {
 
   const fetchProducts = async () => {
     try {
-      const response = await get(endpoints.getAllProducts);
+      const response = await get(`${endpoints.getAllProducts}?sellerId=${userId}`);
       setProducts(response.data || []);
     } catch (error) {
       toast.error("Failed to load products");

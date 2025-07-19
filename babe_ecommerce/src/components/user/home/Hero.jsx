@@ -1,6 +1,9 @@
 import React from "react";
+import { useNavigate } from "react-router-dom";
 
 const HeroSection = () => {
+  const navigate=useNavigate();
+
   return (
   <section className=" w-full">
   {/* Main container matches Navbar's max width and padding */}
@@ -8,7 +11,7 @@ const HeroSection = () => {
     {/* Text Area */}
     <div className="w-full lg:w-1/2 text-start">
       <h1
-        className="font-extrabold  leading-tight mb-6 text-[4rem] md:text-[3rem] lg:text-[4rem]"
+        className="font-extrabold text-purple leading-tight mb-6 text-[4rem] md:text-[3rem] lg:text-[4rem]"
         style={{ fontFamily: "IntegralCF, sans-serif",fontSize:"4rem" }}
       >
         FIND CLOTHES <br />
@@ -28,7 +31,9 @@ const HeroSection = () => {
         <button
           className=" px-6 py-3 rounded-full  transition button"
           style={{ height: "4rem", width: "15rem", borderRadius: "5rem" }}
-        >
+         onClick={()=>{
+          navigate("/product_list")
+         }}  >
           Shop Now
         </button>
       </div>
@@ -91,7 +96,7 @@ const HeroSection = () => {
   </div>
 
   {/* Brand Strip */}
-  <div className="bg-black py-4 w-full">
+  <div className="bg-purple py-4 w-full">
     <div className="max-w-7xl mx-auto px-4">
       <div className="flex flex-wrap justify-evenly items-center text-white text-sm md:text-base font-semibold gap-y-4">
         <span className="text-2xl">VERSACE</span>

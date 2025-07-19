@@ -64,6 +64,7 @@ const MyOrder = () => {
               <p className="text-xs text-gray-500">
                 Placed on: {new Date(createdAt).toLocaleDateString("en-IN")}
               </p>
+              <p  className="text-xs text-gray-500">Delivery Status: {order?.orderStatus}</p>
             </div>
             <span
               className={`text-xs px-3 py-1 rounded-full border font-medium ${
