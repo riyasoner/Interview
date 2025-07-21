@@ -3,12 +3,14 @@ import {
   FaShoppingCart, FaUser, FaSearch, FaBars, FaTimes,
   FaHeart, FaSignInAlt, FaBoxOpen,
   FaRegHeart,
+  FaRegUser,
 } from "react-icons/fa";
 import { IoMdArrowDropdown } from "react-icons/io";
 import { NavLink, Link, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import useApi from "../hooks/useApi";
 import endpoints from "../api/endpoints";
+import { MdOutlineShoppingCart } from "react-icons/md";
 
 const Navbar = () => {
   /* ---------------------- state & refs ---------------------- */
@@ -21,10 +23,45 @@ const Navbar = () => {
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
 
   const hideTimeout = useRef(null);
-  const profileRef  = useRef(null);
-  const navigate    = useNavigate();
-  const token       = localStorage.getItem("accessToken");
-  const { get }     = useApi();
+  const profileRef = useRef(null);
+  const navigate = useNavigate();
+  const token = localStorage.getItem("accessToken");
+  const { get } = useApi();
+  const userId=localStorage.getItem("userId")
+
+
+  const [cartCount,setCardCount] = useState(0);
+   const [wishCount,setWishCount] = useState(0);
+
+
+
+   useEffect(() => {
+      fetchCarts();
+      fetchWishlist()
+    }, []);
+  
+    const fetchCarts = async () => {
+      try {
+        const response = await get(`${endpoints.getCartByUser}/${userId}`);
+        const itemCount=response.data.length
+        setCardCount(itemCount)
+
+        
+      } catch (error) {
+        console.log("Error in fetching Cart", error);
+      }
+    };
+
+      const fetchWishlist = async () => {
+    try {
+      const response = await get(`${endpoints.getWishlistByUser}/${userId}`);
+       const itemCount=response.data.length
+       setWishCount(itemCount)
+     
+    } catch (error) {
+      console.error("Error fetching wishlist:", error.message);
+    }
+  };
 
   /* ------------------ fetch & normalise categories ------------------ */
   useEffect(() => {
@@ -48,7 +85,11 @@ const Navbar = () => {
     };
 
     fetchCategories();
-  }, []);            // ⬅︎ only once on mount
+  }, []); 
+  
+  // ⬅︎ only once on mount
+
+  
 
   /* ---------------- dropdown delay helpers ---------------- */
   const handleMouseEnter = () => {
@@ -92,7 +133,7 @@ const Navbar = () => {
         <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
           {/* Logo */}
           <div
-            className="text-2xl font-bold text-purple cursor-pointer"
+            className="text-2xl font-bold nav-text  cursor-pointer"
             onClick={() => navigate("/")}
           >
             Bab
@@ -161,15 +202,15 @@ const Navbar = () => {
             </div>
 
             {/* Direct links */}
-            <NavLink to="/on_sale"   className={({ isActive }) =>
-                `pb-1 ${isActive ? "border-b-2 border-purple text-purple" : "text-gray"}`
-              }  style={{ textDecoration: "none" }}>On Sale</NavLink>
-            <NavLink to="/new_arrival"  className={({ isActive }) =>
-                `pb-1 ${isActive ? "border-b-2 border-purple text-purple" : "text-gray"}`
-              } style={{ textDecoration: "none" }}>New Arrivals</NavLink>
+            <NavLink to="/on_sale" className={({ isActive }) =>
+              `pb-1 ${isActive ? "border-b-2 border-purple text-purple" : "text-gray"}`
+            } style={{ textDecoration: "none" }}>On Sale</NavLink>
+            <NavLink to="/new_arrival" className={({ isActive }) =>
+              `pb-1 ${isActive ? "border-b-2 border-purple text-purple" : "text-gray"}`
+            } style={{ textDecoration: "none" }}>New Arrivals</NavLink>
             <NavLink to="/product_list" className={({ isActive }) =>
-                `pb-1 ${isActive ? "border-b-2 border-purple text-purple" : "text-gray"}`
-              }style={{ textDecoration: "none" }}>Brands</NavLink>
+              `pb-1 ${isActive ? "border-b-2 border-purple text-purple" : "text-gray"}`
+            } style={{ textDecoration: "none" }}>Brands</NavLink>
           </div>
 
           {/* ------------ desktop search ------------ */}
@@ -179,13 +220,26 @@ const Navbar = () => {
           </div>
 
           {/* ------------ icons & profile ------------ */}
-          <div className="flex items-center gap-4">
-            <Link to="/wishlist" className=" text-purple"><FaRegHeart size={20} className="" /></Link>
-            <Link to="/cart"     className="text-purple"><FaShoppingCart size={20} /></Link>
+          <div className="flex items-center nav-text gap-4">
+            <Link to="/wishlist" className="relative p-2 rounded-full nav-text-bg text-white">
+              <FaRegHeart size={20} />
+              {/* wistlist count */}
+              
+            </Link>
+            <Link to="/cart" className="relative p-2 rounded-full nav-text-bg text-white">
+              <MdOutlineShoppingCart size={20} />
+
+              {/* Badge */}
+              {cartCount > 0 && (
+                <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs w-5 h-5 flex items-center justify-center rounded-full">
+                  {cartCount}
+                </span>
+              )}
+            </Link>
 
             <div className="relative" ref={profileRef}>
-              <button onClick={() => setIsProfileDropdownOpen(!isProfileDropdownOpen)} className="text-purple">
-                <FaUser size={20} />
+              <button onClick={() => setIsProfileDropdownOpen(!isProfileDropdownOpen)} className="nav-text-bg p-2 rounded-full text-white" style={{ borderRadius: "50%" }}>
+                <FaRegUser size={20} />
               </button>
 
               {isProfileDropdownOpen && (
@@ -202,11 +256,11 @@ const Navbar = () => {
                       <FaSignInAlt /> {token ? "Logout" : "Login"}
                     </li>
                     <li onClick={() => { setIsProfileDropdownOpen(false); navigate("/profile"); }}
-                        className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2">
+                      className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2">
                       <FaUser /> Profile
                     </li>
                     <li onClick={() => { setIsProfileDropdownOpen(false); navigate("/myorder"); }}
-                        className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2">
+                      className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2">
                       <FaBoxOpen /> My Order
                     </li>
                   </ul>
@@ -263,8 +317,8 @@ const Navbar = () => {
             </div>
 
             {/* Direct links */}
-            <Link to="/on_sale"      className="block py-2 text-gray font-medium border-b" style={{ textDecoration: "none" }}>On Sale</Link>
-            <Link to="/new_arrival"  className="block py-2 text-gray font-medium border-b" style={{ textDecoration: "none" }}>New Arrivals</Link>
+            <Link to="/on_sale" className="block py-2 text-gray font-medium border-b" style={{ textDecoration: "none" }}>On Sale</Link>
+            <Link to="/new_arrival" className="block py-2 text-gray font-medium border-b" style={{ textDecoration: "none" }}>New Arrivals</Link>
             <Link to="/product_list" className="block py-2 text-gray font-medium border-b" style={{ textDecoration: "none" }}>Brands</Link>
 
             {/* Search */}

@@ -122,4 +122,26 @@
 }
 
 
+.nav-text{
+  color: #000000;
+}
+.nav-text:hover{
+  color: var(--purple);
+  
+}
+
+.nav-text-bg{
+  background-color: #000000;
+}
+.nav-text-bg:hover{
+  background-color: var(--purple);
+  
+}
+
+h1,h2,h3{
+  font-family: "poppins",sans-serif;
+}
+
+
+
 

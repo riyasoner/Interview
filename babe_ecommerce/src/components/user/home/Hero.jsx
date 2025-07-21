@@ -11,8 +11,8 @@ const HeroSection = () => {
     {/* Text Area */}
     <div className="w-full lg:w-1/2 text-start">
       <h1
-        className="font-extrabold text-purple leading-tight mb-6 text-[4rem] md:text-[3rem] lg:text-[4rem]"
-        style={{ fontFamily: "IntegralCF, sans-serif",fontSize:"4rem" }}
+        className="font-extrabold text-purple leading-tight mb-6  md:text-[3rem] lg:text-[4rem]"
+        // style={{ fontFamily: "IntegralCF, sans-serif",fontSize:"4rem" }}
       >
         FIND CLOTHES <br />
         THAT MATCHES <br />

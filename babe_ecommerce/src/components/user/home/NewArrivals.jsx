@@ -11,14 +11,23 @@ const NewArrivals = () => {
   const [topSellingProducts, setTopSellingProducts] = useState([]);
   const { get, post } = useApi();
   const navigate = useNavigate();
+  const [wishlistIds, setWishlistIds] = useState([]);
+
 
   useEffect(() => {
     const fetchProducts = async () => {
       try {
+        const userId = localStorage.getItem("userId");
+
         const newRes = await get(endpoints.getNewArrivalProducts);
         setNewArrivalProducts(newRes.products || []);
+
         const topRes = await get(endpoints.getOnSaleProducts);
         setTopSellingProducts(topRes.products || []);
+
+        const wishlistRes = await get(`${endpoints.getWishlistByUser}/${userId}`);
+        setWishlistIds(wishlistRes.data?.map((item) => item.productId) || []);
+
       } catch (err) {
         console.error("Error fetching products:", err.message);
       }
@@ -26,19 +35,33 @@ const NewArrivals = () => {
     fetchProducts();
   }, []);
 
-  const addToWishList = async (product, e) => {
+  const toggleWishlist = async (product, e) => {
     e.stopPropagation();
+    const userId = localStorage.getItem("userId");
+
     const payload = {
-      userId: localStorage.getItem("userId"),
+      userId,
       productId: product.id,
     };
+
     try {
-      const response = await post(endpoints.addToWishlist, payload);
-      toast.success(response.message);
+      if (wishlistIds.includes(product.id)) {
+        // remove from wishlist
+        const response = await post(endpoints.removeFromWishlist, payload);
+        toast.success(response.message || "Removed from wishlist");
+        setWishlistIds((prev) => prev.filter((id) => id !== product.id));
+      } else {
+        // add to wishlist
+        const response = await post(endpoints.addToWishlist, payload);
+        toast.success(response.message || "Added to wishlist");
+        setWishlistIds((prev) => [...prev, product.id]);
+      }
     } catch (error) {
-      console.log(error.message);
+      console.log("Wishlist toggle error:", error.message);
     }
   };
+
+
   const getFirstImage = (product) => {
     const baseUrl = import.meta.env.VITE_APP_API_BASE_URL;
     if (product.images?.[0]) {
@@ -66,11 +89,21 @@ const NewArrivals = () => {
     >
       {/* Wishlist Heart Button */}
       <button
-        onClick={(e) => addToWishList(product, e)}
-        className="absolute right-2 top-2 z-10"
+        style={{ borderRadius: "50%" }}
+        onClick={(e) => toggleWishlist(product, e)}
+        className={`absolute right-2 top-2 z-10 p-2 rounded-full transition duration-300 ${wishlistIds.includes(product.id)
+          ? "bg-red-500 text-white"
+          : "bg-white text-purple"
+          }`}
       >
-        <FaRegHeart className="text-purple text-xl group-hover:scale-110 transition-transform duration-300" />
+        {wishlistIds.includes(product.id) ? (
+          <FaHeart className="text-xl" />
+        ) : (
+          <FaRegHeart className="text-xl group-hover:scale-110 transition-transform duration-300" />
+        )}
       </button>
+
+
 
       {/* Product Image */}
       <div className="overflow-hidden rounded-xl mb-4">
@@ -107,15 +140,18 @@ const NewArrivals = () => {
 
       {/* Buttons */}
       <div className="w-full flex flex-col sm:flex-row gap-4 mt-6">
-        <button className="w-full sm:w-1/2 bg-gray-100 text-gray-500 font-semibold py-3 rounded-2xl transition-all duration-300 shadow-sm hover:shadow-md hover:bg-gray-200 hover:text-gray-700 cursor-pointer">
+        {/* <button className="w-full sm:w-1/2 bg-gray-100 text-gray-500 font-semibold py-2 rounded-2xl transition-all duration-300 shadow-sm hover:shadow-md hover:bg-gray-200 hover:text-gray-700 cursor-pointer">
           Add To Cart
-        </button>
-        <button className="w-full sm:w-1/2 bg-purple-500 text-white font-semibold py-3 rounded-2xl hover:bg-purple-700 transition-all duration-300 shadow-md hover:shadow-lg"
+        </button> */}
+        <button
+          className="w-full hidden group-hover:block button text-white font-semibold py-2 rounded-2xl hover:bg-purple-700 transition-all duration-300 shadow-md hover:shadow-lg"
           onClick={() => {
-            navigate("/product_page", { state: { productId: product.id } })
-          }}>
+            navigate("/product_page", { state: { productId: product.id } });
+          }}
+        >
           Buy Now
         </button>
+
       </div>
     </div>
 
