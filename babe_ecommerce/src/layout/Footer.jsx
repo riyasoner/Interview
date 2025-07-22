@@ -10,7 +10,7 @@ const Footer = () => {
             <div className="flex flex-col md:flex-row justify-between gap-10 text-sm">
                 {/* Brand Info */}
                 <div className="md:w-1/4">
-                    <h3 className="text-lg font-bold integral">SHOP.CO</h3>
+                    <h3 className="text-lg  ">SHOP.CO</h3>
                     <p className="text-gray-800 mt-3">
                         We use clothes to express your style and which you’re proud to wear. From women to men.
                     </p>
@@ -36,12 +36,16 @@ const Footer = () => {
                 {/* Footer Links */}
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-8 w-full md:w-3/4 ">
                     <div>
-                        <h4 className="font-semibold mb-4 satosi_regular">COMPANY</h4>
-                        <ul className="space-y-3 text-gray-800  p-0 satosi_light ">
-                            <li>About</li>
-                            <li>Features</li>
-                            <li>Works</li>
-                            <li>Career</li>
+                        <h4 className=" mb-4 ">COMPANY</h4>
+                        <ul className="space-y-3 text-gray-800  p-0  ">
+                            <li onClick={()=>{
+                                navigate("/on_sale")
+                            }}   >On Sale</li>
+                            <li  onClick={()=>{
+                                navigate("/new_arrival")
+                            }}>New Arrival</li>
+                            {/* <li>Works</li>
+                            <li>Career</li> */}
                             <li className="cursor-pointer" onClick={()=>{
                                 if(userId){
                                    navigate("/become_seller", { state: { userId } });
@@ -52,30 +56,30 @@ const Footer = () => {
                         </ul>
                     </div>
                     <div>
-                        <h4 className="font-semibold mb-4 satosi_regular ">HELP</h4>
-                        <ul className="space-y-3 text-gray-800 p-0 satosi_light ">
-                            <li>Customer Support</li>
-                            <li>Delivery Details</li>
-                            <li>Terms & Conditions</li>
-                            <li>Privacy Policy</li>
+                        <h4 className=" mb-4 ">HELP</h4>
+                        <ul className="space-y-3  text-gray-800 p-0  ">
+                            <li className="nav-text">Customer Support</li>
+                            <li className="nav-text">Delivery Details</li>
+                            <li className="nav-text">Terms & Conditions</li>
+                            <li className="nav-text">Privacy Policy</li>
                         </ul>
                     </div>
                     <div>
-                        <h4 className="font-semibold mb-4 satosi_regular ">FAQ</h4>
-                        <ul className="space-y-3 text-gray-800 p-0 satosi_light ">
-                            <li>Account</li>
-                            <li>Manage Deliveries</li>
-                            <li>Orders</li>
-                            <li>Payment</li>
+                        <h4 className=" mb-4  ">FAQ</h4>
+                        <ul className="space-y-3 text-gray-800 p-0  ">
+                            <li className="nav-text">Account</li>
+                            <li className="nav-text">Manage Deliveries</li>
+                            <li className="nav-text">Orders</li>
+                            <li className="nav-text">Payment</li>
                         </ul>
                     </div>
                     <div>
-                        <h4 className="font-semibold mb-4 satosi_regular ">RESOURCES</h4>
-                        <ul className="space-y-2 text-gray-800 satosi_light p-0 ">
-                            <li>Free eBooks</li>
-                            <li>Development Tutorial</li>
-                            <li>How-to Blog</li>
-                            <li>YouTube Playlist</li>
+                        <h4 className=" mb-4  ">RESOURCES</h4>
+                        <ul className="space-y-2 text-gray-800  p-0 ">
+                            <li className="nav-text">Free eBooks</li>
+                            <li className="nav-text">Development Tutorial</li>
+                            <li className="nav-text">How-to Blog</li>
+                            <li className="nav-text">YouTube Playlist</li>
                         </ul>
                     </div>
                 </div>
@@ -83,14 +87,9 @@ const Footer = () => {
             </div>
 
             {/* Footer Bottom */}
-            <div className="mt-12 border-t border-gray-300 pt-6 flex flex-col md:flex-row justify-between items-center text-gray-800 text-sm gap-4">
-                <p>Shop.co © 2000–2025. All Rights Reserved</p>
-                <div className="flex gap-4">
-                    <img src="https://images.seeklogo.com/logo-png/29/2/visa-logo-png_seeklogo-299317.png" alt="Visa" className="h-10 w-20" />
-                    <img src="https://www.shutterstock.com/image-vector/paypal-multinational-financial-technology-payment-260nw-2276341185.jpg" alt="Paypal" className="h-10 w-20" />
-                    <img src="https://www.svgrepo.com/show/303191/apple-pay-logo.svg" alt="MasterCard" className="h-10 w-20" />
-                    <img src="https://download.logo.wine/logo/Google_Pay/Google_Pay-Logo.wine.png" alt="Apple Pay" className="h-10 w-20" />
-                </div>
+            <div className="mt-12 border-t border-gray-300 pt-6 flex flex-col md:flex-row justify-center items-center text-gray-800 text-sm gap-4">
+                <p className="text-center">Shop.co © 2000–2025. All Rights Reserved</p>
+               
             </div>
         </footer>
 

@@ -106,7 +106,13 @@ const endpoints = {
    approveSeller:"/ecommerce/approveSeller",
    verifyUser:"/ecommerce/verifyUser",
 
-   getOrdersBySellerId:"/ecommerce/getOrdersBySellerId"
+   getOrdersBySellerId:"/ecommerce/getOrdersBySellerId",
+
+   createFAQ:"/ecommerce/createFAQ",
+   getFAQs:"/ecommerce/getFAQs",
+   updateFAQ:'/ecommerce/updateFAQ',
+   deleteFAQ:"/ecommerce/deleteFAQ",
+   getFAQById:"/ecommerce/getFAQById"
 
 
   

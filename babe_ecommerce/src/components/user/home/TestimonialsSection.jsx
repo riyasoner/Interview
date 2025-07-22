@@ -27,7 +27,7 @@ const TestimonialsSection = () => {
   return (
     <section className="bg-white py-12 px-12">
       <div className="max-w-7xl px-4 mt-4">
-        <h2 className="text-3xl md:text-4xl font-extrabold text-left mb-10" style={{ fontFamily: 'IntegralCF, sans-serif' }}>
+        <h2 className="text-3xl md:text-4xl font-extrabold text-left mb-10" >
           OUR HAPPY CUSTOMERS
         </h2>
 

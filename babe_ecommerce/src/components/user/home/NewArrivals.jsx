@@ -3,8 +3,9 @@ import "../../../App.css";
 import useApi from "../../../hooks/useApi";
 import endpoints from "../../../api/endpoints";
 import { useNavigate } from "react-router-dom";
-import { FaHeart, FaRegHeart } from "react-icons/fa";
+import { FaCartPlus, FaHeart, FaRegHeart } from "react-icons/fa";
 import { toast } from "react-toastify";
+import { FaBolt, FaShoppingCart } from "react-icons/fa";
 
 const NewArrivals = () => {
   const [newArrivalProducts, setNewArrivalProducts] = useState([]);
@@ -12,18 +13,20 @@ const NewArrivals = () => {
   const { get, post } = useApi();
   const navigate = useNavigate();
   const [wishlistIds, setWishlistIds] = useState([]);
+  const [quantity,setQuantity]=useState(1)
+    const userId = localStorage.getItem("userId");
 
 
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const userId = localStorage.getItem("userId");
+      
 
         const newRes = await get(endpoints.getNewArrivalProducts);
-        setNewArrivalProducts(newRes.products || []);
+       setNewArrivalProducts((newRes.products || []).slice(0, 4));
 
         const topRes = await get(endpoints.getOnSaleProducts);
-        setTopSellingProducts(topRes.products || []);
+         setTopSellingProducts((topRes.products || []).slice(0, 4));
 
         const wishlistRes = await get(`${endpoints.getWishlistByUser}/${userId}`);
         setWishlistIds(wishlistRes.data?.map((item) => item.productId) || []);
@@ -61,6 +64,26 @@ const NewArrivals = () => {
     }
   };
 
+   const addToCart = async (product) => {
+   
+    const payload = {
+      userId: userId,
+      productId: product.id,
+      quantity: quantity,
+      // variantId: variantId,
+    };
+
+    try {
+      const res = await post(endpoints.addToCart, payload);
+      toast.success(res.message || "Product Added Successfully Go to Cart");
+      setTimeout(() => {
+        navigate("/cart");
+      }, 1500);
+    } catch (error) {
+      toast.error(error.message);
+    }
+  };
+
 
   const getFirstImage = (product) => {
     const baseUrl = import.meta.env.VITE_APP_API_BASE_URL;
@@ -83,9 +106,9 @@ const NewArrivals = () => {
   const ProductCard = ({ product }) => (
     <div
       className="border rounded-2xl p-4 shadow-sm hover:shadow-lg hover:scale-[1.015] transition-all duration-300 cursor-pointer relative group bg-white"
-      onClick={() =>
-        navigate("/product_page", { state: { productId: product.id } })
-      }
+      // onClick={() =>
+      //   navigate("/product_page", { state: { productId: product.id } })
+      // }
     >
       {/* Wishlist Heart Button */}
       <button
@@ -117,16 +140,16 @@ const NewArrivals = () => {
       {/* Product Title */}
       <h3
         className="font-medium text-gray-800 mb-1"
-        style={{ fontFamily: "satosi_bold", fontSize: 20 }}
+        style={{ fontSize: 20 }}
       >
         {product.title}
       </h3>
 
       {/* Rating */}
-      <div className="flex items-center text-yellow-500 text-sm mb-1">
+      {/* <div className="flex items-center text-yellow-500 text-sm mb-1">
         {repeatRating(product.rating)}
         <span className="ml-1 text-gray-500">({product.rating ?? 4})</span>
-      </div>
+      </div> */}
 
       {/* Price */}
       <div className="text-lg font-semibold text-gray-900">
@@ -139,20 +162,28 @@ const NewArrivals = () => {
       </div>
 
       {/* Buttons */}
-      <div className="w-full flex flex-col sm:flex-row gap-4 mt-6">
-        {/* <button className="w-full sm:w-1/2 bg-gray-100 text-gray-500 font-semibold py-2 rounded-2xl transition-all duration-300 shadow-sm hover:shadow-md hover:bg-gray-200 hover:text-gray-700 cursor-pointer">
-          Add To Cart
-        </button> */}
-        <button
-          className="w-full hidden group-hover:block button text-white font-semibold py-2 rounded-2xl hover:bg-purple-700 transition-all duration-300 shadow-md hover:shadow-lg"
-          onClick={() => {
-            navigate("/product_page", { state: { productId: product.id } });
-          }}
-        >
-          Buy Now
-        </button>
+      <button
+        className="w-full flex items-center justify-center gap-2 mt-1 text-white font-semibold py-2 rounded-2xl button hover:bg-purple-700 transition-all duration-300 shadow-md hover:shadow-lg"
+        onClick={() => {
+          navigate("/product_page", { state: { productId: product.id } });
+        }}
+      >
+        <FaBolt className="text-white" />
+        Buy Now
+      </button>
 
-      </div>
+      <button
+        className="w-full flex items-center justify-center gap-2 font-semibold py-2 mt-2 bg-black rounded-2xl text-white transition-all duration-300 shadow-md hover:shadow-lg hover:bg-gray-900"
+        style={{ borderRadius: "10px" }}
+        onClick={() => {
+         
+          addToCart(product)
+          
+        }}
+      >
+        <FaShoppingCart className="text-white"   />
+        Add To Cart
+      </button>
     </div>
 
   );
@@ -164,7 +195,7 @@ const NewArrivals = () => {
         <div className="max-w-7xl mx-auto px-4">
           <h2
             className="text-4xl font-bold mb-10 text-center"
-            style={{ fontFamily: "IntegralCF, sans-serif" }}
+
           >
             NEW ARRIVALS
           </h2>
@@ -191,8 +222,8 @@ const NewArrivals = () => {
       <section className="py-12">
         <div className="max-w-7xl mx-auto px-4">
           <h2
-            className="text-4xl font-bold mb-10 text-center"
-            style={{ fontFamily: "IntegralCF, sans-serif" }}
+            className="text-4xl  font-bold mb-10 text-center"
+
           >
             TOP SELLING
           </h2>
@@ -220,7 +251,7 @@ const NewArrivals = () => {
           <div className="bg-gray-200 p-12 rounded-2xl">
             <h2
               className="text-3xl md:text-4xl font-bold text-center mb-10"
-              style={{ fontFamily: "IntegralCF, sans-serif" }}
+
             >
               BROWSE BY DRESS STYLE
             </h2>

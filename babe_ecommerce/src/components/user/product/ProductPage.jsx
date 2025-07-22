@@ -48,30 +48,30 @@ const ProductDetails = () => {
     }
   };
 
-const updateVariantBySelection = (newColor, newSize) => {
-  if (!product) return;
+  const updateVariantBySelection = (newColor, newSize) => {
+    if (!product) return;
 
- 
-  const variant = product.variants.find(
-    (v) =>
-      (newColor ? v.color === newColor : true) &&
-      (newSize ? v.size === newSize : true)
-  );
 
-  if (variant) {
- 
-    setSelectedVariant(variant);
-    setVariantId(variant.id);
-    setSelectedImage(variant.images?.[0] || product.images?.[0]);
-  } else {
-   
-    toast.error("Sorry, that size‑color combination is not available.");
-    
-    setSelectedVariant(null);
-    setVariantId(null);
-    setSelectedImage(product.images?.[0]); // fallback to a main image
-  }
-};
+    const variant = product.variants.find(
+      (v) =>
+        (newColor ? v.color === newColor : true) &&
+        (newSize ? v.size === newSize : true)
+    );
+
+    if (variant) {
+
+      setSelectedVariant(variant);
+      setVariantId(variant.id);
+      setSelectedImage(variant.images?.[0] || product.images?.[0]);
+    } else {
+
+      toast.error("Sorry, that size‑color combination is not available.");
+
+      setSelectedVariant(null);
+      setVariantId(null);
+      setSelectedImage(product.images?.[0]); // fallback to a main image
+    }
+  };
 
 
   const uniqueColors = [
@@ -100,10 +100,29 @@ const updateVariantBySelection = (newColor, newSize) => {
     }
   };
 
+  const allImages = selectedVariant?.images || product?.images || [];
+  const currentImageIndex = allImages.findIndex((img) => img === selectedImage);
+
+  const handleImageNavigation = (direction) => {
+    if (!allImages.length) return;
+
+    let newIndex = currentImageIndex;
+    if (direction === "prev") {
+      newIndex = (currentImageIndex - 1 + allImages.length) % allImages.length;
+    } else if (direction === "next") {
+      newIndex = (currentImageIndex + 1) % allImages.length;
+    }
+
+    setSelectedImage(allImages[newIndex]);
+  };
+
+
   return (
     <section>
       <Navbar />
-      <div className="max-w-7xl mx-auto p-6 grid grid-cols-1 md:grid-cols-2 gap-10">
+     <div className="max-w-7xl mx-auto p-6 grid grid-cols-1 md:grid-cols-2 gap-10 items-start">
+
+        {/* Left Column */}
         {/* Left Column */}
         <div className="flex gap-6">
           <div className="flex flex-col gap-4">
@@ -113,88 +132,130 @@ const updateVariantBySelection = (newColor, newSize) => {
                 src={img}
                 alt={`thumb-${index}`}
                 onClick={() => setSelectedImage(img)}
-                className={`w-20 h-20 rounded-md border object-cover cursor-pointer ${
-                  selectedImage === img ? "border-black" : "border-gray-300"
-                }`}
+                className={`w-20 h-20 rounded-md border object-cover cursor-pointer ${selectedImage === img ? "border-black" : "border-gray-300"
+                  }`}
               />
             ))}
           </div>
-          <div>
+          <div className="relative group">
             <img
               src={selectedImage}
               alt="Selected"
-              className="w-full h-[450px] object-cover rounded-xl border"
+              className="w-[450px] h-[450px] object-cover rounded-xl border"
             />
+
+            {/* Left arrow */}
+            <button
+              className="absolute top-1/2 left-2 transform -translate-y-1/2 bg-white bg-opacity-70 hover:bg-opacity-100 text-xl px-3 py-1 rounded-full shadow-md hidden group-hover:block"
+              onClick={() => handleImageNavigation("prev")}
+            >
+              ‹
+            </button>
+
+            {/* Right arrow */}
+            <button
+              className="absolute top-1/2 right-2 transform -translate-y-1/2 bg-white bg-opacity-70 hover:bg-opacity-100 text-xl px-3 py-1 rounded-full shadow-md hidden group-hover:block"
+              onClick={() => handleImageNavigation("next")}
+            >
+              ›
+            </button>
           </div>
         </div>
 
-        {/* Right Column */}
-        <div>
-          <h2 className="text-3xl font-bold mb-2 integral">{product?.title}</h2>
 
-          <div className="flex items-center space-x-2 mb-2">
-            <div className="text-yellow-500 text-xl">
-              ★★★★★ <span className="text-gray-800 satosi_light">4.5/5</span>
-            </div>
+        {/* Right Column */}
+        <div className="space-y-6">
+          {/* Product Title */}
+          <div>
+            <h4 className="text-3xl font-semibold text-gray-900">{product?.title}</h4>
+            <p className="text-gray-500">{product?.description}</p>
           </div>
 
-          <div className="mb-2">
-            <span className="text-2xl font-semibold text-black mr-2 satosi_bold">
+          {/* Ratings */}
+          <div className="flex items-center text-sm text-gray-700">
+            <div className="flex items-center gap-2 px-3 py-1 border border-gray-300  shadow-sm">
+              <span className="text-green-600 font-semibold text-base flex items-center gap-1">
+                4.2 ★
+              </span>
+              <span className="text-gray-400 text-base">|</span>
+              <span className="text-gray-700 text-base font-medium">
+                {product?.ratingsCount || "18 Ratings"}
+              </span>
+            </div>
+
+          </div>
+          <hr />
+
+
+          {/* Price Section */}
+          <div className="flex items-center gap-3 text-xl">
+            {/* Final Price */}
+            <span className="font-bold text-gray-900 text-2xl">
               ₹{selectedVariant?.price ?? product?.price}
             </span>
+
+            {/* MRP + Discount */}
             {selectedVariant?.discountPercent > 0 && (
-              <>
-                <span className="text-gray-400 line-through satosi_light">
-                  ₹{Math.round(
-                    selectedVariant.price /
-                      (1 - selectedVariant.discountPercent / 100)
+              <div className="flex items-center gap-2">
+                <span className="line-through text-gray-400 text-base">
+                  ₹
+                  {Math.round(
+                    selectedVariant.price / (1 - selectedVariant.discountPercent / 100)
                   )}
                 </span>
-                <span className="text-red-500 font-medium ml-2 satosi_light">
-                  -{selectedVariant.discountPercent}%
+                <span className="text-orange-600 font-semibold text-sm bg-orange-100 px-2 py-0.5 rounded">
+                  {selectedVariant.discountPercent}% OFF
                 </span>
-              </>
+              </div>
             )}
           </div>
 
-          <p className="text-gray-600 text-sm mb-4 satosi_light">
-            {product?.description}
+
+          <p className="text-green-600 text-sm font-medium">
+            Inclusive of all taxes
           </p>
 
-          <div className="mb-4">
-            <h4 className="font-medium mb-2 satosi_light">Select Colors</h4>
+          {/* Color Selector */}
+          <div>
+            <p className="text-sm font-semibold text-gray-500 ">SELECT COLOR</p>
             <div className="flex gap-3">
               {uniqueColors.map((color) => (
                 <button
                   key={color}
-                  className={`w-10 h-10 border-2 ${
-                    selectedColor === color ? "border-black" : "border-gray-300"
-                  }`}
+                  title={color}
+                  className={`w-9 h-9 border-2 transition-transform duration-200 ease-in-out 
+            ${selectedColor === color ? "border-gray-900 scale-110" : "border-gray-300"}`}
                   style={{
                     backgroundColor: color.toLowerCase(),
-                    borderRadius: "100px",
+                    borderRadius: "9999px",
+                    boxShadow: "0 1px 4px rgba(0,0,0,0.1)",
                   }}
                   onClick={() => {
                     setSelectedColor(color);
                     updateVariantBySelection(color, selectedSize);
                   }}
-                ></button>
+                />
               ))}
             </div>
           </div>
 
-          <div className="mb-4">
-            <h4 className="font-medium mb-2 satosi_light">Choose Size</h4>
-            <div className="flex gap-3 flex-wrap">
+          {/* Size Selector */}
+          <div>
+            <div className="flex items-center justify-between ">
+              <p className="text-sm font-semibold text-gray-500">SELECT SIZE</p>
+              {/* <span className="text-sm text-pink-600 font-medium cursor-pointer underline">
+                SIZE CHART
+              </span> */}
+            </div>
+            <div className="flex flex-wrap gap-3">
               {uniqueSizes.map((size) => (
                 <button
-                  style={{ borderRadius: "100px" }}
                   key={size}
-                  className={`px-4 py-2 text-sm border ${
-                    selectedSize === size
+                  className={`w-12  h-12 rounded-full border text-sm font-medium transition-all duration-200 
+            ${selectedSize === size
                       ? "bg-purple text-white"
-                      : "bg-gray-100 text-gray-600 border-gray-300"
-                  }`}
+                      : "text-gray-700 border-gray-300 hover:border-gray-500"
+                    }`}
                   onClick={() => {
                     setSelectedSize(size);
                     updateVariantBySelection(selectedColor, size);
@@ -206,17 +267,18 @@ const updateVariantBySelection = (newColor, newSize) => {
             </div>
           </div>
 
-          <div className="flex items-center gap-4 mt-6">
-            <div className="flex items-center border rounded-full overflow-hidden w-60 h-[60px]">
+          {/* Quantity & Add to Bag */}
+          <div className="flex items-center gap-5 pt-4">
+            <div className="flex items-center border rounded-full overflow-hidden w-44 h-[48px] shadow-sm">
               <button
-                className="px-9 py-1 text-lg"
+                className="px-4 text-lg font-semibold text-gray-700 hover:text-black"
                 onClick={() => setQuantity(Math.max(1, quantity - 1))}
               >
-                -
+                –
               </button>
-              <span className="px-7">{quantity}</span>
+              <span className="px-4 font-medium text-gray-800">{quantity}</span>
               <button
-                className="px-4 py-1 text-lg"
+                className="px-4 text-lg font-semibold text-gray-700 hover:text-black"
                 onClick={() => setQuantity(quantity + 1)}
               >
                 +
@@ -224,16 +286,83 @@ const updateVariantBySelection = (newColor, newSize) => {
             </div>
 
             <button
-              className="button w-90 satosi_light text-white px-6 py-3 hover:opacity-90"
-              style={{ borderRadius: "100px" }}
-              onClick={() => {
-                addToCart(product);
-              }}
+              className="button text-white text-sm font-semibold px-10 py-3 rounded-full hover:bg-pink-700 shadow-md transition"
+              onClick={() => addToCart(product)}
             >
-              Add to Cart
+              ADD TO CART
             </button>
+
+
+
+
           </div>
+          <div className="pt-10 mt-10 border-t border-gray-300 space-y-8">
+            <h2 className="text-2xl font-bold text-gray-900">Product Details</h2>
+
+            {/* Features */}
+            {product?.features && (
+              <div>
+                <h5 className="text-lg font-semibold text-purple mb-2">Features</h5>
+                <ul className="list-none pl-0 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  {JSON.parse(product.features)?.map((feature, index) => (
+                    <li key={index} className="flex items-start gap-2 text-sm text-gray-700">
+                      <span className="text-green-500 mt-1"></span>
+                      <span>{feature}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {/* Specifications */}
+            {product?.specifications && (
+              <div>
+                <h5 className="text-lg  text-purple mb-2">Specifications</h5>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-gray-700">
+                  {Object.entries(JSON.parse(product.specifications)).map(([key, value]) => (
+                    <div key={key} className="flex">
+                      <span className="font-medium capitalize w-32">{key}:</span>
+                      <span className="ml-2">{value}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Warranty */}
+            {product?.warranty && (
+              <div className="bg-gray-50 rounded-xl   ">
+                <h5 className="text-lg font-semibold text-purple mb-1">Warranty</h5>
+                <p className="text-sm text-gray-700">{product.warranty.trim()}</p>
+              </div>
+            )}
+
+            {/* Return Policy */}
+            {product?.returnPolicy && (
+              <div className="bg-gray-50 rounded-xl  ">
+                <h5 className="text-lg font-semibold text-purple mb-1">Return Policy</h5>
+                <p className="text-sm text-gray-700">{product.returnPolicy.trim()}</p>
+              </div>
+            )}
+
+            {/* Shipping Info */}
+            {product?.shippingInfo && (
+              <div className="bg-gray-50 rounded-xl   ">
+                <h5 className="text-lg font-semibold text-purple mb-1">Shipping Info</h5>
+                <p className="text-sm text-gray-700">{product.shippingInfo.trim()}</p>
+              </div>
+            )}
+          </div>
+
+
+
+
+
+
+
         </div>
+
+
       </div>
       <ProductReview />
       <Products />

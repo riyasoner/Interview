@@ -123,7 +123,7 @@ const CartPage = () => {
     <section>
       <Navbar />
       <div className="max-w-7xl mx-auto px-6 pt-10 pb-20">
-        <h1 className="text-4xl font-extrabold mb-6 integral">Your Cart</h1>
+        <h1 className="text-4xl font-extrabold mb-6 ">Your Cart</h1>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 rounded-xl p-6 shadow-sm">
           {/* Left: Cart Items */}
@@ -149,8 +149,8 @@ const CartPage = () => {
                         alt={product.title}
                         className="w-20 h-20 object-cover rounded-lg"
                       />
-                      <div className="text-sm satosi_light">
-                        <h2 className="font-semibold text-base satosi_bold">
+                      <div className="text-sm ">
+                        <h2 className="font-semibold text-base ">
                           {product.title}
                         </h2>
                         {variant && (
@@ -163,7 +163,7 @@ const CartPage = () => {
                         <p className="text-gray-500 mt-1">
                           Quantity: {item.quantity}
                         </p>
-                        <p className="font-bold text-lg mt-1 satosi_bold">
+                        <p className="font-bold text-lg mt-1 ">
                           ₹{item.priceAtTheTime}
                         </p>
                       </div>
@@ -200,33 +200,33 @@ const CartPage = () => {
           </div>
 
           {/* Right: Order Summary */}
-          <div className="w-full h-fit border rounded-xl p-6 satosi_light">
-            <h2 className="text-xl font-semibold mb-6 satosi_bold">
+          <div className="w-full h-fit border rounded-xl p-6 ">
+            <h2 className="text-xl font-semibold mb-6 ">
               Order Summary
             </h2>
             <div className="space-y-4 text-sm">
               <div className="flex justify-between">
                 <span className="text-gray-700">Subtotal</span>
-                <span className="font-semibold satosi_bold">
+                <span className="font-semibold ">
                   ₹{subtotal.toFixed(0)}
                 </span>
               </div>
               <div className="flex justify-between text-red-500">
                 <span>Product Discount</span>
-                <span className="satosi_bold">‑₹{discount.toFixed(0)}</span>
+                <span className="">‑₹{discount.toFixed(0)}</span>
               </div>
 
               {couponDiscount > 0 && (
                 <div className="flex justify-between text-green-600">
                   <span>Coupon Discount</span>
-                  <span className="satosi_bold">‑₹{couponDiscount.toFixed(0)}</span>
+                  <span className="">‑₹{couponDiscount.toFixed(0)}</span>
                 </div>
               )}
 
               <hr className="border-t my-2" />
               <div className="flex justify-between text-lg font-bold">
                 <span>Total</span>
-                <span className="satosi_bold">₹{finalTotal.toFixed(0)}</span>
+                <span className="">₹{finalTotal.toFixed(0)}</span>
               </div>
             </div>
 

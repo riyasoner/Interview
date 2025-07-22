@@ -26,6 +26,9 @@ import PlateformCharges from './PlateformCharges';
 import AddPlateformFee from './AddPlateformFee';
 import EditPlatformFee from './EditPlatformFee';
 import PayoutRequest from './PayoutRequest';
+import Faq from './Faq';
+import AddFaq from './AddFaq';
+import EditFaq from './EditFaq';
 
 function AdminDashboard() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
@@ -70,6 +73,9 @@ function AdminDashboard() {
              <Route path="add_platform_fee" element={<AddPlateformFee/>}/>
              <Route path="edit_platform_fee" element={<EditPlatformFee/>}/>
              <Route path="payout_request" element={<PayoutRequest/>}/>
+             <Route path="faq" element={<Faq/>}/>
+             <Route path="add_faq" element={<AddFaq/>}/>
+              <Route path="edit_faq" element={<EditFaq/>}/>
           </Routes>
         </div>
       </div>
