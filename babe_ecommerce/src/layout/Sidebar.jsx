@@ -15,6 +15,7 @@ import {
   FaMoneyBill,
   FaMoneyCheckAlt,
   FaQuestionCircle,
+  FaComments,
 } from "react-icons/fa";
 
 const Sidebar = ({ userType, isOpen, setIsOpen }) => {
@@ -42,6 +43,7 @@ const Sidebar = ({ userType, isOpen, setIsOpen }) => {
       {name:"Faq Management",icon:<FaQuestionCircle />,path:"/admin/faq"},
 
    { name: "Discount", icon: <FaPercent />, path: "/admin/discount" },
+    {name:"Contact Us",icon:	<FaComments />,path:"/admin/contact"},
     { name: "Logout", icon: <FaSignOutAlt />, path: "/logout" },
   ];
 

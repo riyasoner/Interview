@@ -208,7 +208,7 @@ const getFirstImage = (product) => {
               }}
             >
               <FaBolt className="text-white" />
-              Buy Now
+              View Details
             </button>
       
             <button

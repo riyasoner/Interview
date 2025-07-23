@@ -161,7 +161,7 @@ const ProductCard = ({ item }) => {
           }}
         >
           <FaBolt className="text-white" />
-          Buy Now
+          View Details
         </button>
         <button
           className="w-full flex items-center justify-center gap-2 font-semibold py-2 mt-2 bg-black rounded-2xl text-white transition-all duration-300 shadow-md hover:shadow-lg hover:bg-gray-900"

@@ -29,6 +29,7 @@ import PayoutRequest from './PayoutRequest';
 import Faq from './Faq';
 import AddFaq from './AddFaq';
 import EditFaq from './EditFaq';
+import Contact from './Contact';
 
 function AdminDashboard() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
@@ -76,6 +77,7 @@ function AdminDashboard() {
              <Route path="faq" element={<Faq/>}/>
              <Route path="add_faq" element={<AddFaq/>}/>
               <Route path="edit_faq" element={<EditFaq/>}/>
+              <Route path="contact" element={<Contact/>}/>
           </Routes>
         </div>
       </div>

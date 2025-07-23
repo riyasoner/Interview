@@ -10,7 +10,7 @@ import { confirmAlert } from "react-confirm-alert";
 const LIMIT = 10;
 
 function Shipping() {
-  const { get,del } = useApi();
+  const { get, del } = useApi();
   const navigate = useNavigate();
 
   const [rules, setRules] = useState([]);
@@ -23,7 +23,6 @@ function Shipping() {
     limit: LIMIT,
   });
 
-  // fetcher
   const fetchShipping = async ({ page = 1, searchText = "" } = {}) => {
     try {
       const params = new URLSearchParams();
@@ -51,12 +50,10 @@ function Shipping() {
     }
   };
 
-  // initial load
   useEffect(() => {
     fetchShipping();
   }, []);
 
-  // debounce search
   useEffect(() => {
     const id = setTimeout(() => fetchShipping({ page: 1, searchText: search }), 300);
     return () => clearTimeout(id);
@@ -68,39 +65,36 @@ function Shipping() {
     }
   };
 
-  const handleDelete=async(id)=>{
+  const handleDelete = async (id) => {
     try {
-        const response=await del(`${endpoints.deleteShippingFee}/${id}`)
-        
-        toast.success(response.data);
-
-        fetchShipping();
-        
+      const response = await del(`${endpoints.deleteShippingFee}/${id}`);
+      toast.success(response.data);
+      fetchShipping();
     } catch (error) {
-        toast.error(error.message)
+      toast.error(error.message);
     }
-  }
+  };
 
-    const handleDeleteClick = (id) => {
-        confirmAlert({
-          title: "Confirm Deletion",
-          message: "Are you sure you want to delete this Category?",
-          buttons: [
-            {
-              label: "Yes",
-              onClick: () => handleDelete(id),
-            },
-            {
-              label: "No",
-            },
-          ],
-        });
-      };
+  const handleDeleteClick = (id) => {
+    confirmAlert({
+      title: "Confirm Deletion",
+      message: "Are you sure you want to delete this shipping rule?",
+      buttons: [
+        {
+          label: "Yes",
+          onClick: () => handleDelete(id),
+        },
+        {
+          label: "No",
+        },
+      ],
+    });
+  };
 
   return (
     <div className="p-6">
       {/* Header */}
-      <div className="flex justify-between items-center mb-6">
+      <div className="flex flex-wrap justify-between items-center mb-6 gap-4">
         <div>
           <h2 className="text-2xl font-bold text-gray-800 flex items-center gap-2">
             <FaTruck className="text-purple" />
@@ -113,21 +107,21 @@ function Shipping() {
 
         <button
           onClick={() => navigate("/admin/create_shipping")}
-          className="bg-purple hover:bg-purple-700 text-white px-4 py-2 rounded-md flex items-center gap-2"
-          style={{ borderRadius: "10px" }}
+          className="button text-white px-4 py-2 rounded-lg flex items-center gap-2 shadow-sm"
         >
-          <FiPlus className="text-white" /> Add Shipping Fee
+          <FiPlus size={18} />
+          Add Shipping Fee
         </button>
       </div>
 
       {/* Search */}
-      <div className="flex items-center gap-4 mb-6">
-        <div className="relative">
-          <FaSearch className="absolute top-3 left-3 text-gray-400" />
+      <div className="mb-4">
+        <div className="relative w-full max-w-sm">
+          <FaSearch className="absolute top-3.5 left-3 text-gray-400" />
           <input
             type="text"
             placeholder="Search by type or city"
-            className="pl-10 pr-4 py-2 border rounded-lg w-full sm:w-64"
+            className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg w-full focus:outline-none focus:ring-2 focus:ring-purple-500"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -135,22 +129,22 @@ function Shipping() {
       </div>
 
       {/* Table */}
-      <div className="overflow-x-auto bg-white rounded-lg shadow-sm border">
+      <div className="overflow-x-auto bg-white rounded-xl shadow border">
         <table className="min-w-full text-sm text-left">
-          <thead className="bg-gray-100 font-semibold">
+          <thead className="bg-gray-100 text-gray-700 font-semibold">
             <tr>
               <th className="px-4 py-3">#</th>
               <th className="px-4 py-3">Type</th>
-              <th className="px-4 py-3">Flat Rate (₹)</th>
-              <th className="px-4 py-3">Free Above (₹)</th>
-              <th className="px-4 py-3">Weight Rate (₹/kg)</th>
+              <th className="px-4 py-3">Flat Rate (₹)</th>
+              <th className="px-4 py-3">Free Above (₹)</th>
+              <th className="px-4 py-3">Weight Rate (₹/kg)</th>
               <th className="px-4 py-3">City</th>
-              <th className="px-4 py-3">Location Fee (₹)</th>
+              <th className="px-4 py-3">Location Fee (₹)</th>
               <th className="px-4 py-3">Status</th>
               <th className="px-4 py-3">Actions</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody className="text-gray-700">
             {rules.map((r, i) => (
               <tr key={r.id} className="border-t hover:bg-gray-50">
                 <td className="px-4 py-3">
@@ -173,17 +167,17 @@ function Shipping() {
                     {r.isActive ? "Active" : "Inactive"}
                   </span>
                 </td>
-                <td className="px-4 py-3 flex gap-3">
-                  <button className="text-blue-600 hover:text-blue-800"
-                  
-                  onClick={()=>{
-                    navigate("/admin/edit_shipping",{state:{id:r.id}})
-                  }}>
+                <td className="px-4 py-3 flex gap-2">
+                  <button
+                    onClick={() => navigate("/admin/edit_shipping", { state: { id: r.id } })}
+                    className="text-blue-600 hover:text-blue-800"
+                  >
                     <FaEdit />
                   </button>
-                  <button className="text-red-600 hover:text-red-800" onClick={()=>{
-                    handleDeleteClick(r.id)
-                  }}>
+                  <button
+                    onClick={() => handleDeleteClick(r.id)}
+                    className="text-red-600 hover:text-red-800"
+                  >
                     <FaTrash />
                   </button>
                 </td>
@@ -192,7 +186,7 @@ function Shipping() {
 
             {rules.length === 0 && (
               <tr>
-                <td className="p-3 text-center text-gray-500" colSpan="9">
+                <td className="p-4 text-center text-gray-500" colSpan="9">
                   No shipping rules found.
                 </td>
               </tr>
@@ -203,10 +197,10 @@ function Shipping() {
 
       {/* Pagination */}
       {pagination.totalPages > 1 && (
-        <div className="flex items-center justify-end gap-2 mt-4 text-sm">
+        <div className="flex flex-wrap items-center justify-end gap-2 mt-6 text-sm">
           <button
             onClick={() => goToPage(pagination.currentPage - 1)}
-            className="px-3 py-1 border rounded disabled:opacity-40"
+            className="px-3 py-1 border rounded-md disabled:opacity-40"
             disabled={pagination.currentPage === 1}
           >
             Prev
@@ -215,8 +209,8 @@ function Shipping() {
             <button
               key={idx + 1}
               onClick={() => goToPage(idx + 1)}
-              className={`px-3 py-1 border rounded ${
-                pagination.currentPage === idx + 1 ? "bg-purple text-white" : ""
+              className={`px-3 py-1 border rounded-md ${
+                pagination.currentPage === idx + 1 ? "bg-purple-600 text-white" : ""
               }`}
             >
               {idx + 1}
@@ -224,7 +218,7 @@ function Shipping() {
           ))}
           <button
             onClick={() => goToPage(pagination.currentPage + 1)}
-            className="px-3 py-1 border rounded disabled:opacity-40"
+            className="px-3 py-1 border rounded-md disabled:opacity-40"
             disabled={pagination.currentPage === pagination.totalPages}
           >
             Next

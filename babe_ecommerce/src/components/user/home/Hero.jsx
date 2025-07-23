@@ -113,7 +113,6 @@
 // };
 
 // export default HeroSection;
-
 import React, { useRef, useEffect, useState } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, Pagination, Navigation } from "swiper/modules";
@@ -132,13 +131,13 @@ const slides = [
   },
   {
     id: 2,
-    image: "/photo/bannerImage.jpg",
+    image: "https://images.meesho.com/images/marketing/1746425994914.webp",
     title: "Big Sale 50% Off",
     subtitle: "Don't miss out. Limited time only!",
   },
   {
     id: 3,
-    image: "/photo/banner2.jpg",
+    image: "https://images.meesho.com/images/marketing/1746425994914.webp",
     title: "New Arrivals Just Landed",
     subtitle: "Be the first to grab them!",
   },
@@ -150,7 +149,6 @@ function Hero() {
   const [swiperReady, setSwiperReady] = useState(false);
 
   useEffect(() => {
-    // Wait one tick to ensure refs are available
     setSwiperReady(true);
   }, []);
 
@@ -170,7 +168,6 @@ function Hero() {
             nextEl: nextRef.current,
           }}
           onSwiper={(swiper) => {
-            // Bind arrows after component mounts
             swiper.params.navigation.prevEl = prevRef.current;
             swiper.params.navigation.nextEl = nextRef.current;
             swiper.navigation.init();
@@ -183,20 +180,24 @@ function Hero() {
           {slides.map((slide) => (
             <SwiperSlide key={slide.id}>
               <div
-                className="w-full h-full bg-cover bg-center flex items-center justify-center px-4"
+                className="w-full h-full bg-cover bg-center flex items-center justify-end px-6 md:px-16"
                 style={{ backgroundImage: `url(${slide.image})` }}
               >
-                {/* <div className="text-center bg-black/50 p-6 md:p-10 rounded-2xl backdrop-blur-md text-white max-w-2xl mx-auto">
-                  <h2 className="text-3xl md:text-5xl font-bold mb-4">{slide.title}</h2>
-                  <p className="text-lg md:text-xl">{slide.subtitle}</p>
-                </div> */}
+                <div className="text-center text-white max-w-md md:max-w-xl">
+                  <h2 className="text-2xl md:text-5xl font-bold drop-shadow-md mb-2 md:mb-4">
+                    {slide.title}
+                  </h2>
+                  <p className="text-sm md:text-xl drop-shadow-md">
+                    {slide.subtitle}
+                  </p>
+                </div>
               </div>
             </SwiperSlide>
           ))}
         </Swiper>
       )}
 
-      {/* Arrows - visible only on hover */}
+      {/* Arrows */}
       <div
         ref={prevRef}
         className="absolute top-1/2 left-4 transform -translate-y-1/2 z-20 text-white text-3xl cursor-pointer opacity-0 group-hover:opacity-100 transition-opacity duration-300"

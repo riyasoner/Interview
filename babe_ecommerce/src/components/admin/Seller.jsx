@@ -132,6 +132,7 @@ function Seller() {
               <th className="p-3 font-medium">Revenue</th>
               <th className="p-3 font-medium">Store</th>
               <th className="p-3 font-medium">Joined</th>
+              {/* <th className='p-3 font-medium'>Status</th> */}
               <th className="p-3 font-medium">Action</th>
             </tr>
           </thead>
@@ -148,8 +149,10 @@ function Seller() {
                   <td className="p-3 flex items-center gap-3">
                     <div className="w-8 h-8 rounded-full bg-gray-300 flex items-center justify-center text-sm font-bold text-white">
                       {seller.fullName?.charAt(0).toUpperCase() || 'U'}
+                      
                     </div>
                     {seller.fullName}'s Store
+                    <span>{seller?.email}</span>
                   </td>
                   <td className="p-3">{seller.productCount || 0}</td>
                   <td className="p-3">
@@ -157,6 +160,7 @@ function Seller() {
                   </td>
                   <td className="p-3">{seller.fullName}'s Store</td>
                   <td className="p-3">6 days ago</td>
+                  {/* <td className='p-3'>{seller}</td> */}
                   <td className="p-3 flex gap-2">
                     <button
                       className="bg-green-100 text-green-700 px-3 py-1 rounded"

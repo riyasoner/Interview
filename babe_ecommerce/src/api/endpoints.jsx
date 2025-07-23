@@ -112,7 +112,12 @@ const endpoints = {
    getFAQs:"/ecommerce/getFAQs",
    updateFAQ:'/ecommerce/updateFAQ',
    deleteFAQ:"/ecommerce/deleteFAQ",
-   getFAQById:"/ecommerce/getFAQById"
+   getFAQById:"/ecommerce/getFAQById",
+
+   submitContactForm:"/ecommerce/submitContactForm",
+   getAllContacts:"/ecommerce/getAllContacts",
+   changePassword:"/ecommerce/changePassword",
+   updateProfile:"/ecommerce/updateProfile"
 
 }
 

@@ -129,7 +129,7 @@ const CartPage = () => {
           {/* Left: Cart Items */}
           <div className="lg:col-span-2 space-y-6">
             {cartItems.length === 0 ? (
-              <EmptyCart/>
+              <EmptyCart />
             ) : (
               cartItems.map((item) => {
                 const product = item.cartProduct;
@@ -147,24 +147,25 @@ const CartPage = () => {
                       <img
                         src={imageUrl}
                         alt={product.title}
-                        className="w-20 h-20 object-cover rounded-lg"
+                        className="w-40 h-40 object-cover rounded-lg"
                       />
                       <div className="text-sm ">
                         <h2 className="font-semibold text-base ">
                           {product.title}
                         </h2>
                         {variant && (
-                          <div className="text-gray-500 space-y-1 text-xs sm:text-sm">
-                            <p>Variant: {variant.variantName}</p>
-                            <p>Color: {variant.color}</p>
-                            <p>Size: {variant.size}</p>
+                          <div className="text-gray-500 grid grid-cols-2 gap-x-4 gap-y-1 text-xs sm:text-sm mt-1">
+                            <p>Variant: {variant?.variantName}</p>
+                            <p>Color: {variant?.color}</p>
+                            <p>Size: {variant?.size}</p>
                           </div>
                         )}
+
                         <p className="text-gray-500 mt-1">
                           Quantity: {item.quantity}
                         </p>
                         <p className="font-bold text-lg mt-1 ">
-                          ₹{item.priceAtTheTime}
+                          ₹{item.priceAtTheTime*item.quantity}
                         </p>
                       </div>
                     </div>
@@ -269,7 +270,7 @@ const CartPage = () => {
         </div>
 
         {/* Newsletter */}
-        <NewsLetter/>
+        <NewsLetter />
       </div>
       <Footer />
     </section>

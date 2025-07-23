@@ -80,7 +80,7 @@ const PayoutRequestAdmin = () => {
     return (
         <div className="p-6 bg-white rounded-xl shadow-lg">
             <div className="mb-6">
-                <h2 className="text-2xl font-bold">Admin: Payout Requests</h2>
+                <h2 className="text-2xl font-bold">Payout Requests</h2>
                 <p className="text-sm text-gray-500">Approve or Reject payout requests</p>
             </div>
 

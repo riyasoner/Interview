@@ -65,12 +65,13 @@ const NewArrivals = () => {
   };
 
    const addToCart = async (product) => {
+    
    
     const payload = {
       userId: userId,
       productId: product.id,
       quantity: quantity,
-      // variantId: variantId,
+      // variantId: product.variants.id,
     };
 
     try {
@@ -169,7 +170,7 @@ const NewArrivals = () => {
         }}
       >
         <FaBolt className="text-white" />
-        Buy Now
+        View Details
       </button>
 
       <button

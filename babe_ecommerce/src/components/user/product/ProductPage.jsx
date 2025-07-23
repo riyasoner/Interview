@@ -8,6 +8,8 @@ import useApi from "../../../hooks/useApi";
 import endpoints from "../../../api/endpoints";
 import { toast } from "react-toastify";
 
+import { FaHeart, FaShoppingBag } from "react-icons/fa";
+
 const ProductDetails = () => {
   const location = useLocation();
   const { productId } = location.state || {};
@@ -80,6 +82,19 @@ const ProductDetails = () => {
   const uniqueSizes = [
     ...new Set(product?.variants?.map((variant) => variant.size)),
   ];
+  const addToWishList = async (product, e) => {
+    e.stopPropagation();
+    const payload = {
+      userId: localStorage.getItem("userId"),
+      productId: product.id,
+    };
+    try {
+      const response = await post(endpoints.addToWishlist, payload);
+      toast.success(response.message);
+    } catch (error) {
+      console.log(error.message);
+    }
+  };
 
   const addToCart = async (product) => {
     const payload = {
@@ -120,7 +135,7 @@ const ProductDetails = () => {
   return (
     <section>
       <Navbar />
-     <div className="max-w-7xl mx-auto p-6 grid grid-cols-1 md:grid-cols-2 gap-10 items-start">
+      <div className="max-w-7xl mx-auto p-6 grid grid-cols-1 md:grid-cols-2 gap-10 items-start">
 
         {/* Left Column */}
         {/* Left Column */}
@@ -269,32 +284,23 @@ const ProductDetails = () => {
 
           {/* Quantity & Add to Bag */}
           <div className="flex items-center gap-5 pt-4">
-            <div className="flex items-center border rounded-full overflow-hidden w-44 h-[48px] shadow-sm">
-              <button
-                className="px-4 text-lg font-semibold text-gray-700 hover:text-black"
-                onClick={() => setQuantity(Math.max(1, quantity - 1))}
-              >
-                –
-              </button>
-              <span className="px-4 font-medium text-gray-800">{quantity}</span>
-              <button
-                className="px-4 text-lg font-semibold text-gray-700 hover:text-black"
-                onClick={() => setQuantity(quantity + 1)}
-              >
-                +
-              </button>
-            </div>
-
+            {/* ADD TO CART Button */}
             <button
-              className="button text-white text-sm font-semibold px-10 py-3 rounded-full hover:bg-pink-700 shadow-md transition"
+              className="flex items-center gap-2 button text-white text-sm font-semibold px-6 py-3 rounded-full hover:bg-pink-700 shadow-md transition"
               onClick={() => addToCart(product)}
             >
+              <FaShoppingBag className="text-base" />
               ADD TO CART
             </button>
 
-
-
-
+            {/* ADD TO WISHLIST Button */}
+            <button
+              className="flex items-center gap-2 border border-gray-300 text-gray-800 text-sm font-semibold px-6 py-3 rounded-full bg-transparent hover:bg-gray-100 transition"
+              onClick={(e) => addToWishList(product,e)}
+            >
+              <FaHeart className="text-base text-purple" />
+              WISHLIST
+            </button>
           </div>
           <div className="pt-10 mt-10 border-t border-gray-300 space-y-8">
             <h2 className="text-2xl font-bold text-gray-900">Product Details</h2>

@@ -259,6 +259,7 @@ const Checkout = () => {
                     ...payload,
                     paymentMethod: "cod",
                     amount: finalAmount,
+                    
                 });
 
                 if (response.status) {
@@ -285,6 +286,7 @@ const Checkout = () => {
                     ...payload,
                     amount: finalAmount,
                     paymentMethod: "online",
+                    initiate:true
                 });
 
                 if (!orderResponse.status) {
@@ -314,6 +316,7 @@ const Checkout = () => {
                                     paymentMethod: "online",
                                     razorpayPaymentId: razorpayResponse.razorpay_payment_id,
                                     amount: finalAmount,
+                                    initiate:false
                                 });
 
                                 if (finalOrder.status) {
@@ -731,27 +734,27 @@ const Checkout = () => {
                                     {/* Subtotal */}
                                     <div className="flex justify-between text-gray-700">
                                         <span>Subtotal</span>
-                                        <span>₹{checkoutSummary.totalAmount}</span>
+                                        <span>₹{checkoutSummary?.totalAmount}</span>
                                     </div>
 
                                     {/* Coupon Discount */}
-                                    {parseFloat(checkoutSummary.discount) > 0 && (
+                                    {parseFloat(checkoutSummary?.discount) > 0 && (
                                         <div className="flex justify-between text-red-600">
                                             <span>Coupon Discount</span>
-                                            <span>-₹{parseFloat(checkoutSummary.discount).toFixed(2)}</span>
+                                            <span>-₹{parseFloat(checkoutSummary?.discount).toFixed(2)}</span>
                                         </div>
                                     )}
 
                                     {/* Shipping Fee */}
                                     <div className="flex justify-between text-gray-700">
                                         <span>Shipping</span>
-                                        <span>₹{checkoutSummary.shippingFee}</span>
+                                        <span>₹{checkoutSummary?.shippingFee}</span>
                                     </div>
 
                                     {/* Total */}
                                     <div className="border-t pt-4 flex justify-between text-lg font-semibold satosi_bold">
                                         <span>Total</span>
-                                        <span>₹{checkoutSummary.finalAmount}</span>
+                                        <span>₹{checkoutSummary?.finalAmount}</span>
                                     </div>
                                 </div>
                             </div>
