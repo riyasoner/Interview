@@ -114,11 +114,6 @@ const endpoints = {
    deleteFAQ:"/ecommerce/deleteFAQ",
    getFAQById:"/ecommerce/getFAQById"
 
-
-  
-
-
-
 }
 
 
