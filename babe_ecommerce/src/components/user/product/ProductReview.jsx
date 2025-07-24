@@ -284,10 +284,10 @@ const [faq,setFaq]=useState([])
 
           <div className="grid md:grid-cols-2 gap-6 satosi_light">
             {review.length === 0 ? (
-              // <div className="col-span-2 text-center py-10 bg-gray-50 rounded-xl shadow">
-              //   <p className="text-gray-500 text-sm">😕 No reviews found for this product.</p>
-              // </div>
-              <EmptyReview/>
+              <div className="col-span-2 text-center py-10 bg-gray-50 rounded-xl shadow">
+                 <EmptyReview/>
+              </div>
+             
             ) : (
               review.map((review, index) => (
                 <div

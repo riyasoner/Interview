@@ -8,12 +8,16 @@ import {
   FaDownload,
   FaEdit,
   FaTrashAlt,
+  FaEye,
 } from "react-icons/fa";
 import useApi from "../../hooks/useApi";
 import endpoints from "../../api/endpoints";
 import { toast } from "react-toastify";
 import { confirmAlert } from "react-confirm-alert";
 import "react-confirm-alert/src/react-confirm-alert.css";
+import { useNavigate } from "react-router-dom";
+import * as XLSX from "xlsx";
+import { saveAs } from "file-saver";
 
 const Orders = () => {
   const { get, patch, del } = useApi();
@@ -23,6 +27,7 @@ const Orders = () => {
   const [totalPages, setTotalPages] = useState(1);
   const [editOrderId, setEditOrderId] = useState(null);
   const [editStatus, setEditStatus] = useState("");
+  const navigate = useNavigate();
 
   useEffect(() => {
     fetchOrders();
@@ -37,6 +42,27 @@ const Orders = () => {
     } catch (error) {
       console.log("Error for Fetching Orders", error);
     }
+  };
+
+  const exportOrdersToExcel = () => {
+    const formattedOrders = orders.map((order) => ({
+      OrderID: order.id,
+      Customer: order.user?.fullName,
+      Email: order.user?.email,
+      PaymentStatus: order.paymentStatus,
+      OrderStatus: order.orderStatus,
+      CreatedAt: new Date(order.createdAt).toLocaleString(),
+      FinalAmount: order.finalAmount,
+    }));
+
+    const worksheet = XLSX.utils.json_to_sheet(formattedOrders);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Orders");
+
+    const excelBuffer = XLSX.write(workbook, { bookType: "xlsx", type: "array" });
+    const fileData = new Blob([excelBuffer], { type: "application/octet-stream" });
+
+    saveAs(fileData, "orders.xlsx");
   };
 
   const fetchSummary = async () => {
@@ -107,9 +133,13 @@ const Orders = () => {
             View and manage all customer orders in one place.
           </p>
         </div>
-        <button className="flex items-center gap-2 bg-black text-white px-4 py-2 rounded-lg hover:bg-gray-800">
+        <button
+          className="flex items-center gap-2 bg-black text-white px-4 py-2 rounded-lg hover:bg-gray-800"
+          onClick={exportOrdersToExcel} style={{borderRadius:"30px"}}
+        >
           <FaDownload /> Export Orders
         </button>
+
       </div>
 
       {/* Summary Cards */}
@@ -170,11 +200,10 @@ const Orders = () => {
                   <p className="text-sm text-gray-500">{order.user?.email}</p>
                 </td>
                 <td className="p-4">
-                  <span className={`px-3 py-1 rounded-full text-sm ${
-                    order.paymentStatus === "pending"
+                  <span className={`px-3 py-1 rounded-full text-sm ${order.paymentStatus === "pending"
                       ? "bg-yellow-100 text-yellow-800"
                       : "bg-green-100 text-green-800"
-                  }`}>
+                    }`}>
                     {order.paymentStatus}
                   </span>
                 </td>
@@ -182,6 +211,12 @@ const Orders = () => {
                 <td className="p-4 font-semibold">₹{order.finalAmount}</td>
                 <td className="p-4">{order.orderStatus}</td>
                 <td className="p-4 flex gap-3">
+                  <button className="text-purple"
+                    onClick={() => {
+                      navigate("/admin/view_order", { state: { id: order.id } })
+                    }}>
+                    <FaEye />
+                  </button>
                   <button onClick={() => handleEdit(order)} className="text-blue-600">
                     <FaEdit />
                   </button>

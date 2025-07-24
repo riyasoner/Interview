@@ -30,6 +30,8 @@ import Faq from './Faq';
 import AddFaq from './AddFaq';
 import EditFaq from './EditFaq';
 import Contact from './Contact';
+import ViewSeller from './ViewSeller';
+import ViewOrder from './ViewOrder';
 
 function AdminDashboard() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
@@ -78,6 +80,8 @@ function AdminDashboard() {
              <Route path="add_faq" element={<AddFaq/>}/>
               <Route path="edit_faq" element={<EditFaq/>}/>
               <Route path="contact" element={<Contact/>}/>
+              <Route path="view_seller" element={<ViewSeller/>}/>
+              <Route path="view_order" element={<ViewOrder/>}/>
           </Routes>
         </div>
       </div>

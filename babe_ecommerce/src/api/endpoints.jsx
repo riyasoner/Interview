@@ -117,7 +117,9 @@ const endpoints = {
    submitContactForm:"/ecommerce/submitContactForm",
    getAllContacts:"/ecommerce/getAllContacts",
    changePassword:"/ecommerce/changePassword",
-   updateProfile:"/ecommerce/updateProfile"
+   updateProfile:"/ecommerce/updateProfile",
+   getSellerById:"/ecommerce/getSellerById",
+   cancelOrder:"/ecommerce/cancelOrder"
 
 }
 

@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom"; // <-- Add this
 import Navbar from "../../../layout/Navbar";
 import Footer from "../../../layout/Footer";
 import useApi from "../../../hooks/useApi";
 import endpoints from "../../../api/endpoints";
 
 const MyOrder = () => {
+  const navigate = useNavigate(); // <-- Hook
   const userId = localStorage.getItem("userId");
   const { get } = useApi();
   const [orders, setOrders] = useState([]);
@@ -40,97 +42,104 @@ const MyOrder = () => {
     }
 
     return orders.map((order) => {
-      const {
-        id,
-        createdAt,
-        paymentStatus,
-        finalAmount,
-        discount,
-        paymentMethod,
-        items = [],
-      } = order;
+  const {
+    id,
+    createdAt,
+    items = [],
+    status,
+    totalAmount,
+  } = order;
 
-      return (
-        <div
-          key={id}
-          className="bg-white shadow-md border border-gray-200 rounded-2xl p-6 mb-8"
+  const firstItem = items[0] || {};
+  const { product = {}, variant = {} } = firstItem;
+  const image = variant?.variantImages?.[0] || "https://via.placeholder.com/80";
+  const otherItemsCount = items.length - 1;
+
+  return (
+    <div
+      key={id}
+      className="bg-white rounded-xl border mt-4 border-gray-200 mb-6 p-4 sm:p-6 relative shadow-sm hover:shadow-md transition"
+    >
+      {/* Top section: status + date */}
+      <div className="flex justify-between items-center mb-3">
+        <span
+          className={`text-xs font-semibold px-3 py-1 rounded-full ${
+            status === "Delivered"
+              ? "bg-green-100 text-green-700"
+              : status === "Cancelled"
+              ? "bg-red-100 text-red-700"
+              : "bg-yellow-100 text-yellow-700"
+          }`}
         >
-          {/* Order Header */}
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-2">
-            <div>
-              <p className="text-gray-700 font-medium">
-                <span className="text-black">Order ID:</span> #{id}
-              </p>
-              <p className="text-xs text-gray-500">
-                Placed on: {new Date(createdAt).toLocaleDateString("en-IN")}
-              </p>
-              <p  className="text-xs text-gray-500">Delivery Status: {order?.orderStatus}</p>
-            </div>
-            <span
-              className={`text-xs px-3 py-1 rounded-full border font-medium ${
-                paymentStatus === "Paid"
-                  ? "bg-green-100 text-green-700 border-green-300"
-                  : "bg-yellow-100 text-yellow-700 border-yellow-300"
-              }`}
-            >
-              {paymentStatus}
-            </span>
-          </div>
+          {status || "Processing"}
+        </span>
+        <span className="text-sm text-gray-500">
+          {new Date(createdAt).toLocaleDateString()}
+        </span>
+      </div>
 
-          <div className="space-y-4">
-            {items.map((item) => {
-              const { product = {}, variant = {} } = item;
-              return (
-                <div
-                  key={item.id}
-                  className="flex flex-col sm:flex-row gap-4 items-start sm:items-center border-t pt-4"
-                >
-                  <img
-                    src={variant?.variantImages?.[0] || "https://via.placeholder.com/80"}
-                    alt={product?.title}
-                    className="w-24 h-24 object-cover rounded-md border"
-                  />
-                  <div className="flex-1">
-                    <p className="font-semibold text-gray-800">{product?.title}</p>
-                    <p className="text-sm text-gray-600">
-                      Size: {variant?.size} | Color: {variant?.color}
-                    </p>
-                    <p className="text-sm text-gray-600">Quantity: {item?.quantity}</p>
-                  </div>
-                  <p className="text-lg font-semibold text-gray-900">
-                    ₹{item?.price}
-                  </p>
-                </div>
-              );
-            })}
-          </div>
+      {/* Main content row */}
+      <div className="flex items-start gap-4">
+        {/* Image */}
+        <img
+          src={image}
+          alt={product.title}
+          className="w-20 h-20 rounded-lg border object-cover"
+        />
 
-          <div className="mt-6 border-t pt-4 grid grid-cols-1 sm:grid-cols-3 gap-2 text-sm text-gray-600">
-            <p>Discount: <span className="text-black">₹{discount}</span></p>
-            <p className="font-semibold text-black">Total Paid: ₹{finalAmount}</p>
-            <p>
-              Payment Method:{" "}
-              <span className="capitalize text-black">
-                {paymentMethod} ({paymentStatus})
+        {/* Info */}
+        <div className="flex-1">
+          <p className="text-sm font-semibold text-gray-800">
+            Order ID: <span className="text-red-600">#{id}</span>
+          </p>
+          <p className="text-sm text-gray-600 mt-1">
+            {product?.title || "Product Name"}{" "}
+            {otherItemsCount > 0 && (
+              <span className="text-blue-600 font-medium">
+                & {otherItemsCount} more item{otherItemsCount > 1 ? "s" : ""}
               </span>
-            </p>
-          </div>
+            )}
+          </p>
+          <p className="text-base text-black font-semibold mt-2">₹ {totalAmount || "0"}</p>
         </div>
-      );
-    });
+
+        {/* Right arrow (view details) */}
+        <button
+          onClick={() => navigate(`/order-details/${id}`)}
+          className="text-gray-400 hover:text-black transition"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            className="h-5 w-5 sm:h-6 sm:w-6"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  );
+});
+
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
-      <Navbar />
-      <main className="flex-grow max-w-5xl mx-auto w-full px-4 py-10">
-        <h2 className="text-3xl font-bold text-gray-800 mb-8 text-center sm:text-left">
+    <>
+   <Navbar />
+    <div className="min-h-screen  bg-gray-50 flex flex-col">
+      
+      <main className="flex-grow max-w-5xl  mx-auto w-full px-4 py-10">
+        <h2 className="text-3xl font-bold text-gray-800 mb-8 text-left sm:text-left">
           My Orders
         </h2>
         {renderOrders()}
       </main>
-      <Footer />
+      
     </div>
+    <Footer/>
+     </>
   );
 };
 

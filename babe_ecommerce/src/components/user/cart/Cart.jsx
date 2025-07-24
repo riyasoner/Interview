@@ -252,7 +252,8 @@ const CartPage = () => {
             <button
               className="button text-white w-full py-3 rounded-full mt-6 text-center font-medium hover:bg-gray-800 transition"
               onClick={() => {
-                navigate("/checkout", {
+                if(cartItems.length>0){
+                   navigate("/checkout", {
                   state: {
                     cartItems,
                     finalTotal,
@@ -261,6 +262,11 @@ const CartPage = () => {
                     discount
                   },
                 });
+                  
+                }else{
+                  return toast.error("Cart is Empty")
+                }
+               
               }}
               style={{ borderRadius: "100px" }}
             >

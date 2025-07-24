@@ -15,13 +15,13 @@ const Checkout = () => {
     const { post, get, del, patch } = useApi()
     const { state } = useLocation();
     const cartItems = state?.cartItems || [];
-    const navigate=useNavigate()
+    const navigate = useNavigate()
     const finalTotal = state?.finalTotal
     const couponDiscount = state?.couponDiscount
     const couponCode = state?.couponCode
     const userId = localStorage.getItem("userId")
     console.log(cartItems)
-  
+
 
     const [savedAddresses, setSavedAddresses] = useState([]);
     const [shippingAddressId, setShippingAddressId] = useState(null);
@@ -75,10 +75,15 @@ const Checkout = () => {
         if (isLoading) return;
 
         if (currentStep === 1) {
+            
             setIsLoading(true);
             try {
+                if(shippingAddressId){
                 await handleCheckoutSummary(); // make sure it's async/await
-                setCurrentStep(currentStep + 1); // ✅ shift step increase here
+                setCurrentStep(currentStep + 1);
+            }else{
+                    toast.error("Please Select Address")
+                } // ✅ shift step increase here
             } catch (error) {
                 console.error("Error in handleCheckoutSummary:", error);
             } finally {
@@ -227,7 +232,7 @@ const Checkout = () => {
         }
     };
 
-    
+
     const placeOrder = async () => {
         try {
             const payload = {
@@ -253,13 +258,13 @@ const Checkout = () => {
             const finalAmount = parseFloat(checkoutSummary.finalAmount); // from API response
 
             // === COD Order Logic ===
-           
+
             if (paymentMethod === "cod") {
                 const response = await post(endpoints.createOrder, {
                     ...payload,
                     paymentMethod: "cod",
                     amount: finalAmount,
-                    
+
                 });
 
                 if (response.status) {
@@ -286,7 +291,7 @@ const Checkout = () => {
                     ...payload,
                     amount: finalAmount,
                     paymentMethod: "online",
-                    initiate:true
+
                 });
 
                 if (!orderResponse.status) {
@@ -309,26 +314,26 @@ const Checkout = () => {
                                 orderId: orderResponse.orderId,
                             });
 
-                            if (verifyResponse.status) {
-                                // Finalize Order after successful payment verification
-                                const finalOrder = await post(endpoints.createOrder, {
-                                    ...payload,
-                                    paymentMethod: "online",
-                                    razorpayPaymentId: razorpayResponse.razorpay_payment_id,
-                                    amount: finalAmount,
-                                    initiate:false
-                                });
+                            // if (verifyResponse.status) {
+                            //     // Finalize Order after successful payment verification
+                            //     const finalOrder = await post(endpoints.createOrder, {
+                            //         ...payload,
+                            //         paymentMethod: "online",
+                            //         razorpayPaymentId: razorpayResponse.razorpay_payment_id,
+                            //         amount: finalAmount,
+                            //         initiate:false
+                            //     });
 
-                                if (finalOrder.status) {
-                                    toast.success("Payment successful and order placed!");
-                                    await clearCart();
-                                    navigate("/thankyou");
-                                } else {
-                                    toast.error("Payment succeeded, but order placement failed.");
-                                }
-                            } else {
-                                toast.error("Payment verification failed.");
-                            }
+                            //     if (finalOrder.status) {
+                            //         toast.success("Payment successful and order placed!");
+                            //         await clearCart();
+                            //         navigate("/thankyou");
+                            //     } else {
+                            //         toast.error("Payment succeeded, but order placement failed.");
+                            //     }
+                            // } else {
+                            //     toast.error("Payment verification failed.");
+                            // }
                         } catch (err) {
                             console.error("Verification error:", err);
                             toast.error("Error verifying payment.");
@@ -378,7 +383,7 @@ const Checkout = () => {
 
             if (response.status) {
                 setCheckoutSummary(response); // save for Order Summary
-               
+
             } else {
                 toast.error(response.message || "Checkout failed.");
             }
@@ -390,16 +395,16 @@ const Checkout = () => {
     };
 
 
-   const clearCart = async () => {
-  try {
-    for (const item of cartItems) {
-       await del(`${endpoints.removeCartItem}/${item.id}`);
-    }
-    console.log("All items removed from cart.");
-  } catch (error) {
-    console.error("Error clearing cart", error);
-  }
-};
+    const clearCart = async () => {
+        try {
+            for (const item of cartItems) {
+                await del(`${endpoints.removeCartItem}/${item.id}`);
+            }
+            console.log("All items removed from cart.");
+        } catch (error) {
+            console.error("Error clearing cart", error);
+        }
+    };
 
 
 
@@ -497,16 +502,16 @@ const Checkout = () => {
                                         Shipping & Billing Address
                                     </h3>
 
-                                    <div className="space-y-5">
+                                    <div className="space-y-6">
                                         {savedAddresses.map((addr) => (
                                             <div
                                                 key={addr.id}
-                                                className={`flex items-start justify-between gap-4 border rounded-xl p-5 shadow-sm hover:shadow-md transition duration-300 ${shippingAddressId === addr.id
-                                                    ? "border-purple-600 bg-purple-50"
-                                                    : "border-gray-200 bg-white"
+                                                className={`flex items-start justify-between gap-3 border rounded-lg p-4 shadow-sm hover:shadow transition duration-200 ${shippingAddressId === addr.id
+                                                        ? "border-purple-600 bg-purple-50"
+                                                        : "border-gray-200 bg-white"
                                                     }`}
                                             >
-                                                <label className="flex items-start gap-4 flex-1 cursor-pointer">
+                                                <label className="flex items-start gap-3 flex-1 cursor-pointer">
                                                     <input
                                                         type="radio"
                                                         name="addressOption"
@@ -518,24 +523,25 @@ const Checkout = () => {
                                                         }}
                                                         className="mt-1 accent-purple-700"
                                                     />
-                                                    <div className="">
-                                                        <p className="font-semibold">{addr.fullName}</p>
-                                                        <p className="text-sm text-gray-600">{addr.city}</p>
-                                                        <p className="text-sm text-gray-600">
+                                                    <div className="text-sm space-y-0.5">
+                                                        <p className="font-semibold text-gray-800">{addr.fullName}</p>
+                                                        <p className="text-gray-600">{addr.city}</p>
+                                                        <p className="text-gray-600">
                                                             {addr.addressLine1}, {addr.state} {addr.postalCode}, {addr.country}
                                                         </p>
-                                                        <p className="text-sm text-gray-600">{addr.phoneNumber}</p>
+                                                        <p className="text-gray-600">{addr.phoneNumber}</p>
                                                     </div>
                                                 </label>
-                                                <div className="flex flex-col gap-2">
+
+                                                <div className="flex flex-col items-end gap-1 mt-1">
                                                     <button
-                                                        className="text-blue-500 hover:text-blue-700 text-lg transition-transform hover:scale-110"
+                                                        className="text-blue-500 hover:text-blue-700 text-base transition-transform hover:scale-105"
                                                         onClick={() => handleEditAddress(addr)}
                                                     >
                                                         <FaEdit />
                                                     </button>
                                                     <button
-                                                        className="text-red-500 hover:text-red-700 text-lg transition-transform hover:scale-110"
+                                                        className="text-red-500 hover:text-red-700 text-base transition-transform hover:scale-105"
                                                         onClick={() => handleDeleteClick(addr.id)}
                                                     >
                                                         <FaTrash />
@@ -543,6 +549,7 @@ const Checkout = () => {
                                                 </div>
                                             </div>
                                         ))}
+
 
                                         <label className="flex items-center gap-3 border rounded-xl p-4 shadow hover:shadow-md bg-white cursor-pointer transition duration-300">
                                             <input
@@ -708,7 +715,7 @@ const Checkout = () => {
                                                 onChange={() => setPaymentMethod("online")}
                                                 className="accent-purple-600"
                                             />
-                                            Pay with Razorpay
+                                            Pay Online
                                         </label>
                                     </div>
                                 </div>

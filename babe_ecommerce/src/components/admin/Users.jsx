@@ -221,11 +221,11 @@ function Users() {
                           : "bg-green-100 text-green-600"
                       }`}
                   >
-                    {u.userType}
+                   {u.userType === "user" ? "Customer" : u.userType}
                   </span>
                 </td>
                 <td className="px-4 py-3"><button
-                  className="bg-green-500 hover:bg-green-600 text-white px-4 py-1 rounded-md shadow-sm transition duration-200"
+                  className="button text-white px-4 py-1 rounded-md shadow-sm transition duration-200"
                   onClick={() => handleApproved(u.id)}
                 >
                   Approve

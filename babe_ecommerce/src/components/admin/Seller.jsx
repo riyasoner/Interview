@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { FaSearch, FaStar, FaCheckCircle } from 'react-icons/fa';
+import { FaSearch, FaStar, FaCheckCircle, FaEye } from 'react-icons/fa';
 import { toast } from 'react-toastify';
 import useApi from '../../hooks/useApi';
 import endpoints from '../../api/endpoints';
+import { useNavigate } from 'react-router-dom';
 
 function Seller() {
   const [sellers, setSellers] = useState([]);
@@ -10,6 +11,7 @@ function Seller() {
   const [showModal, setShowModal] = useState(false);
   const [selectedSeller, setSelectedSeller] = useState(null);
   const [actionType, setActionType] = useState('');
+  const navigate=useNavigate()
 
   const { get, patch } = useApi();
 
@@ -134,6 +136,7 @@ function Seller() {
               <th className="p-3 font-medium">Joined</th>
               {/* <th className='p-3 font-medium'>Status</th> */}
               <th className="p-3 font-medium">Action</th>
+              <th>view</th>
             </tr>
           </thead>
           <tbody>
@@ -162,7 +165,7 @@ function Seller() {
                   <td className="p-3">6 days ago</td>
                   {/* <td className='p-3'>{seller}</td> */}
                   <td className="p-3 flex gap-2">
-                    <button
+                    {seller?.sellerInfo?.status==="approved"?( <button
                       className="bg-green-100 text-green-700 px-3 py-1 rounded"
                       onClick={() => {
                         setSelectedSeller(seller);
@@ -171,8 +174,7 @@ function Seller() {
                       }}
                     >
                       Approve
-                    </button>
-                    <button
+                    </button>):(<button
                       className="bg-red-100 text-red-700 px-3 py-1 rounded"
                       onClick={() => {
                         setSelectedSeller(seller);
@@ -181,7 +183,16 @@ function Seller() {
                       }}
                     >
                       Reject
-                    </button>
+                    </button>)}
+                   
+                    
+                  </td>
+                  <td className='p-3 '>
+                    <button onClick={()=>{
+                      navigate("/admin/view_seller",{state:{id:seller.id}})
+                    }}>
+                   <FaEye size={15}/>
+                   </button>
                   </td>
                 </tr>
               ))

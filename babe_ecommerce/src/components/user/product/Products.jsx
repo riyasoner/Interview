@@ -4,6 +4,7 @@ import useApi from '../../../hooks/useApi';
 import endpoints from '../../../api/endpoints';
 import { FaHeart } from 'react-icons/fa';
 import NewsLetter from '../newsletter/NewsLetter';
+import { toast } from 'react-toastify';
 
 
 function Products() {

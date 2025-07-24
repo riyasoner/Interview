@@ -125,7 +125,7 @@ const getFirstImage = (product) => {
       userId: userId,
       productId: product.id,
       quantity: quantity,
-      // variantId: variantId,
+      variantId: product?.variants?.[0]?.id,
     };
 
     try {

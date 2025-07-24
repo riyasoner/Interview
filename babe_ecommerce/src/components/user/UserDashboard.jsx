@@ -10,6 +10,7 @@ import Checkout from './Checkout/Checkout'
 import Wishlist from './Wishlist/Wishlist'
 import MyOrder from './Order/MyOrder'
 import Thank from './pages/Thank'
+import OrderDetailsPage from './Order/OrderDetailsPage'
 
 
 function UserDashboard() {
@@ -29,6 +30,7 @@ function UserDashboard() {
             <Route path="wishlist" element={<Wishlist/>}/>
             <Route path="myorder" element={<MyOrder/>}/>
             <Route path="thankyou" element={<Thank/>}/>
+            <Route path="order-details/:id" element={<OrderDetailsPage />} />
         </Routes>
     </div>
   )

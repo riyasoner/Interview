@@ -65,13 +65,14 @@ const NewArrivals = () => {
   };
 
    const addToCart = async (product) => {
+    console.log(product)
     
    
     const payload = {
       userId: userId,
       productId: product.id,
       quantity: quantity,
-      // variantId: product.variants.id,
+      variantId: product?.variants?.[0]?.id,
     };
 
     try {

@@ -24,29 +24,30 @@ const AdminNavbar = () => {
   }, []);
 
   return (
-    <div className="w-full bg-white px-4 py-3  flex items-center justify-between shadow-sm   ">
+    <div className="w-full bg-white px-4 py-4  flex items-center justify-between shadow-sm   ">
       {/* Left: Announcement */}
       <div className="text-sm font-semibold text-gray-700">
         📢 Big Sale is Live! Check out the new orders now.
       </div>
 
       {/* Center: Search Bar */}
-      <div className="flex items-center w-1/2 max-w-md">
+      {/* <div className="flex items-center w-1/2 max-w-md">
         <input
           type="text"
           placeholder="Search..."
           className="w-full px-4 py-2 border border-gray-300 rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
-      </div>
+      </div> */}
 
       {/* Right: Icons */}
       <div className="relative flex items-center gap-6  text-lg">
-        <FaBell className="cursor-pointer  hover:text-black" />
+        {/* <FaBell className="cursor-pointer  hover:text-black" /> */}
 
         {/* Profile Dropdown */}
         <div className="relative" ref={dropdownRef}>
           <FaUserCircle
-            className="cursor-pointer hover:text-black"
+          size={20}
+            className="cursor-pointer hover:text-black text-purple"
             onClick={() => setDropdownOpen(!dropdownOpen)}
           />
 

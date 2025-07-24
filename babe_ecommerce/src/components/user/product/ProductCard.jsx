@@ -61,12 +61,13 @@ const ProductCard = ({ item }) => {
   };
 
   const addToCart = async (product) => {
+    console.log(product)
 
     const payload = {
       userId: userId,
       productId: product.id,
       quantity: quantity,
-      // variantId: variantId,
+     variantId: product?.variants?.[0]?.id,
     };
 
 
@@ -161,7 +162,7 @@ const ProductCard = ({ item }) => {
           }}
         >
           <FaBolt className="text-white" />
-          View Details
+          Buy Now
         </button>
         <button
           className="w-full flex items-center justify-center gap-2 font-semibold py-2 mt-2 bg-black rounded-2xl text-white transition-all duration-300 shadow-md hover:shadow-lg hover:bg-gray-900"
