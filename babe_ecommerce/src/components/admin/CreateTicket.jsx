@@ -10,30 +10,30 @@ import { FaArrowLeft } from "react-icons/fa";
 const CreateTicket = () => {
   const { post, get } = useApi();
   const navigate = useNavigate();
-  const [users, setUsers] = useState([]);
+  // const [users, setUsers] = useState([]);
 
-  useEffect(() => {
-    fetchUsers();
-  }, []);
+  // useEffect(() => {
+  //   fetchUsers();
+  // }, []);
 
-  const fetchUsers = async () => {
-    try {
-      const response = await get(endpoints.getAllUsers);
-      setUsers(response.data || []);
-    } catch (error) {
-      console.log("Error in fetching Users", error);
-    }
-  };
+  // const fetchUsers = async () => {
+  //   try {
+  //     const response = await get(endpoints.getAllUsers);
+  //     setUsers(response.data || []);
+  //   } catch (error) {
+  //     console.log("Error in fetching Users", error);
+  //   }
+  // };
 
   const initialValues = {
-    userId: "",
+    userId: localStorage.getItem("userId"),
     subject: "",
     message: "",
     priority: "",
   };
 
   const validationSchema = Yup.object().shape({
-    userId: Yup.string().required("User is required"),
+    // userId: Yup.string().required("User is required"),
     subject: Yup.string().required("Subject is required"),
     message: Yup.string().required("Message is required"),
     priority: Yup.string()
@@ -46,7 +46,7 @@ const CreateTicket = () => {
       const response = await post(endpoints.createTicket, values);
       toast.success(response.message || "Ticket created successfully");
       resetForm();
-      navigate(-1);
+      
     } catch (error) {
       toast.error(error.message || "Something went wrong");
     }
@@ -63,7 +63,7 @@ const CreateTicket = () => {
           Back
         </button>
       </div>
-      <h2 className="text-2xl font-bold mb-6">Create Ticket</h2>
+      <h2 className="text-2xl font-bold mb-6">Customer Support</h2>
 
       <Formik
         initialValues={initialValues}
@@ -72,26 +72,7 @@ const CreateTicket = () => {
       >
         <Form className="grid grid-cols-2 gap-4">
           {/* User Select */}
-          <div className="col-span-2">
-            <label className="block mb-1">Select User</label>
-            <Field
-              as="select"
-              name="userId"
-              className="w-full border px-3 py-2 rounded"
-            >
-              <option value="">Select User</option>
-              {users.map((user) => (
-                <option key={user.id} value={user.id}>
-                  {user.fullName} ({user.email})
-                </option>
-              ))}
-            </Field>
-            <ErrorMessage
-              name="userId"
-              component="div"
-              className="text-red-500 text-sm"
-            />
-          </div>
+          
 
           {/* Subject */}
           <div className="col-span-2">
@@ -150,7 +131,7 @@ const CreateTicket = () => {
               type="submit"
               className="mt-4 button text-white px-6 py-2 rounded"
             >
-              Submit Ticket
+              Submit 
             </button>
           </div>
         </Form>

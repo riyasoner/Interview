@@ -121,7 +121,7 @@ const CartPage = () => {
 
   return (
     <section>
-      <Navbar />
+     
       <div className="max-w-7xl mx-auto px-6 pt-10 pb-20">
         <h1 className="text-4xl font-extrabold mb-6 ">Your Cart</h1>
 
@@ -278,7 +278,7 @@ const CartPage = () => {
         {/* Newsletter */}
         <NewsLetter />
       </div>
-      <Footer />
+    
     </section>
   );
 };

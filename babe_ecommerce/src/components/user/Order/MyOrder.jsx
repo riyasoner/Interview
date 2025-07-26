@@ -127,7 +127,7 @@ const MyOrder = () => {
 
   return (
     <>
-   <Navbar />
+   {/* <Navbar /> */}
     <div className="min-h-screen  bg-gray-50 flex flex-col">
       
       <main className="flex-grow max-w-5xl  mx-auto w-full px-4 py-10">
@@ -138,7 +138,7 @@ const MyOrder = () => {
       </main>
       
     </div>
-    <Footer/>
+    {/* <Footer/> */}
      </>
   );
 };

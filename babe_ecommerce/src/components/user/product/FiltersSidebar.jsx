@@ -62,11 +62,10 @@ const FiltersSidebar = ({ selectedFilters, setSelectedFilters, onApplyFilters })
   const toggleCategory = (categoryId) => {
     setSelectedFilters((prev) => ({
       ...prev,
-      categoryId: prev.categoryId === categoryId ? "" : categoryId, 
+      categoryId: prev.categoryId === categoryId ? "" : categoryId,
       page: 1,
     }));
   };
-
 
   const handlePriceChange = (e) => {
     const newMax = parseInt(e.target.value);
@@ -82,22 +81,34 @@ const FiltersSidebar = ({ selectedFilters, setSelectedFilters, onApplyFilters })
       <div className="space-y-1 text-gray-700 text-sm">
         {categories.map((cat, index) => (
           <div key={cat.id}>
+            {/* MAIN CATEGORY CLICKABLE */}
             <div
-              onClick={() => toggleDropdown(index)}
-              className="cursor-pointer hover:text-black flex justify-between items-center"
+              onClick={() => {
+                toggleCategory(cat.id);
+                toggleDropdown(index);
+              }}
+              className={`cursor-pointer hover:text-black flex justify-between items-center ${
+                selectedFilters.categoryId === cat.id ? "text-black font-semibold" : ""
+              }`}
             >
               {cat.name}
-              <span>{openIndex === index ? <IoChevronDownSharp /> : <IoChevronForward />}</span>
+              <span>
+                {openIndex === index ? <IoChevronDownSharp /> : <IoChevronForward />}
+              </span>
             </div>
 
+            {/* SUBCATEGORIES */}
             {openIndex === index && (
               <div className="ml-4 mt-1 space-y-1 text-gray-600">
                 {cat.subItems.map((sub) => (
                   <div
                     key={sub.id}
                     onClick={() => toggleCategory(sub.id)}
-                    className={`cursor-pointer hover:text-black ${selectedFilters.categoryId === sub.id ? "text-black font-semibold" : ""
-                      }`}
+                    className={`cursor-pointer hover:text-black ${
+                      selectedFilters.categoryId === sub.id
+                        ? "text-black font-semibold"
+                        : ""
+                    }`}
                   >
                     {sub.name}
                   </div>
@@ -126,25 +137,26 @@ const FiltersSidebar = ({ selectedFilters, setSelectedFilters, onApplyFilters })
       </div>
 
       {/* Colors */}
-      {/* Colors */}
       <div>
         <h3 className="text-sm font-medium text-gray-800 mb-2">Colors</h3>
         <div className="flex flex-wrap gap-2">
-          {[
-            "green", "red", "yellow", "orange", "blue", "purple", "black", "white", "cyan"
-          ].map((color, i) => (
-            <div
-              key={i}
-              onClick={() => toggleColor(color)}
-              className={`w-6 h-6 rounded-full border-2 cursor-pointer ${selectedFilters.colors.includes(color) ? "border-black scale-110" : "border-gray-300"
+          {["green", "red", "yellow", "orange", "blue", "purple", "black", "white", "cyan"].map(
+            (color, i) => (
+              <div
+                key={i}
+                onClick={() => toggleColor(color)}
+                className={`w-6 h-6 rounded-full border-2 cursor-pointer ${
+                  selectedFilters.colors.includes(color)
+                    ? "border-black scale-110"
+                    : "border-gray-300"
                 }`}
-              style={{ backgroundColor: color }}
-              title={color}
-            />
-          ))}
+                style={{ backgroundColor: color }}
+                title={color}
+              />
+            )
+          )}
         </div>
       </div>
-
 
       {/* Sizes */}
       <div>
@@ -154,20 +166,17 @@ const FiltersSidebar = ({ selectedFilters, setSelectedFilters, onApplyFilters })
             <button
               key={i}
               onClick={() => toggleSize(size)}
-              className={`text-sm px-3 py-1 rounded-full border ${selectedFilters.sizes.includes(size)
-                ? "bg-black text-white border-black"
-                : "bg-gray-100 text-gray-700 border-gray-300 hover:bg-gray-200"
-                }`}
+              className={`text-sm px-3 py-1 rounded-full border ${
+                selectedFilters.sizes.includes(size)
+                  ? "bg-black text-white border-black"
+                  : "bg-gray-100 text-gray-700 border-gray-300 hover:bg-gray-200"
+              }`}
             >
               {size}
             </button>
           ))}
         </div>
       </div>
-
-
-      {/* Styles */}
-    
     </div>
   );
 

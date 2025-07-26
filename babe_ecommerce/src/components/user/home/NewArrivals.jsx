@@ -171,7 +171,7 @@ const NewArrivals = () => {
         }}
       >
         <FaBolt className="text-white" />
-        View Details
+        Buy Now
       </button>
 
       <button

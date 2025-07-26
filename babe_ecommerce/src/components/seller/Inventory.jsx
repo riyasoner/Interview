@@ -85,7 +85,7 @@ const Inventory = () => {
             </tr>
           </thead>
           <tbody>
-            {inventory.map((item, index) => {
+            {(inventory.length>0)? inventory.map((item, index) => {
               const product = item.product;
               return (
                 <tr
@@ -145,7 +145,7 @@ const Inventory = () => {
                   </td>
                 </tr>
               );
-            })}
+            }):(<tr><td colSpan={"5"} className="text-center">Not Found</td></tr>)}
           </tbody>
         </table>
       </div>

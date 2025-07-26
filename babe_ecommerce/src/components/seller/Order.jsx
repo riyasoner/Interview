@@ -23,8 +23,8 @@ const Orders = () => {
   const [totalPages, setTotalPages] = useState(1);
   const [editOrderId, setEditOrderId] = useState(null);
   const [editStatus, setEditStatus] = useState("");
-  const userId=localStorage.getItem("userId")
-  
+  const userId = localStorage.getItem("userId")
+
 
   useEffect(() => {
     fetchOrders();
@@ -43,7 +43,7 @@ const Orders = () => {
 
   const fetchSummary = async () => {
     try {
-      const response = await get(endpoints.getOrderSummary);
+      const response = await get(`${endpoints.getOrderSummary}?sellerId=${userId}`);
       setSummary(response || {});
     } catch (error) {
       console.log("Error for Fetching Summary", error);
@@ -100,6 +100,33 @@ const Orders = () => {
     }
   };
 
+  const exportOrdersToExcel = () => {
+    if (!orders || orders.length === 0) {
+      toast.error("No orders to export");
+      return;
+    }
+
+    const worksheetData = orders.map((order, index) => ({
+      "S.No": index + 1,
+      "Order ID": order.id,
+      "Customer Name": order.user?.fullName || "N/A",
+      "Customer Email": order.user?.email || "N/A",
+      "Payment Status": order.paymentStatus,
+      "Order Status": order.orderStatus,
+      "Date": new Date(order.createdAt).toLocaleDateString(),
+      "Final Amount (₹)": order.finalAmount,
+    }));
+
+    const worksheet = XLSX.utils.json_to_sheet(worksheetData);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Orders");
+
+    const excelBuffer = XLSX.write(workbook, { bookType: "xlsx", type: "array" });
+    const data = new Blob([excelBuffer], { type: "application/octet-stream" });
+    saveAs(data, "orders_list.xlsx");
+  };
+
+
   return (
     <div className="p-6">
       <div className="flex items-center justify-between mb-6">
@@ -109,9 +136,13 @@ const Orders = () => {
             View and manage all customer orders in one place.
           </p>
         </div>
-        <button className="flex items-center gap-2 bg-black text-white px-4 py-2 rounded-lg hover:bg-gray-800">
+        <button
+          onClick={exportOrdersToExcel}
+          className="flex items-center gap-2 bg-black text-white px-4 py-2 rounded-lg hover:bg-gray-800"
+        >
           <FaDownload /> Export Orders
         </button>
+
       </div>
 
       {/* Summary Cards */}
@@ -164,7 +195,7 @@ const Orders = () => {
             </tr>
           </thead>
           <tbody>
-            {orders.map((order) => (
+            {(orders.length>0)?orders.map((order) => (
               <tr key={order.id} className="border-t hover:bg-gray-50">
                 <td className="p-4 text-purple-700 font-medium">#{order.id}</td>
                 <td className="p-4">
@@ -172,11 +203,10 @@ const Orders = () => {
                   <p className="text-sm text-gray-500">{order.user?.email}</p>
                 </td>
                 <td className="p-4">
-                  <span className={`px-3 py-1 rounded-full text-sm ${
-                    order.paymentStatus === "pending"
+                  <span className={`px-3 py-1 rounded-full text-sm ${order.paymentStatus === "pending"
                       ? "bg-yellow-100 text-yellow-800"
                       : "bg-green-100 text-green-800"
-                  }`}>
+                    }`}>
                     {order.paymentStatus}
                   </span>
                 </td>
@@ -192,7 +222,7 @@ const Orders = () => {
                   </button>
                 </td>
               </tr>
-            ))}
+            )):(<tr><td colSpan={"8"} className="text-center">Not Found</td></tr>)}
           </tbody>
         </table>
 

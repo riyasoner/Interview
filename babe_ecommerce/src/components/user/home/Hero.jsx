@@ -131,15 +131,15 @@ const slides = [
   },
   {
     id: 2,
-    image: "https://images.meesho.com/images/marketing/1746425994914.webp",
-    title: "Big Sale 50% Off",
-    subtitle: "Don't miss out. Limited time only!",
+    image: "https://t3.ftcdn.net/jpg/03/14/28/96/360_F_314289607_ADADbnGr64dpGnddyhZPidCoc6jgKiHK.jpg",
+    title: "",
+    subtitle: "",
   },
   {
     id: 3,
-    image: "https://images.meesho.com/images/marketing/1746425994914.webp",
-    title: "New Arrivals Just Landed",
-    subtitle: "Be the first to grab them!",
+    image: "https://t4.ftcdn.net/jpg/02/49/50/15/360_F_249501541_XmWdfAfUbWAvGxBwAM0ba2aYT36ntlpH.jpg",
+    title: "",
+    subtitle: "",
   },
 ];
 

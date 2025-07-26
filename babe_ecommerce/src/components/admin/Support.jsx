@@ -143,12 +143,12 @@ function Support() {
             Manage customer support tickets and inquiries
           </p>
         </div>
-        <button
+        {/* <button
           className="button"
           onClick={() => navigate("/admin/create_ticket")}
         >
           Create Ticket
-        </button>
+        </button> */}
       </div>
 
       {/* ---------- stats cards ---------- */}

@@ -47,7 +47,7 @@ function Wishlist() {
 
   return (
     <>
-      <Navbar />
+     
 
       <div className="min-h-screen px-4 py-10 bg-gradient-to-b from-gray-100 to-white">
         <div className="max-w-7xl mx-auto">
@@ -83,7 +83,7 @@ function Wishlist() {
                     <img
                       src={getFirstImage(product)}
                       alt={product?.title}
-                      className="w-full h-52 object-cover group-hover:scale-105 transition-transform duration-300"
+                      className="w-full h-52 object-contain group-hover:scale-105 transition-transform duration-300"
                       onClick={() =>
                         navigate("/product_page", {
                           state: { productId: product.id },
@@ -127,7 +127,7 @@ function Wishlist() {
         </div>
       </div>
 
-      <Footer />
+  
     </>
   );
 }

@@ -208,7 +208,7 @@ const getFirstImage = (product) => {
               }}
             >
               <FaBolt className="text-white" />
-              View Details
+              Buy Now
             </button>
       
             <button
@@ -230,7 +230,7 @@ const getFirstImage = (product) => {
 
   return (
     <>
-      <Navbar />
+   
       <section id="newarrivals" className="py-12">
         <div className="max-w-7xl mx-auto px-4">
           <h2
@@ -255,7 +255,7 @@ const getFirstImage = (product) => {
           )}
         </div>
       </section>
-      <Footer />
+     
     </>
   );
 };

@@ -176,7 +176,7 @@ function Users() {
           />
         </div>
 
-        <div className="flex items-center gap-2">
+        {/* <div className="flex items-center gap-2">
           <FaFilter className="text-gray-500" />
           <select
             value={roleFilter}
@@ -188,7 +188,7 @@ function Users() {
             <option value="user">User</option>
             <option value="seller">Seller</option>
           </select>
-        </div>
+        </div> */}
       </div>
 
       {/* User Table */}
@@ -205,47 +205,49 @@ function Users() {
             </tr>
           </thead>
           <tbody>
-            {users.map((u, i) => (
-              <tr key={u.id} className="border-t hover:bg-gray-50">
-                <td className="px-4 py-3">
-                  {(pagination.currentPage - 1) * pagination.limit + i + 1}
-                </td>
-                <td className="px-4 py-3">{u.fullName}</td>
-                <td className="px-4 py-3">{u.email}</td>
-                <td className="px-4 py-3">
-                  <span
-                    className={`text-xs px-2 py-1 rounded-full font-medium ${u.userType === "admin"
-                        ? "bg-red-100 text-red-600"
-                        : u.userType === "seller"
-                          ? "bg-blue-100 text-blue-600"
-                          : "bg-green-100 text-green-600"
-                      }`}
-                  >
-                   {u.userType === "user" ? "Customer" : u.userType}
-                  </span>
-                </td>
-                <td className="px-4 py-3"><button
-                  className="button text-white px-4 py-1 rounded-md shadow-sm transition duration-200"
-                  onClick={() => handleApproved(u.id)}
-                >
-                  Approve
-                </button></td>
-                <td className="px-4 py-3 flex gap-3">
-                  
-                  <button className="text-red-600 hover:text-red-800">
-                    <FaTrash />
-                  </button>
-                </td>
-              </tr>
-            ))}
-            {users.length === 0 && (
+            {users
+              .filter((u) => u.userType === "user") // ✅ Only Customers
+              .map((u, i) => (
+                <tr key={u.id} className="border-t hover:bg-gray-50">
+                  <td className="px-4 py-3">
+                    {(pagination.currentPage - 1) * pagination.limit + i + 1}
+                  </td>
+                  <td className="px-4 py-3">{u.fullName}</td>
+                  <td className="px-4 py-3">{u.email}</td>
+                  <td className="px-4 py-3">
+                    <span className="text-xs px-2 py-1 rounded-full font-medium bg-green-100 text-green-600">
+                      Customer
+                    </span>
+                  </td>
+                  <td className="px-4 py-3">
+                    <button
+                      className={`button text-white px-4 py-1 rounded-md shadow-sm transition duration-200 ${u.isVerified ? "bg-gray-400 cursor-not-allowed" : "bg-green-600 hover:bg-green-700"
+                        }`}
+                      onClick={() => handleApproved(u.id)}
+                      disabled={u.isVerified} 
+                    >
+                      Approve
+                    </button>
+                  </td>
+
+                  <td className="px-4 py-3 flex gap-3">
+                    <button className="text-red-600 hover:text-red-800">
+                      <FaTrash />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+
+            {/* If no customers */}
+            {users.filter((u) => u.userType === "user").length === 0 && (
               <tr>
-                <td className="p-3 text-center text-gray-500" colSpan="5">
-                  No users found.
+                <td className="p-3 text-center text-gray-500" colSpan="6">
+                  No customers found.
                 </td>
               </tr>
             )}
           </tbody>
+
         </table>
       </div>
 

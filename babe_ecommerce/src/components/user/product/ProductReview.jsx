@@ -361,9 +361,9 @@ const [faq,setFaq]=useState([])
 
 
           <div className="mt-8 text-center">
-            <button className="border px-6 py-2 rounded-full text-sm hover:bg-gray-100">
+            {/* <button className="border px-6 py-2 rounded-full text-sm hover:bg-gray-100">
               Load More Reviews
-            </button>
+            </button> */}
           </div>
 
         </>

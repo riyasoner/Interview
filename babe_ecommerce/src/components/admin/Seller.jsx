@@ -4,6 +4,8 @@ import { toast } from 'react-toastify';
 import useApi from '../../hooks/useApi';
 import endpoints from '../../api/endpoints';
 import { useNavigate } from 'react-router-dom';
+import * as XLSX from 'xlsx';
+import { saveAs } from 'file-saver';
 
 function Seller() {
   const [sellers, setSellers] = useState([]);
@@ -11,7 +13,8 @@ function Seller() {
   const [showModal, setShowModal] = useState(false);
   const [selectedSeller, setSelectedSeller] = useState(null);
   const [actionType, setActionType] = useState('');
-  const navigate=useNavigate()
+  const navigate = useNavigate()
+
 
   const { get, patch } = useApi();
 
@@ -42,7 +45,7 @@ function Seller() {
     if (!selectedSeller || !actionType) return;
 
     try {
-      const response = await patch(`${endpoints.approveSeller}/${selectedSeller.id}`, {
+      const response = await patch(`${endpoints.approveSeller}/${selectedSeller.sellerInfo.id}`, {
         status: actionType,
       });
 
@@ -65,7 +68,7 @@ function Seller() {
     {
       title: 'Total Sellers',
       value: stats?.totalSellers || 0,
-      
+
       icon: <FaCheckCircle />,
       bg: 'bg-green-100',
       text: 'text-green-600',
@@ -73,7 +76,7 @@ function Seller() {
     {
       title: 'Active Sellers',
       value: stats?.activeSellers || 0,
-      
+
       icon: <FaCheckCircle />,
       bg: 'bg-green-100',
       text: 'text-green-600',
@@ -81,12 +84,35 @@ function Seller() {
     {
       title: 'Total Products',
       value: stats?.totalProducts || 0,
-     
+
       icon: <FaStar />,
       bg: 'bg-green-100',
       text: 'text-green-600',
     },
   ];
+  const exportToExcel = () => {
+    if (!sellers || sellers.length === 0) {
+      toast.error("No data to export");
+      return;
+    }
+
+    const worksheetData = sellers.map((seller, index) => ({
+      "S.No": index + 1,
+      "Seller Name": seller.fullName,
+      "Email": seller.email,
+      "Products": seller.productCount || 0,
+      "Revenue": parseFloat(seller.totalRevenue || 0).toFixed(2),
+      "Status": seller?.sellerInfo?.status || "N/A"
+    }));
+
+    const worksheet = XLSX.utils.json_to_sheet(worksheetData);
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, worksheet, "Sellers");
+
+    const excelBuffer = XLSX.write(workbook, { bookType: "xlsx", type: "array" });
+    const data = new Blob([excelBuffer], { type: "application/octet-stream" });
+    saveAs(data, "sellers_list.xlsx");
+  };
 
   return (
     <div className="p-6 bg-white rounded-lg shadow-sm satosi_regular">
@@ -98,9 +124,13 @@ function Seller() {
             Manage platform sellers ({sellers.length} sellers)
           </p>
         </div>
-        <button className="border px-4 py-2 rounded-md text-sm font-medium bg-white shadow-sm hover:bg-gray-50">
+        <button
+          className="border px-4 py-2 rounded-md text-sm font-medium bg-white shadow-sm hover:bg-gray-50"
+          onClick={exportToExcel}
+        >
           Export
         </button>
+
       </div>
 
       {/* Stats */}
@@ -133,7 +163,9 @@ function Seller() {
               <th className="p-3 font-medium">Products</th>
               <th className="p-3 font-medium">Revenue</th>
               <th className="p-3 font-medium">Store</th>
-              <th className="p-3 font-medium">Joined</th>
+              {/* <th className="p-3 font-medium">Joined</th> */}
+              <th className="p-3 font-medium">Status</th>
+
               {/* <th className='p-3 font-medium'>Status</th> */}
               <th className="p-3 font-medium">Action</th>
               <th>view</th>
@@ -152,7 +184,7 @@ function Seller() {
                   <td className="p-3 flex items-center gap-3">
                     <div className="w-8 h-8 rounded-full bg-gray-300 flex items-center justify-center text-sm font-bold text-white">
                       {seller.fullName?.charAt(0).toUpperCase() || 'U'}
-                      
+
                     </div>
                     {seller.fullName}'s Store
                     <span>{seller?.email}</span>
@@ -162,37 +194,41 @@ function Seller() {
                     ₹{parseFloat(seller.totalRevenue || 0).toFixed(2)}
                   </td>
                   <td className="p-3">{seller.fullName}'s Store</td>
-                  <td className="p-3">6 days ago</td>
+                  {/* <td className="p-3">6 days ago</td> */}
+                  <td className='p-3'>{seller?.sellerInfo?.status}</td>
                   {/* <td className='p-3'>{seller}</td> */}
                   <td className="p-3 flex gap-2">
-                    {seller?.sellerInfo?.status==="approved"?( <button
-                      className="bg-green-100 text-green-700 px-3 py-1 rounded"
-                      onClick={() => {
-                        setSelectedSeller(seller);
-                        setActionType('approved');
-                        setShowModal(true);
-                      }}
-                    >
-                      Approve
-                    </button>):(<button
-                      className="bg-red-100 text-red-700 px-3 py-1 rounded"
-                      onClick={() => {
-                        setSelectedSeller(seller);
-                        setActionType('rejected');
-                        setShowModal(true);
-                      }}
-                    >
-                      Reject
-                    </button>)}
-                   
-                    
+                    {seller?.sellerInfo?.status === "pending" ? (
+                      <button
+                        className="bg-green-100 text-green-700 px-3 py-1 rounded"
+                        onClick={() => {
+                          setSelectedSeller(seller);
+                          setActionType("approved");
+                          setShowModal(true);
+                        }}
+                      >
+                        Approve
+                      </button>
+                    ) : (
+                      <button
+                        className="bg-red-100 text-red-700 px-3 py-1 rounded"
+                        onClick={() => {
+                          setSelectedSeller(seller);
+                          setActionType("rejected");
+                          setShowModal(true);
+                        }}
+                      >
+                        Reject
+                      </button>
+                    )}
                   </td>
+
                   <td className='p-3 '>
-                    <button onClick={()=>{
-                      navigate("/admin/view_seller",{state:{id:seller.id}})
+                    <button onClick={() => {
+                      navigate("/admin/view_seller", { state: { id: seller.id } })
                     }}>
-                   <FaEye size={15}/>
-                   </button>
+                      <FaEye size={15} />
+                    </button>
                   </td>
                 </tr>
               ))
@@ -203,7 +239,7 @@ function Seller() {
 
       {/* Modal */}
       {showModal && (
-        <div className="fixed inset-0 flex items-center justify-center z-50" style={{backdropFilter:"blur(20px)"}}>
+        <div className="fixed inset-0 flex items-center justify-center z-50" style={{ backdropFilter: "blur(20px)" }}>
           <div className="bg-white rounded-lg p-6 w-full max-w-md shadow-lg">
             <h3 className="text-xl font-semibold mb-4">
               Confirm {actionType === 'approved' ? 'Approval' : 'Rejection'}
@@ -220,9 +256,8 @@ function Seller() {
                 Cancel
               </button>
               <button
-                className={`px-4 py-2 rounded text-white ${
-                  actionType === 'approved' ? 'bg-green-600' : 'bg-red-600'
-                }`}
+                className={`px-4 py-2 rounded text-white ${actionType === 'approved' ? 'bg-green-600' : 'bg-red-600'
+                  }`}
                 onClick={handleStatusUpdate}
               >
                 Confirm

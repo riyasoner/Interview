@@ -29,6 +29,20 @@ const Checkout = () => {
     const [checkoutSummary, setCheckoutSummary] = useState(null);
     const [isLoading, setIsLoading] = useState(false);
 
+    const [user,setUser]=useState(null);
+    useEffect(()=>{
+        const fetchUser=async()=>{
+            try {
+                const response=await get(`${endpoints.getUserById}/${userId}`);
+                setUser(response.data || {})
+                
+            } catch (error) {
+                console.log("error for fetching User",error)
+            }
+        }
+        fetchUser();
+    },[])
+
 
 
     const [newAddress, setNewAddress] = useState({
@@ -293,6 +307,8 @@ const Checkout = () => {
                     paymentMethod: "online",
 
                 });
+                     
+               
 
                 if (!orderResponse.status) {
                     toast.error(orderResponse.message || "Failed to initiate payment.");
@@ -313,6 +329,13 @@ const Checkout = () => {
                                 razorpaySignature: razorpayResponse.razorpay_signature,
                                 orderId: orderResponse.orderId,
                             });
+                            if (verifyResponse.status) {
+                            toast.success("Payment successful and order placed!");
+                            await clearCart();
+                            navigate("/thankyou");
+                        } else {
+                            toast.error("Payment verification failed.");
+                        }
 
                             // if (verifyResponse.status) {
                             //     // Finalize Order after successful payment verification
@@ -340,9 +363,9 @@ const Checkout = () => {
                         }
                     },
                     prefill: {
-                        name: "Customer Name",
-                        email: "customer@example.com",
-                        contact: "9999999999",
+                        name:user?.fullName || "Customer Name",
+                        email: user?.email || "customer@example.com",
+                        contact:user?.phoneNo || "9999999999",
                     },
                     theme: {
                         color: "#8A2BE2",
@@ -357,6 +380,13 @@ const Checkout = () => {
                 });
 
                 rzp.open();
+                
+                  if (orderResponse.status) {
+                                    toast.success("Payment successful and order placed!");
+                                    await clearCart();
+                                    navigate("/thankyou");
+                                }
+
             }
         } catch (error) {
             console.error("Order Error:", error);
@@ -420,7 +450,7 @@ const Checkout = () => {
 
     return (
         <>
-            <Navbar />
+           
             <div className="max-w-5xl mx-auto py-10 px-6">
                 <h2 className="text-3xl font-bold mb-6 integral">Checkout</h2>
 
@@ -794,7 +824,7 @@ const Checkout = () => {
 
                 </div>
             </div>
-            <Footer />
+            
         </>
     );
 };

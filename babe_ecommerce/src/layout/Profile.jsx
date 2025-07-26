@@ -7,6 +7,7 @@ import {
   FaTruck,
   FaEdit,
   FaTrash,
+  FaChartBar,
 
 } from "react-icons/fa";
 import {
@@ -21,10 +22,12 @@ import Navbar from "./Navbar";
 import Footer from "./Footer";
 import useApi from "../hooks/useApi";
 import endpoints from "../api/endpoints";
+import MyOrder from "../components/user/Order/MyOrder"
 
 import { RiLockPasswordLine } from "react-icons/ri";
 import { toast } from "react-toastify";
 import { confirmAlert } from "react-confirm-alert";
+import CreateTicket from "../components/admin/CreateTicket";
 
 const Profile = () => {
   const { get, post, patch } = useApi();
@@ -350,11 +353,11 @@ const Profile = () => {
           </div>
 
           {/* Cards Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-10" onClick={() => {
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-10">
+            {/* Orders */}
+            <div className="bg-gray-50 p-5 rounded-xl shadow hover:shadow-md transition"  onClick={() => {
             setActiveTab("orders")
           }}>
-            {/* Orders */}
-            <div className="bg-gray-50 p-5 rounded-xl shadow hover:shadow-md transition" >
               <div className="flex items-center gap-3 mb-2">
                 <FaBoxOpen className="text-blue-500 text-lg" />
                 <h3 className="font-semibold text-gray-800">Orders</h3>
@@ -363,49 +366,62 @@ const Profile = () => {
             </div>
 
             {/* Wishlist */}
-            <div className="bg-gray-50 p-5 rounded-xl shadow hover:shadow-md transition">
+            <div className="bg-gray-50 p-5 rounded-xl shadow hover:shadow-md transition" 
+            onClick={() => {
+            setActiveTab("edit")
+          }}
+          >
               <div className="flex items-center gap-3 mb-2">
                 <FaHeart className="text-pink-500 text-lg" />
-                <h3 className="font-semibold text-gray-800">Wishlist</h3>
+                <h3 className="font-semibold text-gray-800">Edit Profile</h3>
               </div>
               <p className="text-sm text-gray-600">Your saved items</p>
             </div>
 
             {/* Myntra Credit */}
-            <div className="bg-gray-50 p-5 rounded-xl shadow hover:shadow-md transition">
+            <div className="bg-gray-50 p-5 rounded-xl shadow hover:shadow-md transition"
+             onClick={() => {
+            setActiveTab("address")
+          }} >
               <div className="flex items-center gap-3 mb-2">
                 <FaWallet className="text-purple-500 text-lg" />
-                <h3 className="font-semibold text-gray-800">Myntra Credit</h3>
+                <h3 className="font-semibold text-gray-800">Address</h3>
               </div>
               <p className="text-sm text-gray-600">Refunds & gift cards</p>
             </div>
 
             {/* MynCash */}
-            <div className="bg-gray-50 p-5 rounded-xl shadow hover:shadow-md transition">
+            {/* <div className="bg-gray-50 p-5 rounded-xl shadow hover:shadow-md transition"
+             onClick={() => {
+            setActiveTab("changepassword")
+          }}>
               <div className="flex items-center gap-3 mb-2">
                 <FaRupeeSign className="text-green-500 text-lg" />
-                <h3 className="font-semibold text-gray-800">MynCash</h3>
+                <h3 className="font-semibold text-gray-800">Change Password</h3>
               </div>
               <p className="text-sm text-gray-600">Earn as you shop</p>
-            </div>
+            </div> */}
 
             {/* Saved Cards */}
-            <div className="bg-gray-50 p-5 rounded-xl shadow hover:shadow-md transition">
+            {/* <div className="bg-gray-50 p-5 rounded-xl shadow hover:shadow-md transition"
+             onClick={() => {
+            setActiveTab("edit")
+          }}>
               <div className="flex items-center gap-3 mb-2">
                 <FaCreditCard className="text-indigo-500 text-lg" />
                 <h3 className="font-semibold text-gray-800">Saved Cards</h3>
               </div>
               <p className="text-sm text-gray-600">For faster checkout</p>
-            </div>
+            </div> */}
 
             {/* Saved UPI */}
-            <div className="bg-gray-50 p-5 rounded-xl shadow hover:shadow-md transition">
+            {/* <div className="bg-gray-50 p-5 rounded-xl shadow hover:shadow-md transition">
               <div className="flex items-center gap-3 mb-2">
                 <FaUniversity className="text-yellow-500 text-lg" />
                 <h3 className="font-semibold text-gray-800">Saved UPI</h3>
               </div>
               <p className="text-sm text-gray-600">Your UPI accounts</p>
-            </div>
+            </div> */}
           </div>
         </div>
 
@@ -426,88 +442,89 @@ const Profile = () => {
       }
 
       return (
-        <div>
-          <h2 className="text-2xl font-bold text-gray-800 mb-6">My Orders</h2>
-          <div className="max-h-[500px] overflow-y-auto pr-2 space-y-8">
-            {order.map((ord) => (
-              <div
-                key={ord.id}
-                className="bg-white rounded-2xl shadow-md border border-gray-200 p-6 space-y-6"
-              >
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2 text-sm text-gray-700">
-                    <FaBoxOpen className="text-blue-500" />
-                    <span className="font-semibold">Delivery Status:</span> {ord.orderStatus}
-                  </div>
-                  <div className="flex items-center gap-2 text-sm text-gray-700">
-                    <FaTruck className="text-green-500" />
-                    <span className="font-semibold">Shipping To:</span>{" "}
-                    {ord.shippingAddress?.fullName} ({ord.shippingAddress?.phoneNumber})
-                  </div>
-                </div>
+        // <div>
+        //   <h2 className="text-2xl font-bold text-gray-800 mb-6">My Orders</h2>
+        //   <div className="max-h-[500px] overflow-y-auto pr-2 space-y-8">
+        //     {order.map((ord) => (
+        //       <div
+        //         key={ord.id}
+        //         className="bg-white rounded-2xl shadow-md border border-gray-200 p-6 space-y-6"
+        //       >
+        //         <div className="space-y-2">
+        //           <div className="flex items-center gap-2 text-sm text-gray-700">
+        //             <FaBoxOpen className="text-blue-500" />
+        //             <span className="font-semibold">Delivery Status:</span> {ord.orderStatus}
+        //           </div>
+        //           <div className="flex items-center gap-2 text-sm text-gray-700">
+        //             <FaTruck className="text-green-500" />
+        //             <span className="font-semibold">Shipping To:</span>{" "}
+        //             {ord.shippingAddress?.fullName} ({ord.shippingAddress?.phoneNumber})
+        //           </div>
+        //         </div>
 
-                <div className="bg-gray-50 border rounded-xl p-4 text-sm">
-                  <p>
-                    <strong>Address:</strong> {ord.shippingAddress?.addressLine1},{" "}
-                    {ord.shippingAddress?.addressLine2}
-                  </p>
-                  <p>
-                    <strong>City:</strong> {ord.shippingAddress?.city},{" "}
-                    {ord.shippingAddress?.state} - {ord.shippingAddress?.postalCode}
-                  </p>
-                  <p>
-                    <strong>Landmark:</strong> {ord.shippingAddress?.landmark}
-                  </p>
-                  <p>
-                    <strong>Country:</strong> {ord.shippingAddress?.country}
-                  </p>
-                </div>
+        //         <div className="bg-gray-50 border rounded-xl p-4 text-sm">
+        //           <p>
+        //             <strong>Address:</strong> {ord.shippingAddress?.addressLine1},{" "}
+        //             {ord.shippingAddress?.addressLine2}
+        //           </p>
+        //           <p>
+        //             <strong>City:</strong> {ord.shippingAddress?.city},{" "}
+        //             {ord.shippingAddress?.state} - {ord.shippingAddress?.postalCode}
+        //           </p>
+        //           <p>
+        //             <strong>Landmark:</strong> {ord.shippingAddress?.landmark}
+        //           </p>
+        //           <p>
+        //             <strong>Country:</strong> {ord.shippingAddress?.country}
+        //           </p>
+        //         </div>
 
-                {ord.items?.map((item) => {
-                  const { product, variant } = item;
-                  return (
-                    <div key={item.id} className="flex gap-4">
-                      <img
-                        src={
-                          variant?.variantImages?.[0]
-                            ? `${variant.variantImages[0]}`
-                            : "https://via.placeholder.com/150"
-                        }
-                        alt="Product"
-                        className="w-28 h-28 rounded-xl object-cover border"
-                      />
-                      <div className="flex-1 space-y-1 text-sm text-gray-700">
-                        <p><strong>Product:</strong> {product?.title}</p>
-                        <p><strong>Brand:</strong> {product?.brand}</p>
-                        <p>
-                          <strong>Variant:</strong> {variant?.variantName} -{" "}
-                          {variant?.color}, Size: {variant?.size}
-                        </p>
-                        <p><strong>Quantity:</strong> {item?.quantity}</p>
-                        <p className="flex items-center">
-                          <FaRupeeSign className="mr-1 text-green-600" />
-                          <strong>{item?.price}</strong>
-                        </p>
-                      </div>
-                    </div>
-                  );
-                })}
+        //         {ord.items?.map((item) => {
+        //           const { product, variant } = item;
+        //           return (
+        //             <div key={item.id} className="flex gap-4">
+        //               <img
+        //                 src={
+        //                   variant?.variantImages?.[0]
+        //                     ? `${variant.variantImages[0]}`
+        //                     : "https://via.placeholder.com/150"
+        //                 }
+        //                 alt="Product"
+        //                 className="w-28 h-28 rounded-xl object-cover border"
+        //               />
+        //               <div className="flex-1 space-y-1 text-sm text-gray-700">
+        //                 <p><strong>Product:</strong> {product?.title}</p>
+        //                 <p><strong>Brand:</strong> {product?.brand}</p>
+        //                 <p>
+        //                   <strong>Variant:</strong> {variant?.variantName} -{" "}
+        //                   {variant?.color}, Size: {variant?.size}
+        //                 </p>
+        //                 <p><strong>Quantity:</strong> {item?.quantity}</p>
+        //                 <p className="flex items-center">
+        //                   <FaRupeeSign className="mr-1 text-green-600" />
+        //                   <strong>{item?.price}</strong>
+        //                 </p>
+        //               </div>
+        //             </div>
+        //           );
+        //         })}
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm pt-4 border-t border-gray-200">
-                  <div>
-                    <p><strong>Payment Method:</strong> {ord.paymentMethod?.toUpperCase()}</p>
-                    <p><strong>Payment Status:</strong> {ord.paymentStatus}</p>
-                  </div>
-                  <div>
-                    <p><strong>Shipping Fee:</strong> ₹{ord.shippingFee}</p>
-                    <p><strong>Total:</strong> ₹{ord.totalAmount}</p>
-                    <p><strong>Final Amount:</strong> ₹{ord.finalAmount}</p>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
+        //         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm pt-4 border-t border-gray-200">
+        //           <div>
+        //             <p><strong>Payment Method:</strong> {ord.paymentMethod?.toUpperCase()}</p>
+        //             <p><strong>Payment Status:</strong> {ord.paymentStatus}</p>
+        //           </div>
+        //           <div>
+        //             <p><strong>Shipping Fee:</strong> ₹{ord.shippingFee}</p>
+        //             <p><strong>Total:</strong> ₹{ord.totalAmount}</p>
+        //             <p><strong>Final Amount:</strong> ₹{ord.finalAmount}</p>
+        //           </div>
+        //         </div>
+        //       </div>
+        //     ))}
+        //   </div>
+        // </div>
+        <MyOrder/>
       );
     }
 
@@ -705,6 +722,9 @@ const Profile = () => {
         </div>
       );
     }
+     if(activeTab==="customer"){
+    return <CreateTicket/>
+  }
 
     if (activeTab === "changepassword") {
       return (
@@ -854,13 +874,17 @@ const Profile = () => {
     return null;
   };
 
+ 
+
   const tabs = [
     { key: "profile", icon: <FaUserCircle />, label: "Overview" },
     { key: "edit", icon: <FaUserCircle />, label: "Edit Profile" },
     { key: "orders", icon: <FaBoxOpen />, label: "Orders" },
     { key: "address", icon: <FaMapMarkerAlt />, label: "Address Book" },
     { key: "changepassword", icon: <RiLockPasswordLine />, label: "Change Password" },
+     {key:"customer",icon:<FaChartBar />,label:"Customer Support"},
     { key: "logout", icon: <FaSignOutAlt />, label: "Logout", danger: true },
+   
 
   ];
 

@@ -22,42 +22,53 @@ const Navbar = () => {
   const [openMobileCat, setOpenMobileCat] = useState(null);   // holds cat.id
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
 
+
   const hideTimeout = useRef(null);
   const profileRef = useRef(null);
   const navigate = useNavigate();
   const token = localStorage.getItem("accessToken");
   const { get } = useApi();
-  const userId=localStorage.getItem("userId")
+  const userId = localStorage.getItem("userId")
 
 
-  const [cartCount,setCardCount] = useState(0);
-   const [wishCount,setWishCount] = useState(0);
+  const [cartCount, setCardCount] = useState(0);
+  const [wishCount, setWishCount] = useState(0);
+
+  const [keyword, setKeyword] = useState("");
+
+
+  const handleSearchKey = (e) => {
+    if (e.key === "Enter" && keyword.trim() !== "") {
+      navigate(`/global-search?keyword=${encodeURIComponent(keyword)}`);
+      setKeyword(""); // optional: clears input
+    }
+  };
 
 
 
-   useEffect(() => {
-      fetchCarts();
-      fetchWishlist()
-    }, []);
-  
-    const fetchCarts = async () => {
-      try {
-        const response = await get(`${endpoints.getCartByUser}/${userId}`);
-        const itemCount=response.data.length
-        setCardCount(itemCount)
+  useEffect(() => {
+    fetchCarts();
+    fetchWishlist()
+  }, []);
 
-        
-      } catch (error) {
-        console.log("Error in fetching Cart", error);
-      }
-    };
+  const fetchCarts = async () => {
+    try {
+      const response = await get(`${endpoints.getCartByUser}/${userId}`);
+      const itemCount = response.data.length
+      setCardCount(itemCount)
 
-      const fetchWishlist = async () => {
+
+    } catch (error) {
+      console.log("Error in fetching Cart", error);
+    }
+  };
+
+  const fetchWishlist = async () => {
     try {
       const response = await get(`${endpoints.getWishlistByUser}/${userId}`);
-       const itemCount=response.data.length
-       setWishCount(itemCount)
-     
+      const itemCount = response.data.length
+      setWishCount(itemCount)
+
     } catch (error) {
       console.error("Error fetching wishlist:", error.message);
     }
@@ -85,11 +96,11 @@ const Navbar = () => {
     };
 
     fetchCategories();
-  }, []); 
-  
+  }, []);
+
   // ⬅︎ only once on mount
 
-  
+
 
   /* ---------------- dropdown delay helpers ---------------- */
   const handleMouseEnter = () => {
@@ -166,37 +177,43 @@ const Navbar = () => {
                   <div className="h-px bg-gray-200 my-2" />
 
                   {categories.map((cat) => (
-                    <div
-                      key={cat.id}
-                      className="relative"
-                      onMouseEnter={() => setActiveCat(cat.id)}
-                    >
-                      <NavLink
-                        to={cat.path}
-                        className="block px-4 py-2 text-purple hover:bg-gray-100 flex justify-between items-center"
+                    <div key={cat.id} className="relative group">
+                      {/* Main Category */}
+                      <Link
                         style={{ textDecoration: "none" }}
+                        to={{
+                          pathname: "/product_list",
+                        }}
+                        state={{ categoryId: cat.id }}
+                        className="block px-4 py-2 text-purple hover:bg-gray-100"
                       >
-                        {cat.name} <span>&gt;</span>
-                      </NavLink>
+                        {cat.name}
+                      </Link>
 
-                      {/* SUB‑MENU */}
-                      {activeCat === cat.id && (
-                        <ul className="absolute top-0 mt-2 left-full w-44  bg-white border rounded-md shadow-md">
-                          {cat.subs.map((sub) => (
-                            <li key={sub.id}>
-                              <NavLink
-                                to={sub.path}
-                                className="block px-4 py-2 text-purple hover:bg-gray-100 whitespace-nowrap"
-                                style={{ textDecoration: "none" }}
-                              >
-                                {sub.name}
-                              </NavLink>
-                            </li>
+                      {/* Subcategories (Show on Hover) */}
+                      {cat.subcategories && cat.subcategories.length > 0 && (
+                        <div className="absolute left-full top-0 ml-2 hidden group-hover:block bg-white border rounded shadow-lg z-10">
+                          {cat.subcategories.map((sub) => (
+                            <Link
+                              style={{ textDecoration: "none" }}
+                              key={sub.id}
+                              to={{
+                                pathname: "/product_list",
+                              }}
+                              state={{ categoryId: sub.id }}
+                              className="block px-4 py-2 text-purple text-gray-600 hover:bg-gray-100 whitespace-nowrap"
+                            >
+                              {sub.name}
+                            </Link>
                           ))}
-                        </ul>
+                        </div>
                       )}
                     </div>
                   ))}
+
+
+
+
                 </div>
               )}
             </div>
@@ -216,7 +233,15 @@ const Navbar = () => {
           {/* ------------ desktop search ------------ */}
           <div className="hidden md:flex items-center bg-gray-100 rounded-4xl" style={{ width: "35rem", padding: "10px" }}>
             <FaSearch className="text-gray-500 mr-2" />
-            <input type="text" placeholder="Search for products..." className="bg-transparent outline-none text-sm w-full px-2" />
+            <input
+              type="text"
+              placeholder="Search for products..."
+              className="bg-transparent outline-none text-sm w-full px-2"
+              value={keyword}
+              onChange={(e) => setKeyword(e.target.value)}
+              onKeyDown={handleSearchKey}
+            />
+
           </div>
 
           {/* ------------ icons & profile ------------ */}
@@ -224,7 +249,7 @@ const Navbar = () => {
             <Link to="/wishlist" className="relative p-2 rounded-full nav-text-bg text-white">
               <FaRegHeart size={20} />
               {/* wistlist count */}
-              
+
             </Link>
             <Link to="/cart" className="relative p-2 rounded-full nav-text-bg text-white">
               <MdOutlineShoppingCart size={20} />
@@ -324,7 +349,15 @@ const Navbar = () => {
             {/* Search */}
             <div className="flex items-center bg-gray-100 px-3 py-2 rounded-md mt-2">
               <FaSearch className="text-gray-500 mr-2" />
-              <input type="text" placeholder="Search for products..." className="bg-transparent outline-none text-sm w-full" />
+              <input
+                type="text"
+                placeholder="Search for products..."
+                className="bg-transparent outline-none text-sm w-full"
+                value={keyword}
+                onChange={(e) => setKeyword(e.target.value)}
+                onKeyDown={handleSearchKey}
+              />
+
             </div>
           </div>
         )}

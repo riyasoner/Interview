@@ -5,8 +5,12 @@ import FiltersSidebar from "./FiltersSidebar";
 import ProductCard from "./ProductCard";
 import useApi from "../../../hooks/useApi";
 import endpoints from "../../../api/endpoints";
+import { useLocation } from "react-router-dom";
 
 const ProductList = () => {
+  const location = useLocation();
+  const navbarCategoryId = location.state?.categoryId || "";
+
   const [selectedFilters, setSelectedFilters] = useState({
     sizes: [],
     styles: [],
@@ -14,7 +18,7 @@ const ProductList = () => {
     minPrice: "",
     maxPrice: "",
     search: "",
-    categoryId: "",
+    categoryId: navbarCategoryId,
     page: 1,
     price: "",
   });
@@ -48,10 +52,23 @@ const ProductList = () => {
     }
   };
 
+  // ✅ Run when navbarCategoryId changes (user clicks a category/subcategory link)
   useEffect(() => {
-    fetchProducts(); // fetch all on initial load
-  }, []);
+    if (navbarCategoryId) {
+      setSelectedFilters((prev) => ({
+        ...prev,
+        categoryId: navbarCategoryId,
+        page: 1,
+      }));
+    }
+  }, [navbarCategoryId]);
 
+  // ✅ Fetch when categoryId or page changes
+  useEffect(() => {
+    fetchProducts();
+  }, [selectedFilters.categoryId, selectedFilters.page]);
+
+  // ✅ Fetch when Apply Filters button is clicked
   useEffect(() => {
     if (applyTrigger) {
       fetchProducts();
@@ -61,7 +78,6 @@ const ProductList = () => {
 
   return (
     <section>
-      <Navbar />
       <div className="flex flex-col lg:flex-row p-4 gap-4">
         <FiltersSidebar
           selectedFilters={selectedFilters}
@@ -89,8 +105,7 @@ const ProductList = () => {
             </div>
           </div>
 
-
-          {/* Pagination (if needed) */}
+          {/* Pagination */}
           {totalPages > 1 && (
             <div className="flex justify-center mt-4 space-x-2">
               {Array.from({ length: totalPages }, (_, index) => (
@@ -102,10 +117,11 @@ const ProductList = () => {
                       page: index + 1,
                     }))
                   }
-                  className={`px-3 py-1 rounded ${selectedFilters.page === index + 1
+                  className={`px-3 py-1 rounded ${
+                    selectedFilters.page === index + 1
                       ? "bg-black text-white"
                       : "bg-gray-200"
-                    }`}
+                  }`}
                 >
                   {index + 1}
                 </button>
@@ -114,7 +130,6 @@ const ProductList = () => {
           )}
         </div>
       </div>
-      <Footer />
     </section>
   );
 };

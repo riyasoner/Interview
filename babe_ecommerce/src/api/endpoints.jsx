@@ -119,7 +119,10 @@ const endpoints = {
    changePassword:"/ecommerce/changePassword",
    updateProfile:"/ecommerce/updateProfile",
    getSellerById:"/ecommerce/getSellerById",
-   cancelOrder:"/ecommerce/cancelOrder"
+   cancelOrder:"/ecommerce/cancelOrder",
+
+  getRelatedProducts:"/ecommerce/getRelatedProducts",
+  globalSearch:"/ecommerce/globalSearch"
 
 }
 

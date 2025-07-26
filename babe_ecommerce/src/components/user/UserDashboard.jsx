@@ -11,14 +11,18 @@ import Wishlist from './Wishlist/Wishlist'
 import MyOrder from './Order/MyOrder'
 import Thank from './pages/Thank'
 import OrderDetailsPage from './Order/OrderDetailsPage'
+import Navbar from '../../layout/Navbar'
+import Footer from '../../layout/Footer'
+import GlobalSearch from './GlobalSearch/GlobalSearch'
 
 
 function UserDashboard() {
   return (
     <div>
-
+ <Navbar/>
         <Routes>
              {/* Default Route - Show Admin Home when Admin Dashboard Opens */}
+            
             <Route index element={<UserHome/>}/>
             <Route path='home' element={<UserHome/>}/>
             <Route path="product_page" element={<ProductPage/>}/>
@@ -31,7 +35,9 @@ function UserDashboard() {
             <Route path="myorder" element={<MyOrder/>}/>
             <Route path="thankyou" element={<Thank/>}/>
             <Route path="order-details/:id" element={<OrderDetailsPage />} />
+             <Route path="global-search" element={<GlobalSearch />}/>
         </Routes>
+        <Footer/>
     </div>
   )
 }

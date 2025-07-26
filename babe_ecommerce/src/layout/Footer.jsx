@@ -10,25 +10,25 @@ const Footer = () => {
             <div className="flex flex-col md:flex-row justify-between gap-10 text-sm">
                 {/* Brand Info */}
                 <div className="md:w-1/4">
-                    <h3 className="text-lg  ">SHOP.CO</h3>
+                    <h3 className="text-lg nav-text ">Bab</h3>
                     <p className="text-gray-800 mt-3">
                         We use clothes to express your style and which you’re proud to wear. From women to men.
                     </p>
 
                     {/* Social Icons */}
-                    <div className="flex gap-4 mt-6 text-xl text-gray-600">
+                    <div className="flex gap-4 mt-6 text-xl  text-gray-600">
                         <a href="#" aria-label="Facebook ">
                             <i className="fab fa-facebook text-black"></i>
                         </a>
-                        <a href="#" aria-label="Twitter">
+                        {/* <a href="#" aria-label="Twitter">
                             <i className="fab fa-twitter text-black"></i>
-                        </a>
+                        </a> */}
                         <a href="#" aria-label="Instagram">
                             <i className="fab fa-instagram text-black"></i>
                         </a>
-                        <a href="#" aria-label="LinkedIn">
+                        {/* <a href="#" aria-label="LinkedIn">
                             <i className="fab fa-linkedin text-black"></i>
-                        </a>
+                        </a> */}
                     </div>
 
                 </div>
@@ -37,16 +37,19 @@ const Footer = () => {
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-8 w-full md:w-3/4 ">
                     <div>
                         <h4 className=" mb-4 ">COMPANY</h4>
-                        <ul className="space-y-3 text-gray-800  p-0  ">
-                            <li onClick={()=>{
+                        <ul className="space-y-3 text-gray-800   p-0  ">
+                            <li className="nav-text" onClick={()=>{
                                 navigate("/on_sale")
                             }}   >On Sale</li>
-                            <li  onClick={()=>{
+                            <li className="nav-text"  onClick={()=>{
                                 navigate("/new_arrival")
                             }}>New Arrival</li>
+                             <li className="nav-text"  onClick={()=>{
+                                navigate("/product_list")
+                            }}>Brands</li>
                             {/* <li>Works</li>
                             <li>Career</li> */}
-                            <li className="cursor-pointer" onClick={()=>{
+                            <li  className="nav-text cursor-pointer" onClick={()=>{
                                 if(userId){
                                    navigate("/become_seller", { state: { userId } });
                                 }else{
