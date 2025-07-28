@@ -37,19 +37,19 @@ const Footer = () => {
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-8 w-full md:w-3/4 ">
                     <div>
                         <h4 className=" mb-4 ">COMPANY</h4>
-                        <ul className="space-y-3 text-gray-800   p-0  ">
-                            <li className="nav-text" onClick={()=>{
+                        <ul className="space-y-3 text-gray-800 p-0  ">
+                            <li className="nav-text footer-text" onClick={()=>{
                                 navigate("/on_sale")
                             }}   >On Sale</li>
-                            <li className="nav-text"  onClick={()=>{
+                            <li className="nav-text footer-text"  onClick={()=>{
                                 navigate("/new_arrival")
                             }}>New Arrival</li>
-                             <li className="nav-text"  onClick={()=>{
+                             <li className="nav-text footer-text"  onClick={()=>{
                                 navigate("/product_list")
                             }}>Brands</li>
                             {/* <li>Works</li>
                             <li>Career</li> */}
-                            <li  className="nav-text cursor-pointer" onClick={()=>{
+                            <li  className="nav-text cursor-pointer footer-text" onClick={()=>{
                                 if(userId){
                                    navigate("/become_seller", { state: { userId } });
                                 }else{
@@ -61,28 +61,28 @@ const Footer = () => {
                     <div>
                         <h4 className=" mb-4 ">HELP</h4>
                         <ul className="space-y-3  text-gray-800 p-0  ">
-                            <li className="nav-text">Customer Support</li>
-                            <li className="nav-text">Delivery Details</li>
-                            <li className="nav-text">Terms & Conditions</li>
-                            <li className="nav-text">Privacy Policy</li>
+                            <li className="nav-text footer-text">Customer Support</li>
+                            <li className="nav-text footer-text">Delivery Details</li>
+                            <li className="nav-text footer-text">Terms & Conditions</li>
+                            <li className="nav-text footer-text">Privacy Policy</li>
                         </ul>
                     </div>
                     <div>
                         <h4 className=" mb-4  ">FAQ</h4>
                         <ul className="space-y-3 text-gray-800 p-0  ">
-                            <li className="nav-text">Account</li>
-                            <li className="nav-text">Manage Deliveries</li>
-                            <li className="nav-text">Orders</li>
-                            <li className="nav-text">Payment</li>
+                            <li className="nav-text footer-text">Account</li>
+                            <li className="nav-text footer-text">Manage Deliveries</li>
+                            <li className="nav-text footer-text">Orders</li>
+                            <li className="nav-text footer-text">Payment</li>
                         </ul>
                     </div>
                     <div>
                         <h4 className=" mb-4  ">RESOURCES</h4>
                         <ul className="space-y-2 text-gray-800  p-0 ">
-                            <li className="nav-text">Free eBooks</li>
-                            <li className="nav-text">Development Tutorial</li>
-                            <li className="nav-text">How-to Blog</li>
-                            <li className="nav-text">YouTube Playlist</li>
+                            <li className="nav-text footer-text">Free eBooks</li>
+                            <li className="nav-text footer-text">Development Tutorial</li>
+                            <li className="nav-text footer-text">How-to Blog</li>
+                            <li className="nav-text footer-text">YouTube Playlist</li>
                         </ul>
                     </div>
                 </div>

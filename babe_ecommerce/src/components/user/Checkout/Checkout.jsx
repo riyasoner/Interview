@@ -29,19 +29,19 @@ const Checkout = () => {
     const [checkoutSummary, setCheckoutSummary] = useState(null);
     const [isLoading, setIsLoading] = useState(false);
 
-    const [user,setUser]=useState(null);
-    useEffect(()=>{
-        const fetchUser=async()=>{
+    const [user, setUser] = useState(null);
+    useEffect(() => {
+        const fetchUser = async () => {
             try {
-                const response=await get(`${endpoints.getUserById}/${userId}`);
+                const response = await get(`${endpoints.getUserById}/${userId}`);
                 setUser(response.data || {})
-                
+
             } catch (error) {
-                console.log("error for fetching User",error)
+                console.log("error for fetching User", error)
             }
         }
         fetchUser();
-    },[])
+    }, [])
 
 
 
@@ -89,13 +89,13 @@ const Checkout = () => {
         if (isLoading) return;
 
         if (currentStep === 1) {
-            
+
             setIsLoading(true);
             try {
-                if(shippingAddressId){
-                await handleCheckoutSummary(); // make sure it's async/await
-                setCurrentStep(currentStep + 1);
-            }else{
+                if (shippingAddressId) {
+                    await handleCheckoutSummary(); // make sure it's async/await
+                    setCurrentStep(currentStep + 1);
+                } else {
                     toast.error("Please Select Address")
                 } // ✅ shift step increase here
             } catch (error) {
@@ -305,10 +305,7 @@ const Checkout = () => {
                     ...payload,
                     amount: finalAmount,
                     paymentMethod: "online",
-
                 });
-                     
-               
 
                 if (!orderResponse.status) {
                     toast.error(orderResponse.message || "Failed to initiate payment.");
@@ -317,7 +314,7 @@ const Checkout = () => {
 
                 const razorpayOptions = {
                     key: orderResponse.razorpayKeyId,
-                    amount: orderResponse.amount, // amount in paisa
+                    amount: orderResponse.amount, // must be in paise
                     currency: "INR",
                     name: "Your Store",
                     order_id: orderResponse.razorpayOrderId,
@@ -329,47 +326,25 @@ const Checkout = () => {
                                 razorpaySignature: razorpayResponse.razorpay_signature,
                                 orderId: orderResponse.orderId,
                             });
+
                             if (verifyResponse.status) {
-                            toast.success("Payment successful and order placed!");
-                            await clearCart();
-                            navigate("/thankyou");
-                        } else {
-                            toast.error("Payment verification failed.");
-                        }
-
-                            // if (verifyResponse.status) {
-                            //     // Finalize Order after successful payment verification
-                            //     const finalOrder = await post(endpoints.createOrder, {
-                            //         ...payload,
-                            //         paymentMethod: "online",
-                            //         razorpayPaymentId: razorpayResponse.razorpay_payment_id,
-                            //         amount: finalAmount,
-                            //         initiate:false
-                            //     });
-
-                            //     if (finalOrder.status) {
-                            //         toast.success("Payment successful and order placed!");
-                            //         await clearCart();
-                            //         navigate("/thankyou");
-                            //     } else {
-                            //         toast.error("Payment succeeded, but order placement failed.");
-                            //     }
-                            // } else {
-                            //     toast.error("Payment verification failed.");
-                            // }
+                                toast.success("Payment successful and order placed!");
+                                await clearCart();
+                                navigate("/thankyou"); // ✅ navigate ONLY here
+                            } else {
+                                toast.error("Payment verification failed.");
+                            }
                         } catch (err) {
                             console.error("Verification error:", err);
-                            toast.error("Error verifying payment.");
+                            toast.error("Error verifying payment. Please check order status.");
                         }
                     },
                     prefill: {
-                        name:user?.fullName || "Customer Name",
+                        name: user?.fullName || "Customer Name",
                         email: user?.email || "customer@example.com",
-                        contact:user?.phoneNo || "9999999999",
+                        contact: user?.phoneNo || "9999999999",
                     },
-                    theme: {
-                        color: "#8A2BE2",
-                    },
+                    theme: { color: "#8A2BE2" },
                 };
 
                 const rzp = new window.Razorpay(razorpayOptions);
@@ -379,15 +354,9 @@ const Checkout = () => {
                     console.error("Payment failed:", response);
                 });
 
-                rzp.open();
-                
-                  if (orderResponse.status) {
-                                    toast.success("Payment successful and order placed!");
-                                    await clearCart();
-                                    navigate("/thankyou");
-                                }
-
+                rzp.open(); // ✅ no success action here anymore
             }
+
         } catch (error) {
             console.error("Order Error:", error);
             toast.error("Something went wrong during order placement.");
@@ -450,7 +419,7 @@ const Checkout = () => {
 
     return (
         <>
-           
+
             <div className="max-w-5xl mx-auto py-10 px-6">
                 <h2 className="text-3xl font-bold mb-6 integral">Checkout</h2>
 
@@ -537,8 +506,8 @@ const Checkout = () => {
                                             <div
                                                 key={addr.id}
                                                 className={`flex items-start justify-between gap-3 border rounded-lg p-4 shadow-sm hover:shadow transition duration-200 ${shippingAddressId === addr.id
-                                                        ? "border-purple-600 bg-purple-50"
-                                                        : "border-gray-200 bg-white"
+                                                    ? "border-purple-600 bg-purple-50"
+                                                    : "border-gray-200 bg-white"
                                                     }`}
                                             >
                                                 <label className="flex items-start gap-3 flex-1 cursor-pointer">
@@ -824,7 +793,7 @@ const Checkout = () => {
 
                 </div>
             </div>
-            
+
         </>
     );
 };

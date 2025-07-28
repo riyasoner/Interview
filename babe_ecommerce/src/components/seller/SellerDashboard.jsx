@@ -15,6 +15,8 @@ import CreateDiscount from './CreateDiscount';
 import PayoutRequest from './PayoutRequest';
 import Inventory from './Inventory';
 import AddInventory from './AddInventory';
+import ChangePassword from './ChangePassword';
+import ViewOrder from './ViewOrder';
 
 
 function SellerDashboard() {
@@ -48,6 +50,8 @@ function SellerDashboard() {
              <Route path="payout_request" element={<PayoutRequest/>}/>
              <Route path="inventory" element={<Inventory/>}/>
              <Route path="add_inventory" element={<AddInventory/>}/>
+             <Route path="change-password" element={<ChangePassword/>}/>
+             <Route path="view_order" element={<ViewOrder/>}/>
              
           
           </Routes>

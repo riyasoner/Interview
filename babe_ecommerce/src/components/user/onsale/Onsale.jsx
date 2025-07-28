@@ -8,6 +8,7 @@ import { toast } from "react-toastify";
 import Navbar from "../../../layout/Navbar";
 import Footer from "../../../layout/Footer";
 import { FaBolt, FaShoppingCart } from "react-icons/fa";
+import EmptyProducts from "../pages/EmptyProducts";
 
 
 const LIMIT = 10;
@@ -241,7 +242,9 @@ const getFirstImage = (product) => {
           </h2>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 mt-4">
-            {products.map((product, index) => (
+            {products.length===0?( <div className="col-span-full flex justify-center items-center py-10">
+                <EmptyProducts />
+              </div>):products.map((product, index) => (
               <ProductCard
                 key={product.id}
                 product={product}

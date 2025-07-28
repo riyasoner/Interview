@@ -37,6 +37,24 @@ const Profile = () => {
   const userId = localStorage.getItem("userId");
   const [addresses, setAddresses] = useState([]);
   const [addresEdit, setEditAddreess] = useState(null)
+  const [userTickets, setUserTickets] = useState([]);
+  useEffect(() => {
+    if (activeTab === "customer") {
+      fetchUserTickets();
+    }
+  }, [activeTab]);
+
+
+  const fetchUserTickets = async () => {
+    try {
+      const res = await get(`${endpoints.getTicketsByUser}/${userId}`);
+      if (res.status) {
+        setUserTickets(res.data); // check API structure
+      }
+    } catch (error) {
+      console.error("Error fetching tickets:", error);
+    }
+  };
 
   const [form, setForm] = useState({
     oldPassword: "",
@@ -355,9 +373,9 @@ const Profile = () => {
           {/* Cards Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-10">
             {/* Orders */}
-            <div className="bg-gray-50 p-5 rounded-xl shadow hover:shadow-md transition"  onClick={() => {
-            setActiveTab("orders")
-          }}>
+            <div className="bg-gray-50 p-5 rounded-xl shadow hover:shadow-md transition" onClick={() => {
+              setActiveTab("orders")
+            }}>
               <div className="flex items-center gap-3 mb-2">
                 <FaBoxOpen className="text-blue-500 text-lg" />
                 <h3 className="font-semibold text-gray-800">Orders</h3>
@@ -366,11 +384,11 @@ const Profile = () => {
             </div>
 
             {/* Wishlist */}
-            <div className="bg-gray-50 p-5 rounded-xl shadow hover:shadow-md transition" 
-            onClick={() => {
-            setActiveTab("edit")
-          }}
-          >
+            <div className="bg-gray-50 p-5 rounded-xl shadow hover:shadow-md transition"
+              onClick={() => {
+                setActiveTab("edit")
+              }}
+            >
               <div className="flex items-center gap-3 mb-2">
                 <FaHeart className="text-pink-500 text-lg" />
                 <h3 className="font-semibold text-gray-800">Edit Profile</h3>
@@ -380,9 +398,9 @@ const Profile = () => {
 
             {/* Myntra Credit */}
             <div className="bg-gray-50 p-5 rounded-xl shadow hover:shadow-md transition"
-             onClick={() => {
-            setActiveTab("address")
-          }} >
+              onClick={() => {
+                setActiveTab("address")
+              }} >
               <div className="flex items-center gap-3 mb-2">
                 <FaWallet className="text-purple-500 text-lg" />
                 <h3 className="font-semibold text-gray-800">Address</h3>
@@ -524,7 +542,7 @@ const Profile = () => {
         //     ))}
         //   </div>
         // </div>
-        <MyOrder/>
+        <MyOrder />
       );
     }
 
@@ -722,9 +740,84 @@ const Profile = () => {
         </div>
       );
     }
-     if(activeTab==="customer"){
-    return <CreateTicket/>
-  }
+    if (activeTab === "createTicket") {
+      return <CreateTicket />
+    }
+    if (activeTab === "customer") {
+      return (
+        <div className="p-6 space-y-6">
+          <div className="flex justify-between items-center">
+            <h2 className="text-2xl font-bold text-gray-800">Your Support Tickets</h2>
+            <button
+              className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded shadow"
+              onClick={() => setActiveTab("createTicket")}
+            >
+              + Create Ticket
+            </button>
+          </div>
+
+          {userTickets.length === 0 ? (
+            <p className="text-gray-500 text-md">No tickets found.</p>
+          ) : (
+            <div className="grid gap-5">
+              {userTickets.map((ticket) => (
+                <div
+                  key={ticket.id}
+                  className="border rounded-lg p-5 shadow-md bg-white transition hover:shadow-lg"
+                >
+                  <div className="flex justify-between items-start mb-2">
+                    <h3 className="text-lg font-semibold text-blue-700">{ticket.subject}</h3>
+                    <span className={`text-xs px-2 py-1 rounded-full font-medium
+                  ${ticket.status === "open"
+                        ? "bg-green-100 text-green-700"
+                        : "bg-gray-200 text-gray-600"}
+                `}>
+                      {ticket.status.toUpperCase()}
+                    </span>
+                  </div>
+
+                  <p className="text-sm text-gray-800 mb-3">{ticket.message}</p>
+
+                  <div className="flex gap-3 text-xs text-gray-500 mb-2">
+                    <span>
+                      <strong>Priority:</strong>{" "}
+                      <span
+                        className={`inline-block px-2 py-0.5 rounded-full font-medium ${ticket.priority === "high"
+                            ? "bg-red-100 text-red-600"
+                            : "bg-yellow-100 text-yellow-600"
+                          }`}
+                      >
+                        {ticket.priority}
+                      </span>
+                    </span>
+                    <span>Created: {new Date(ticket.createdAt).toLocaleString()}</span>
+                  </div>
+
+                  {/* Replies */}
+                  {ticket.replies.length > 0 && (
+                    <div className="mt-4 bg-gray-50 border-t pt-3 rounded">
+                      <p className="font-medium text-sm text-gray-700 mb-2">Replies:</p>
+                      {ticket.replies.map((reply, index) => (
+                        <div
+                          key={index}
+                          className="text-sm text-gray-800 border-l-4 border-blue-400 pl-3 mb-2"
+                        >
+                          <span className="text-blue-600 font-semibold">➤ </span>
+                          {reply.message}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+
+
 
     if (activeTab === "changepassword") {
       return (
@@ -874,7 +967,7 @@ const Profile = () => {
     return null;
   };
 
- 
+
 
   const tabs = [
     { key: "profile", icon: <FaUserCircle />, label: "Overview" },
@@ -882,9 +975,9 @@ const Profile = () => {
     { key: "orders", icon: <FaBoxOpen />, label: "Orders" },
     { key: "address", icon: <FaMapMarkerAlt />, label: "Address Book" },
     { key: "changepassword", icon: <RiLockPasswordLine />, label: "Change Password" },
-     {key:"customer",icon:<FaChartBar />,label:"Customer Support"},
+    { key: "customer", icon: <FaChartBar />, label: "Customer Support" },
     { key: "logout", icon: <FaSignOutAlt />, label: "Logout", danger: true },
-   
+
 
   ];
 

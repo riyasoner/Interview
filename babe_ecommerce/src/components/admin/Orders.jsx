@@ -194,7 +194,7 @@ const Orders = () => {
           <tbody>
             {orders.map((order) => (
               <tr key={order.id} className="border-t hover:bg-gray-50">
-                <td className="p-4 text-purple-700 font-medium">#{order.id}</td>
+                <td className="p-4 text-purple-700 font-medium">{order.id}</td>
                 <td className="p-4">
                   <p className="font-semibold">{order.user?.fullName}</p>
                   <p className="text-sm text-gray-500">{order.user?.email}</p>

@@ -4,6 +4,7 @@ import Navbar from "../../../layout/Navbar";
 import Footer from "../../../layout/Footer";
 import useApi from "../../../hooks/useApi";
 import endpoints from "../../../api/endpoints";
+import EmptyOrders from "../pages/EmptyOrder";
 
 const MyOrder = () => {
   const navigate = useNavigate(); // <-- Hook
@@ -36,7 +37,7 @@ const MyOrder = () => {
     if (!orders.length) {
       return (
         <div className="text-center text-gray-600 text-lg py-20">
-          You haven't placed any orders yet.
+          <EmptyOrders/>
         </div>
       );
     }

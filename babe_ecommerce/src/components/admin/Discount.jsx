@@ -71,7 +71,7 @@ function Discount() {
   const handleDeleteClick = (id) => {
     confirmAlert({
       title: "Confirm Deletion",
-      message: "Are you sure you want to delete this Category?",
+      message: "Are you sure you want to delete this Discount?",
       buttons: [
         {
           label: "Yes",

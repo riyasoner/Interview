@@ -142,6 +142,11 @@ h1,h2,h3{
   font-family: "poppins",sans-serif;
 }
 
+.footer-text{
+  font-size: 15px;
+  color: rgba(94, 92, 92, 0.856);
+}
+
 
 
 

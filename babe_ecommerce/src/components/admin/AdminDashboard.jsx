@@ -32,6 +32,7 @@ import EditFaq from './EditFaq';
 import Contact from './Contact';
 import ViewSeller from './ViewSeller';
 import ViewOrder from './ViewOrder';
+import ChangePassword from './ChangePassword';
 
 function AdminDashboard() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
@@ -82,6 +83,7 @@ function AdminDashboard() {
               <Route path="contact" element={<Contact/>}/>
               <Route path="view_seller" element={<ViewSeller/>}/>
               <Route path="view_order" element={<ViewOrder/>}/>
+              <Route path="change-password" element={<ChangePassword/>}/>
           </Routes>
         </div>
       </div>

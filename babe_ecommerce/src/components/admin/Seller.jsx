@@ -1,11 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { FaSearch, FaStar, FaCheckCircle, FaEye } from 'react-icons/fa';
+import { FaSearch, FaStar, FaCheckCircle, FaEye, FaTrash } from 'react-icons/fa';
 import { toast } from 'react-toastify';
 import useApi from '../../hooks/useApi';
 import endpoints from '../../api/endpoints';
 import { useNavigate } from 'react-router-dom';
 import * as XLSX from 'xlsx';
 import { saveAs } from 'file-saver';
+import { confirmAlert } from 'react-confirm-alert';
 
 function Seller() {
   const [sellers, setSellers] = useState([]);
@@ -16,7 +17,7 @@ function Seller() {
   const navigate = useNavigate()
 
 
-  const { get, patch } = useApi();
+  const { get, patch,del } = useApi();
 
   useEffect(() => {
     fetchSellers();
@@ -113,6 +114,32 @@ function Seller() {
     const data = new Blob([excelBuffer], { type: "application/octet-stream" });
     saveAs(data, "sellers_list.xlsx");
   };
+  const handleDelete=async(id)=>{
+      try {
+        const response=await del (`${endpoints.deleteSellerById}/${id}`)
+        toast.success(response.message);
+        fetchSellers()
+        
+      } catch (error) {
+         toast.error(error.message)
+      }
+    }
+
+   const handleDeleteClick = (id) => {
+        confirmAlert({
+          title: "Confirm Deletion",
+          message: "Are you sure you want to delete this Seller?",
+          buttons: [
+            {
+              label: "Yes",
+              onClick: () => handleDelete(id),
+            },
+            {
+              label: "No",
+            },
+          ],
+        });
+      };
 
   return (
     <div className="p-6 bg-white rounded-lg shadow-sm satosi_regular">
@@ -169,6 +196,7 @@ function Seller() {
               {/* <th className='p-3 font-medium'>Status</th> */}
               <th className="p-3 font-medium">Action</th>
               <th>view</th>
+              <th>Delete</th>
             </tr>
           </thead>
           <tbody>
@@ -230,6 +258,11 @@ function Seller() {
                       <FaEye size={15} />
                     </button>
                   </td>
+                  <td className='p-3'>  <button className="text-red-600 hover:text-red-800" onClick={() => {
+                    handleDeleteClick(seller.id)
+                  }}>
+                    <FaTrash />
+                  </button></td>
                 </tr>
               ))
             )}

@@ -1,5 +1,5 @@
 import React from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   FaBoxOpen,
   FaThList,
@@ -17,10 +17,27 @@ import {
   FaQuestionCircle,
   FaComments,
 } from "react-icons/fa";
+import { toast } from "react-toastify";
 
 const Sidebar = ({ userType, isOpen, setIsOpen }) => {
+  const navigate=useNavigate()
+
+
   const location = useLocation();
   const toggleSidebar = () => setIsOpen(!isOpen);
+  const handleLogout = () => {
+  localStorage.removeItem("accessToken");
+  localStorage.removeItem("refreshToken");
+  localStorage.removeItem("userType");
+  localStorage.removeItem("userId");
+
+  toast.success("Logged out successfully!");
+  // setDropdownOpen(false);
+
+ 
+      navigate("/"); 
+
+};
 
   const adminOverview = [
     { name: "Dashboard", icon: <FaChartBar />, path: "/admin/dashboard" },
@@ -44,7 +61,11 @@ const Sidebar = ({ userType, isOpen, setIsOpen }) => {
 
    { name: "Discount", icon: <FaPercent />, path: "/admin/discount" },
     {name:"Contact Us",icon:	<FaComments />,path:"/admin/contact"},
-    { name: "Logout", icon: <FaSignOutAlt />, path: "/logout" },
+     {
+      name: "Logout",
+      icon: <FaSignOutAlt />,
+      onClick: handleLogout, // ✅ use onClick
+    },
   ];
 
   const sellerMain = [
@@ -59,7 +80,11 @@ const Sidebar = ({ userType, isOpen, setIsOpen }) => {
     { name: "Inventory Control", icon: <FaMoneyCheckAlt />, path: "/seller/inventory" },
     
 
-    { name: "Logout", icon: <FaSignOutAlt />, path: "/logout" },
+   {
+      name: "Logout",
+      icon: <FaSignOutAlt />,
+      onClick: handleLogout, // ✅ use onClick
+    },
   ];
 
   const renderSection = (title, items) => (
@@ -67,7 +92,23 @@ const Sidebar = ({ userType, isOpen, setIsOpen }) => {
       {isOpen && <p className="px-4 pt-4 pb-1 text-sm font-semibold text-gray-400">{title}</p>}
       {items.map((item, idx) => {
         const isActive = location.pathname === item.path;
+
+        
+        if (item.onClick) {
+          // ✅ Render button for logout
+          return (
+            <button
+              key={idx}
+              onClick={item.onClick}
+              className={`flex w-full items-center gap-4 px-4 py-3 mx-2 rounded-md transition-all duration-200 text-gray-700 hover:bg-gray-100`}
+            >
+              <span className="text-lg">{item.icon}</span>
+              {isOpen && <span>{item.name}</span>}
+            </button>
+          );
+        }
         return (
+
           <Link
             key={idx}
             to={item.path}

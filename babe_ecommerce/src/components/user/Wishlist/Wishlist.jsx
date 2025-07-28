@@ -52,7 +52,7 @@ function Wishlist() {
       <div className="min-h-screen px-4 py-10 bg-gradient-to-b from-gray-100 to-white">
         <div className="max-w-7xl mx-auto">
           {wishlist.length > 0 && (
-            <h2 className="text-4xl font-bold text-center mb-10 text-gray-800 integral">
+            <h2 className="text-4xl font-bold text-center mb-10 text-gray-800 ">
               My Wishlist
             </h2>
           )}
@@ -70,14 +70,7 @@ function Wishlist() {
                     key={wishlistId}
                     className="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 group relative overflow-hidden"
                   >
-                    {/* Remove from wishlist */}
-                    <button
-                      onClick={() => handleRemove(productId)}
-                      className="absolute top-4 right-4 text-red-500 hover:scale-110 transition-transform z-10"
-                      title="Remove from Wishlist"
-                    >
-                      <FaHeart size={22} />
-                    </button>
+                   
 
                     {/* Product image */}
                     <img
@@ -115,6 +108,7 @@ function Wishlist() {
                       <button
                         onClick={() => handleRemove(productId)}
                         className="w-full mt-2 py-2 border border-red-500 text-red-500 rounded-xl font-semibold hover:bg-red-50 transition"
+                        style={{borderRadius:"10px"}}
                       >
                         Remove
                       </button>

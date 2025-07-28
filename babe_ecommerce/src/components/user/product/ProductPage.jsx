@@ -8,7 +8,7 @@ import useApi from "../../../hooks/useApi";
 import endpoints from "../../../api/endpoints";
 import { toast } from "react-toastify";
 
-import { FaHeart, FaShoppingBag } from "react-icons/fa";
+import { FaCheckCircle, FaHeart, FaShoppingBag } from "react-icons/fa";
 
 const ProductDetails = () => {
   const location = useLocation();
@@ -134,7 +134,7 @@ const ProductDetails = () => {
 
   return (
     <section>
-    
+
       <div className="max-w-7xl mx-auto p-6 grid grid-cols-1 md:grid-cols-2 gap-10 items-start">
 
         {/* Left Column */}
@@ -190,11 +190,11 @@ const ProductDetails = () => {
           <div className="flex items-center text-sm text-gray-700">
             <div className="flex items-center gap-2 px-3 py-1 border border-gray-300  shadow-sm">
               <span className="text-green-600 font-semibold text-base flex items-center gap-1">
-                4.2 ★
+                {product?.averageRating || 0}
               </span>
               <span className="text-gray-400 text-base">|</span>
               <span className="text-gray-700 text-base font-medium">
-                {product?.ratingsCount || "18 Ratings"}
+              {(product?.totalReviews ?? "18") + " Ratings"}
               </span>
             </div>
 
@@ -296,7 +296,7 @@ const ProductDetails = () => {
             {/* ADD TO WISHLIST Button */}
             <button
               className="flex items-center gap-2 border border-gray-300 text-gray-800 text-sm font-semibold px-6 py-3 rounded-full bg-transparent hover:bg-gray-100 transition"
-              onClick={(e) => addToWishList(product,e)}
+              onClick={(e) => addToWishList(product, e)}
             >
               <FaHeart className="text-base text-purple" />
               WISHLIST
@@ -309,16 +309,18 @@ const ProductDetails = () => {
             {product?.features && (
               <div>
                 <h5 className="text-lg font-semibold text-purple mb-2">Features</h5>
-                <ul className="list-none pl-0 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div className="flex flex-wrap gap-y-2">
                   {JSON.parse(product.features)?.map((feature, index) => (
-                    <li key={index} className="flex items-start gap-2 text-sm text-gray-700">
-                      <span className="text-green-500 mt-1"></span>
-                      <span>{feature}</span>
-                    </li>
+                    <div key={index} className="w-full sm:w-1/2 flex items-start mb-1">
+                      <FaCheckCircle className="text-green-500 mt-1 mr-2 shrink-0" />
+                      <span className="text-sm text-gray-700">{feature}</span>
+                    </div>
                   ))}
-                </ul>
+                </div>
               </div>
             )}
+
+
 
             {/* Specifications */}
             {product?.specifications && (
@@ -372,7 +374,7 @@ const ProductDetails = () => {
       </div>
       <ProductReview />
       <Products />
-     
+
     </section>
   );
 };

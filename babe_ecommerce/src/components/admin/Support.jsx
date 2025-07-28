@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import useApi from "../../hooks/useApi";
 import endpoints from "../../api/endpoints";
 import { confirmAlert } from "react-confirm-alert";
+import { toast } from "react-toastify";
 
 
 
@@ -13,35 +14,38 @@ function Support() {
   const [stats, setStats] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
+  const [showReplyModel, setShowReplyModel] = useState(false)
+  const [replyMessage, setReplyMessage] = useState("");
+  const [ticketId,setTicketId]=useState(null)
 
   // useEffect(()=>{
   //   fetchStats();
 
   // },[])
-   
+
   // const fetchStats=async()=>{
   //   try {
   //     const response=await get(endpoints.getSupportTicketSummary);
   //     setStats(response.data)
-      
+
   //   } catch (error) {
   //     console.log("Error in fetching Stats",error)
   //   }
   // }
 
-    useEffect(() => {
+  useEffect(() => {
     const fetchStats = async () => {
       try {
         const res = await get(endpoints.getSupportTicketSummary);
         const d = res.data || {};
 
-      
+
         setStats([
           { title: "Total Tickets", count: d.totalTickets ?? 0, change: "0.0%" },
-          { title: "Open",         count: d.openTickets ?? 0,  change: "0.0%" },
-          { title: "In Progress",  count: d.inProgressTickets ?? 0, change: "0.0%" },
-          { title: "Resolved",     count: d.resolvedTickets ?? 0,  change: "0.0%" },
-          { title: "Closed",       count: d.closedTickets ?? 0,    change: "0.0%" },
+          { title: "Open", count: d.openTickets ?? 0, change: "0.0%" },
+          { title: "In Progress", count: d.inProgressTickets ?? 0, change: "0.0%" },
+          { title: "Resolved", count: d.resolvedTickets ?? 0, change: "0.0%" },
+          { title: "Closed", count: d.closedTickets ?? 0, change: "0.0%" },
         ]);
       } catch (error) {
         console.error("Error in fetching stats:", error);
@@ -51,7 +55,7 @@ function Support() {
     fetchStats();
   }, []);
 
- 
+
 
   // -------- status‑modal state --------
   const [statusModal, setStatusModal] = useState({
@@ -60,7 +64,7 @@ function Support() {
     status: "open",
   });
 
-  const { get, patch, del } = useApi();
+  const { get, patch, del,post } = useApi();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -127,11 +131,34 @@ function Support() {
   };
 
   const statsTemplate = [
-  { title: "Total Tickets", count: 0, change: "0.0%" },
-  { title: "Open Tickets", count: 0, change: "0.0%" },
-  { title: "In Progress", count: 0, change: "0.0%" },
-  { title: "Closed Tickets", count: 0, change: "0.0%" },
-];
+    { title: "Total Tickets", count: 0, change: "0.0%" },
+    { title: "Open Tickets", count: 0, change: "0.0%" },
+    { title: "In Progress", count: 0, change: "0.0%" },
+    { title: "Closed Tickets", count: 0, change: "0.0%" },
+  ];
+
+
+  const handleSendReply = async() => {
+    if (!replyMessage.trim()) {
+      alert("Please enter a message.");
+      return;
+    }
+
+   const payload={
+    ticketId:ticketId,
+    senderId:localStorage.getItem("userId"),
+    message:replyMessage,
+    senderType:localStorage.getItem("userType")
+   }
+   const response=await post(endpoints.addReply,payload);
+   toast.success(response.message)
+
+   
+
+    // Optional: close modal and reset
+    setReplyMessage("");
+    setShowReplyModel(false);
+  };
 
   return (
     <div className="p-6 bg-white rounded-lg shadow-sm satosi_regular">
@@ -222,6 +249,7 @@ function Support() {
               <th className="p-3 font-medium">Priority</th>
               <th className="p-3 font-medium">Status</th>
               <th className="p-3 font-medium">Created</th>
+              <th className="p-3 font-medium">Reply</th>
               <th className="p-3 font-medium">Actions</th>
             </tr>
           </thead>
@@ -242,6 +270,14 @@ function Support() {
                   <td className="p-3 capitalize">{ticket.status}</td>
                   <td className="p-3">
                     {new Date(ticket.createdAt).toLocaleDateString()}
+                  </td>
+                  <td className="p-3">
+                    <button className="bg-blue-700 text-white p-2" style={{ borderRadius: "5px" }}
+                      onClick={() => {
+                        setShowReplyModel(true)
+                        setTicketId(ticket.id)
+                      }}
+                    >Reply</button>
                   </td>
                   <td className="p-3 flex gap-2">
                     <button
@@ -289,7 +325,7 @@ function Support() {
 
       {/* ---------- status update modal ---------- */}
       {statusModal.open && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-opacity-40" style={{backdropFilter:"blur(10px)"}}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-opacity-40" style={{ backdropFilter: "blur(10px)" }}>
           <div className="bg-white shadow-2xl rounded-lg p-6 w-full max-w-sm">
             <h3 className="text-lg font-semibold mb-4">
               Update Ticket Status
@@ -322,8 +358,41 @@ function Support() {
               </button>
             </div>
           </div>
+
         </div>
       )}
+      {showReplyModel && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="relative bg-white p-6 rounded-lg w-96 shadow-lg">
+            <button
+              onClick={() => setShowReplyModel(false)}
+              className="absolute top-2 right-3 text-xl text-gray-500 hover:text-red-600"
+            >
+              &times;
+            </button>
+
+            <h3 className="text-xl font-bold mb-4">Reply</h3>
+
+            <label className="block text-sm font-medium mb-1">Message</label>
+            <input
+              type="text"
+              value={replyMessage}
+              onChange={(e) => setReplyMessage(e.target.value)}
+              placeholder="Type your message..."
+              className="w-full border rounded px-2 py-1 mb-4"
+            />
+
+            <button
+              onClick={handleSendReply}
+              className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+            >
+              Send Reply
+            </button>
+          </div>
+        </div>
+      )}
+
+
     </div>
   );
 }

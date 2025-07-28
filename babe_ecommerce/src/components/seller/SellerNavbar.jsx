@@ -1,7 +1,8 @@
 import React, { useState, useRef, useEffect } from "react";
 import { FaBell, FaUserCircle } from "react-icons/fa";
 import { Link, useNavigate } from "react-router-dom";
-import {toast} from "react-toastify"
+import { toast } from "react-toastify"
+import { FaUser, FaLock, FaSignOutAlt } from "react-icons/fa"
 
 const SellerNavbar = () => {
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -50,26 +51,24 @@ const SellerNavbar = () => {
             onClick={() => setDropdownOpen(!dropdownOpen)}
           />
 
+
           {dropdownOpen && (
-            <div className="absolute right-0 mt-2 w-48 bg-white border rounded-md shadow-lg z-50 " >
-              <Link
-                to="/admin/profile"
-                className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" style={{ textDecoration: "none", color: "black" }}
-              >
-                Profile
-              </Link>
-              <Link
-                to="/admin/change-password"
-                className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" style={{ textDecoration: "none", color: "black" }}
-              >
-                 Change Password
-              </Link>
+            <div className="absolute right-0 mt-2 w-52 bg-white border rounded-md shadow-lg z-50">
               {/* <Link
-                to="/logout"
-                className="block px-4 py-2 text-sm text-red-600 hover:bg-gray-100" style={{textDecoration:"none",color:"black"}} 
+                to="/admin/profile"
+                className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                style={{ textDecoration: "none" }}
               >
-                🚪 Logout
+                <FaUser className="text-gray-500" /> Profile
               </Link> */}
+
+              <Link
+                to="/seller/change-password"
+                className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+                style={{ textDecoration: "none" }}
+              >
+                <FaLock className="text-gray-500" /> Change Password
+              </Link>
 
               <button
                 onClick={() => {
@@ -79,18 +78,16 @@ const SellerNavbar = () => {
                   localStorage.removeItem("userId");
 
                   toast.success("Logged out successfully!");
-                  setDropdownOpen(false); // close dropdown
+                  setDropdownOpen(false);
 
                   setTimeout(() => {
-                    navigate("/"); // redirect to home or login
+                    navigate("/");
                   }, 1000);
                 }}
-                className="block px-4 py-2 text-sm text-red-600 hover:bg-gray-100"
-                style={{ textDecoration: "none", color: "black", cursor: "pointer" }}
+                className="flex items-center gap-2 w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-gray-100"
               >
-                 Logout
+                <FaSignOutAlt className="text-red-500" /> Logout
               </button>
-
             </div>
           )}
         </div>

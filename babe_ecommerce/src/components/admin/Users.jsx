@@ -5,12 +5,13 @@ import useApi from "../../hooks/useApi";
 import endpoints from "../../api/endpoints";
 import { FaUsers, FaUserPlus, FaStore, FaCheckCircle } from "react-icons/fa";
 import { toast } from "react-toastify";
+import { confirmAlert } from "react-confirm-alert";
 
 
 const LIMIT = 10;
 
 function Users() {
-  const { get, patch } = useApi();
+  const { get, patch,del } = useApi();
 
   // ─────────── state ───────────
   const [users, setUsers] = useState([]);
@@ -93,6 +94,32 @@ function Users() {
       console.log("Error in Approved User", error)
     }
   }
+  const handleDelete=async(id)=>{
+    try {
+      const response=await del (`${endpoints.deleteUserById}/${id}`)
+      toast.success(response.message);
+      fetchUsers()
+      
+    } catch (error) {
+       toast.error(error.message)
+    }
+  }
+
+    const handleDeleteClick = (id) => {
+      confirmAlert({
+        title: "Confirm Deletion",
+        message: "Are you sure you want to delete this Users?",
+        buttons: [
+          {
+            label: "Yes",
+            onClick: () => handleDelete(id),
+          },
+          {
+            label: "No",
+          },
+        ],
+      });
+    };
 
   return (
     <div className="p-6">
@@ -231,7 +258,9 @@ function Users() {
                   </td>
 
                   <td className="px-4 py-3 flex gap-3">
-                    <button className="text-red-600 hover:text-red-800">
+                    <button className="text-red-600 hover:text-red-800" onClick={()=>{
+                      handleDeleteClick(u.id)
+                    }}>
                       <FaTrash />
                     </button>
                   </td>

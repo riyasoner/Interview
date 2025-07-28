@@ -6,6 +6,7 @@ import ProductCard from "./ProductCard";
 import useApi from "../../../hooks/useApi";
 import endpoints from "../../../api/endpoints";
 import { useLocation } from "react-router-dom";
+import EmptyProducts from "../pages/EmptyProducts";
 
 const ProductList = () => {
   const location = useLocation();
@@ -96,7 +97,9 @@ const ProductList = () => {
           <div className="h-[500px] overflow-y-auto">
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
               {products.length === 0 ? (
-                <div>Products Not Found</div>
+                <div className="col-span-full flex justify-center items-center py-10">
+                  <EmptyProducts />
+                </div>
               ) : (
                 products.map((item, i) => (
                   <ProductCard key={i} item={item} />
@@ -117,11 +120,10 @@ const ProductList = () => {
                       page: index + 1,
                     }))
                   }
-                  className={`px-3 py-1 rounded ${
-                    selectedFilters.page === index + 1
+                  className={`px-3 py-1 rounded ${selectedFilters.page === index + 1
                       ? "bg-black text-white"
                       : "bg-gray-200"
-                  }`}
+                    }`}
                 >
                   {index + 1}
                 </button>

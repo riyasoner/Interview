@@ -55,13 +55,13 @@ const CreateTicket = () => {
   return (
     <div className="max-w-3xl mx-auto p-6 bg-white rounded shadow mt-10">
       <div className="flex justify-end mb-4">
-        <button
+        {/* <button
           onClick={() => navigate(-1)}
           className="inline-flex items-center gap-2 px-4 py-2 rounded bg-gray-200 text-gray-700 hover:bg-gray-300 active:bg-gray-400 transition-colors"
         >
           <FaArrowLeft size={14} />
           Back
-        </button>
+        </button> */}
       </div>
       <h2 className="text-2xl font-bold mb-6">Customer Support</h2>
 

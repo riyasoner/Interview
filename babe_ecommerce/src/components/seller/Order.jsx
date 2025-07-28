@@ -8,12 +8,14 @@ import {
   FaDownload,
   FaEdit,
   FaTrashAlt,
+  FaEye,
 } from "react-icons/fa";
 import useApi from "../../hooks/useApi";
 import endpoints from "../../api/endpoints";
 import { toast } from "react-toastify";
 import { confirmAlert } from "react-confirm-alert";
 import "react-confirm-alert/src/react-confirm-alert.css";
+import { useNavigate } from "react-router-dom";
 
 const Orders = () => {
   const { get, patch, del } = useApi();
@@ -24,6 +26,9 @@ const Orders = () => {
   const [editOrderId, setEditOrderId] = useState(null);
   const [editStatus, setEditStatus] = useState("");
   const userId = localStorage.getItem("userId")
+  const navigate = useNavigate()
+  const [showTrackeModel, setshowTrackModel] = useState(false)
+  const [subOrderId, setSubOrderId] = useState(null)
 
 
   useEffect(() => {
@@ -34,10 +39,29 @@ const Orders = () => {
   const fetchOrders = async () => {
     try {
       const response = await get(`${endpoints.getOrdersBySellerId}/${userId}?page=${currentPage}`);
-      setOrders(response.orders || []);
+      setOrders(response.suborders || []);
       setTotalPages(response.totalPages || 1);
     } catch (error) {
       console.log("Error for Fetching Orders", error);
+    }
+  };
+
+  const [courierData, setCourierData] = useState({
+    courierName: "",
+    trackingNumber: orders?.trackingNumber || null,
+    trackingUrl: "",
+  });
+
+
+
+  const postCourierData = async () => {
+    try {
+      const response = await patch(`${endpoints.tracking}?suborderId=${subOrderId}`, courierData);
+      console.log("Courier data posted:", response.data);
+      toast.success(response.message)
+      setshowTrackModel(false)
+    } catch (error) {
+      console.error("Error posting courier data:", error);
     }
   };
 
@@ -109,7 +133,7 @@ const Orders = () => {
     const worksheetData = orders.map((order, index) => ({
       "S.No": index + 1,
       "Order ID": order.id,
-      "Customer Name": order.user?.fullName || "N/A",
+      "Customer Name": order?.order?.user?.fullName || "N/A",
       "Customer Email": order.user?.email || "N/A",
       "Payment Status": order.paymentStatus,
       "Order Status": order.orderStatus,
@@ -138,7 +162,7 @@ const Orders = () => {
         </div>
         <button
           onClick={exportOrdersToExcel}
-          className="flex items-center gap-2 bg-black text-white px-4 py-2 rounded-lg hover:bg-gray-800"
+          className="flex items-center gap-2 bg-black text-white px-4 py-2 rounded-lg hover:bg-gray-800" style={{ borderRadius: '10px' }}
         >
           <FaDownload /> Export Orders
         </button>
@@ -191,21 +215,22 @@ const Orders = () => {
               <th className="p-4">Date</th>
               <th className="p-4">Total</th>
               <th className="p-4">Status</th>
+              <th className="p-4">Track Order</th>
               <th className="p-4">Action</th>
             </tr>
           </thead>
           <tbody>
-            {(orders.length>0)?orders.map((order) => (
+            {(orders.length > 0) ? orders.map((order) => (
               <tr key={order.id} className="border-t hover:bg-gray-50">
-                <td className="p-4 text-purple-700 font-medium">#{order.id}</td>
+                <td className="p-4 text-purple-700 font-medium">{order.id}</td>
                 <td className="p-4">
-                  <p className="font-semibold">{order.user?.fullName}</p>
+                  <p className="font-semibold">{order?.order?.user?.fullName}</p>
                   <p className="text-sm text-gray-500">{order.user?.email}</p>
                 </td>
                 <td className="p-4">
                   <span className={`px-3 py-1 rounded-full text-sm ${order.paymentStatus === "pending"
-                      ? "bg-yellow-100 text-yellow-800"
-                      : "bg-green-100 text-green-800"
+                    ? "bg-yellow-100 text-yellow-800"
+                    : "bg-green-100 text-green-800"
                     }`}>
                     {order.paymentStatus}
                   </span>
@@ -213,7 +238,19 @@ const Orders = () => {
                 <td className="p-4">{new Date(order.createdAt).toLocaleDateString()}</td>
                 <td className="p-4 font-semibold">₹{order.finalAmount}</td>
                 <td className="p-4">{order.orderStatus}</td>
+                <td className="p-4">
+                  <button className="p-2 bg-blue-600 text-white" style={{ borderRadius: "5px" }} onClick={() => {
+                    setshowTrackModel(true)
+                    setSubOrderId(order.id)
+                  }}>Track Order</button>
+                </td>
                 <td className="p-4 flex gap-3">
+                  <button className="text-purple"
+                    onClick={() => {
+                      navigate("/seller/view_order", { state: { id: order.orderId } })
+                    }}>
+                    <FaEye />
+                  </button>
                   <button onClick={() => handleEdit(order)} className="text-blue-600">
                     <FaEdit />
                   </button>
@@ -222,7 +259,7 @@ const Orders = () => {
                   </button>
                 </td>
               </tr>
-            )):(<tr><td colSpan={"8"} className="text-center">Not Found</td></tr>)}
+            )) : (<tr><td colSpan={"8"} className="text-center">Not Found</td></tr>)}
           </tbody>
         </table>
 
@@ -251,6 +288,61 @@ const Orders = () => {
       </div>
 
       {/* Edit Status Modal */}
+
+      {showTrackeModel && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="relative bg-white p-6 rounded-lg w-96 shadow-lg">
+            <h3 className="text-xl font-bold mb-4">Order Tracker</h3>
+            <button
+              onClick={() => setshowTrackModel(false)}
+              className="absolute top-2 right-3 text-xl text-gray-500 hover:text-red-600"
+            >
+              &times;
+            </button>
+
+            <div className="mb-3">
+              <label className="block text-sm font-medium">Courier Name</label>
+              <input
+                type="text"
+                value={courierData.courierName}
+                onChange={(e) => setCourierData({ ...courierData, courierName: e.target.value })}
+                className="mt-1 w-full border rounded px-2 py-1"
+                required
+              />
+            </div>
+
+            <div className="mb-3">
+              <label className="block text-sm font-medium">Tracking Number</label>
+              <input
+                type="text"
+                value={courierData.trackingNumber}
+                onChange={(e) => setCourierData({ ...courierData, trackingNumber: e.target.value })}
+                className="mt-1 w-full border rounded px-2 py-1"
+                required
+              />
+            </div>
+
+            <div className="mb-3">
+              <label className="block text-sm font-medium">Tracking URL</label>
+              <input
+                type="text"
+                value={courierData.trackingUrl}
+                onChange={(e) => setCourierData({ ...courierData, trackingUrl: e.target.value })}
+                className="mt-1 w-full border rounded px-2 py-1"
+                required
+              />
+            </div>
+
+            <button
+              onClick={postCourierData}
+              className="mt-4 bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700"
+            >
+              Submit Tracking Info
+            </button>
+          </div>
+        </div>
+      )}
+
       {editOrderId && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white p-6 rounded-lg w-96 shadow-lg">
