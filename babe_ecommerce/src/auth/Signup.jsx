@@ -74,7 +74,7 @@ const Signup = () => {
     <div className="flex min-h-screen">
       <div className="w-1/2 hidden md:block">
         <img
-          src="https://media.istockphoto.com/id/1471521270/photo/a-female-hand-and-a-shopping-cart-icon-concept-of-starting-a-sale-online-shopping-increasing.jpg?s=612x612&w=0&k=20&c=cxRKLCrn4mNrZlnsc7m5ANBB0pRfB3YaBsfHkuj8HAg="
+          src="https://t4.ftcdn.net/jpg/07/64/55/75/360_F_764557526_HlwV6rYpIxrfhrmlpTzl74INFoMmJs9Z.jpg"
           alt="Signup Visual"
           className="w-full h-full object-cover"
         />
@@ -212,7 +212,7 @@ const Signup = () => {
           <p className="text-center text-sm text-gray-600 mt-4">
             Already have an account?{" "}
             <span
-              onClick={() => navigate("/")}
+              onClick={() => navigate("/login")}
               className="text-black font-medium hover:underline cursor-pointer"
             >
               Login

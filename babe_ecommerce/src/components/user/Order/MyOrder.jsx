@@ -1,59 +1,146 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom"; // <-- Add this
 import Navbar from "../../../layout/Navbar";
 import Footer from "../../../layout/Footer";
-import { FaBoxOpen } from "react-icons/fa";
+import useApi from "../../../hooks/useApi";
+import endpoints from "../../../api/endpoints";
+import EmptyOrders from "../pages/EmptyOrder";
 
 const MyOrder = () => {
-  return (
-    <div className="min-h-screen bg-gray-50">
-      <Navbar />
+  const navigate = useNavigate(); // <-- Hook
+  const userId = localStorage.getItem("userId");
+  const { get } = useApi();
+  const [orders, setOrders] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-      <div className="max-w-5xl mx-auto px-4 py-10 satosi_regular">
-        <h2 className="text-2xl font-bold mb-6 integral">Your Orders</h2>
+  useEffect(() => {
+    fetchOrdersByUserId();
+  }, []);
 
-        <div className="bg-white shadow rounded-lg p-6 border mt-10 border-gray-200">
-          <div className="flex justify-between items-center mb-2">
-            <div>
-              <p className="text-sm text-gray-600 font-medium">
-                Order <span className="text-black">#fc190434-576a-4557-82d4-2e1de48ccab7</span>
-              </p>
-              <p className="text-xs text-gray-500">Placed on 01/07/2025</p>
-            </div>
-            <span className="text-xs px-2 py-1 bg-yellow-100 text-yellow-700 rounded-full border border-yellow-300">
-              pending
-            </span>
-          </div>
+  const fetchOrdersByUserId = async () => {
+    try {
+      const response = await get(`${endpoints.getOrders}?userId=${userId}`);
+      setOrders(response.data || []);
+    } catch (error) {
+      console.error("Error fetching orders:", error);
+      setOrders([]);
+    } finally {
+      setLoading(false);
+    }
+  };
 
-          <hr className="my-3" />
+  const renderOrders = () => {
+    if (loading) {
+      return <p className="text-center text-gray-500 py-10">Loading your orders...</p>;
+    }
 
-          {/* Order Item */}
-          <div className="flex gap-4 items-center">
-            <img
-              src="https://picsum.photos/200/300"
-              alt="Product"
-              className="w-20 h-20 object-cover rounded-md border"
-            />
-            <div className="flex-1">
-              <p className="font-semibold">sd</p>
-              <p className="text-sm text-gray-600">Size: s,m | Color: red</p>
-              <p className="text-sm text-gray-600">Quantity: 1</p>
-            </div>
-            <p className="text-right text-lg font-semibold text-gray-800 satosi_bold">₹425.22</p>
-          </div>
-
-          <hr className="my-4" />
-
-          {/* Summary */}
-          <div className="text-sm text-gray-600 space-y-1">
-            <p>Discount: ₹0.00</p>
-            <p className="font-semibold text-black">Total Paid: ₹435.22</p>
-            <p className="text-gray-500">Payment: cash_on_delivery (pending)</p>
-          </div>
+    if (!orders.length) {
+      return (
+        <div className="text-center text-gray-600 text-lg py-20">
+          <EmptyOrders/>
         </div>
+      );
+    }
+
+    return orders.map((order) => {
+  const {
+    id,
+    createdAt,
+    items = [],
+    status,
+    totalAmount,
+  } = order;
+
+  const firstItem = items[0] || {};
+  const { product = {}, variant = {} } = firstItem;
+  const image = variant?.variantImages?.[0] || "https://via.placeholder.com/80";
+  const otherItemsCount = items.length - 1;
+
+  return (
+    <div
+      key={id}
+      className="bg-white rounded-xl border mt-4 border-gray-200 mb-6 p-4 sm:p-6 relative shadow-sm hover:shadow-md transition"
+    >
+      {/* Top section: status + date */}
+      <div className="flex justify-between items-center mb-3">
+        <span
+          className={`text-xs font-semibold px-3 py-1 rounded-full ${
+            status === "Delivered"
+              ? "bg-green-100 text-green-700"
+              : status === "Cancelled"
+              ? "bg-red-100 text-red-700"
+              : "bg-yellow-100 text-yellow-700"
+          }`}
+        >
+          {status || "Processing"}
+        </span>
+        <span className="text-sm text-gray-500">
+          {new Date(createdAt).toLocaleDateString()}
+        </span>
       </div>
 
-      <Footer />
+      {/* Main content row */}
+      <div className="flex items-start gap-4">
+        {/* Image */}
+        <img
+          src={image}
+          alt={product.title}
+          className="w-20 h-20 rounded-lg border object-cover"
+        />
+
+        {/* Info */}
+        <div className="flex-1">
+          <p className="text-sm font-semibold text-gray-800">
+            Order ID: <span className="text-red-600">#{id}</span>
+          </p>
+          <p className="text-sm text-gray-600 mt-1">
+            {product?.title || "Product Name"}{" "}
+            {otherItemsCount > 0 && (
+              <span className="text-blue-600 font-medium">
+                & {otherItemsCount} more item{otherItemsCount > 1 ? "s" : ""}
+              </span>
+            )}
+          </p>
+          <p className="text-base text-black font-semibold mt-2">₹ {totalAmount || "0"}</p>
+        </div>
+
+        {/* Right arrow (view details) */}
+        <button
+          onClick={() => navigate(`/order-details/${id}`)}
+          className="text-gray-400 hover:text-black transition"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            className="h-5 w-5 sm:h-6 sm:w-6"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+      </div>
     </div>
+  );
+});
+
+  };
+
+  return (
+    <>
+   {/* <Navbar /> */}
+    <div className="min-h-screen  bg-gray-50 flex flex-col">
+      
+      <main className="flex-grow max-w-5xl  mx-auto w-full px-4 py-10">
+        <h2 className="text-3xl font-bold text-gray-800 mb-8 text-left sm:text-left">
+          My Orders
+        </h2>
+        {renderOrders()}
+      </main>
+      
+    </div>
+    {/* <Footer/> */}
+     </>
   );
 };
 

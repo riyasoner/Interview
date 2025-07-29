@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { FaDollarSign, FaUsers, FaShoppingCart } from 'react-icons/fa';
 import {
   LineChart,
@@ -9,37 +9,9 @@ import {
   CartesianGrid,
   ResponsiveContainer
 } from 'recharts';
+import endpoints from '../../api/endpoints';
+import useApi from '../../hooks/useApi';
 
-const metrics = [
-  {
-    title: 'Total Revenue',
-    value: '$425.22',
-    icon: <FaDollarSign className="text-green-500 text-2xl" />,
-    change: '+100.0%',
-    description: 'Platform-wide revenue',
-  },
-  {
-    title: 'Total Users',
-    value: '3',
-    icon: <FaUsers className="text-green-500 text-2xl" />,
-    change: '+100.0%',
-    description: 'Sellers and customers',
-  },
-  {
-    title: 'Total Orders',
-    value: '1',
-    icon: <FaShoppingCart className="text-green-500 text-2xl" />,
-    change: '+100.0%',
-    description: 'Orders across platform',
-  },
-  {
-    title: 'Total Products',
-    value: '1',
-    icon: <FaShoppingCart className="text-green-500 text-2xl" />,
-    change: '+100.0%',
-    description: 'Active Products',
-  },
-];
 
 const revenueData = [
   { month: 'Jan', revenue: 100 },
@@ -50,6 +22,95 @@ const revenueData = [
 ];
 
 function SellerHome() {
+
+  const {get}=useApi()
+  const [stats, setStats] = useState(null)
+   const [revenueData, setRevenueData] = useState([]);
+  useEffect(()=>{
+    fetchStats();
+    fetchRevenue();
+
+  },[])
+const fetchRevenue = async () => {
+  try {
+    const response = await get(endpoints.getSellerMonthlyRevenue);
+
+    if (response?.data && Array.isArray(response.data) && response.data.length > 0) {
+      const formatted = response.data.map(item => ({
+        month: item.monthName,
+        revenue: parseFloat(item.totalRevenue) || 0
+      }));
+      setRevenueData(formatted);
+    } else {
+      // Fallback default data
+      setRevenueData([
+        { month: "Jan", revenue: 0 },
+        { month: "Feb", revenue: 0 },
+        { month: "Mar", revenue: 0 },
+        { month: "Apr", revenue: 0 },
+        { month: "May", revenue: 0 }
+      ]);
+    }
+  } catch (error) {
+    console.error("Error in fetching Revenue", error);
+
+    // If API fails, show default data
+    setRevenueData([
+      { month: "Jan", revenue: 0 },
+      { month: "Feb", revenue: 0 },
+      { month: "Mar", revenue: 0 },
+      { month: "Apr", revenue: 0 },
+      { month: "May", revenue: 0 }
+    ]);
+  }
+};
+
+
+   const fetchStats = async () => {
+    try {
+      const response = await get(endpoints.getSellerDashboard);
+      setStats(response.data || {})
+
+    } catch (error) {
+      console.log("Error in fetching Stats")
+
+    }
+  }
+
+  
+const metrics = [
+  {
+    title: 'Total Revenue',
+    value: stats?.totalSales ? `₹${stats.data.totalSales}` : '₹0.00',
+    icon: <FaDollarSign className="text-green-500 text-2xl" />,
+    change: '+0%',
+    description: 'Total sales generated',
+  },
+  {
+    title: 'Total Orders',
+    value: stats?.totalOrders ?? 0,
+    icon: <FaShoppingCart className="text-green-500 text-2xl" />,
+    change: '+0%',
+    description: 'Orders placed',
+  },
+  {
+    title: 'Conversion Rate',
+    value: stats?.conversionRate ?? 'N/A',
+    icon: <FaUsers className="text-green-500 text-2xl" />,
+    change: '+0%',
+    description: 'Conversion percentage',
+  },
+  {
+    title: 'Avg. Order Value',
+    value: stats?.averageOrderValue ? `₹${stats.data.averageOrderValue}` : '₹0.00',
+    icon: <FaDollarSign className="text-green-500 text-2xl" />,
+    change: '+0%',
+    description: 'Average value per order',
+  },
+];
+
+
+
   return (
    <div className="p-6">
       {/* Header */}

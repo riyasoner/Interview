@@ -1,5 +1,5 @@
 import React from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   FaBoxOpen,
   FaThList,
@@ -11,11 +11,33 @@ import {
   FaUserShield,
   FaPercent,
   FaSatellite,
+  FaTruck,
+  FaMoneyBill,
+  FaMoneyCheckAlt,
+  FaQuestionCircle,
+  FaComments,
 } from "react-icons/fa";
+import { toast } from "react-toastify";
 
 const Sidebar = ({ userType, isOpen, setIsOpen }) => {
+  const navigate=useNavigate()
+
+
   const location = useLocation();
   const toggleSidebar = () => setIsOpen(!isOpen);
+  const handleLogout = () => {
+  localStorage.removeItem("accessToken");
+  localStorage.removeItem("refreshToken");
+  localStorage.removeItem("userType");
+  localStorage.removeItem("userId");
+
+  toast.success("Logged out successfully!");
+  // setDropdownOpen(false);
+
+ 
+      navigate("/"); 
+
+};
 
   const adminOverview = [
     { name: "Dashboard", icon: <FaChartBar />, path: "/admin/dashboard" },
@@ -31,8 +53,19 @@ const Sidebar = ({ userType, isOpen, setIsOpen }) => {
     { name: "Orders", icon: <FaShoppingCart />, path: "/admin/orders" },
     { name: "Users", icon: <FaUsers />, path: "/admin/users" },
     { name: "Seller", icon: <FaUsers />, path: "/admin/seller" },
+     { name: "Shipping", icon: <FaTruck />, path: "/admin/shipping" },
+      { name: "Platform Charges", icon: <FaMoneyBill />, path: "/admin/platform_charges" },
+       { name: "Payout Request", icon: <FaMoneyCheckAlt />, path: "/admin/payout_request" },
+      //  { name: "Inventory Control", icon: <FaMoneyCheckAlt />, path: "/admin/inventory" },
+      {name:"FAQ",icon:<FaQuestionCircle />,path:"/admin/faq"},
+
    { name: "Discount", icon: <FaPercent />, path: "/admin/discount" },
-    { name: "Logout", icon: <FaSignOutAlt />, path: "/logout" },
+    {name:"Contact Us",icon:	<FaComments />,path:"/admin/contact"},
+     {
+      name: "Logout",
+      icon: <FaSignOutAlt />,
+      onClick: handleLogout, // ✅ use onClick
+    },
   ];
 
   const sellerMain = [
@@ -43,7 +76,15 @@ const Sidebar = ({ userType, isOpen, setIsOpen }) => {
     { name: "Products", icon: <FaBoxOpen />, path: "/seller/products" },
     { name: "Orders", icon: <FaShoppingCart />, path: "/seller/orders" },
     { name: "Discount", icon: <FaPercent />, path: "/seller/discount" },
-    { name: "Logout", icon: <FaSignOutAlt />, path: "/logout" },
+    { name: "Payout Request", icon: <FaMoneyCheckAlt />, path: "/seller/payout_request" },
+    { name: "Inventory Control", icon: <FaMoneyCheckAlt />, path: "/seller/inventory" },
+    
+
+   {
+      name: "Logout",
+      icon: <FaSignOutAlt />,
+      onClick: handleLogout, // ✅ use onClick
+    },
   ];
 
   const renderSection = (title, items) => (
@@ -51,7 +92,23 @@ const Sidebar = ({ userType, isOpen, setIsOpen }) => {
       {isOpen && <p className="px-4 pt-4 pb-1 text-sm font-semibold text-gray-400">{title}</p>}
       {items.map((item, idx) => {
         const isActive = location.pathname === item.path;
+
+        
+        if (item.onClick) {
+          // ✅ Render button for logout
+          return (
+            <button
+              key={idx}
+              onClick={item.onClick}
+              className={`flex w-full items-center gap-4 px-4 py-3 mx-2 rounded-md transition-all duration-200 text-gray-700 hover:bg-gray-100`}
+            >
+              <span className="text-lg">{item.icon}</span>
+              {isOpen && <span>{item.name}</span>}
+            </button>
+          );
+        }
         return (
+
           <Link
             key={idx}
             to={item.path}

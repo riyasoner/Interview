@@ -35,17 +35,18 @@ const discountStats = [
 
 function Discount() {
   const navigate = useNavigate();
+  const [status, setStatus] = useState("")
   const { get, del, patch } = useApi();
   const [discounts, setDiscounts] = useState([]);
   const [pagination, setPagination] = useState({ currentPage: 1, totalPages: 1 });
 
   useEffect(() => {
     fetchDiscounts(pagination.currentPage);
-  }, [pagination.currentPage]);
+  }, [pagination.currentPage, status]);
 
   const fetchDiscounts = async (page = 1) => {
     try {
-      const response = await get(`${endpoints.getAllCoupons}?page=${page}`);
+      const response = await get(`${endpoints.getAllCoupons}?status=${status}&page=${page}`);
       setDiscounts(response.data.data);
       setPagination({
         currentPage: response.data.currentPage,
@@ -57,33 +58,33 @@ function Discount() {
   };
 
   const handleDelete = async (id) => {
-  
-      try {
-        const res = await del(`${endpoints.deleteCoupon}/${id}`);
-        toast.success(res.message || 'Discount deleted');
-        fetchDiscounts(pagination.currentPage);
-      } catch (err) {
-        toast.error('Failed to delete discount');
-      }
-    
-  };
-   const handleDeleteClick = (id) => {
-      confirmAlert({
-        title: "Confirm Deletion",
-        message: "Are you sure you want to delete this Category?",
-        buttons: [
-          {
-            label: "Yes",
-            onClick: () => handleDelete(id),
-          },
-          {
-            label: "No",
-          },
-        ],
-      });
-    };
 
- 
+    try {
+      const res = await del(`${endpoints.deleteCoupon}/${id}`);
+      toast.success(res.message || 'Discount deleted');
+      fetchDiscounts(pagination.currentPage);
+    } catch (err) {
+      toast.error('Failed to delete discount');
+    }
+
+  };
+  const handleDeleteClick = (id) => {
+    confirmAlert({
+      title: "Confirm Deletion",
+      message: "Are you sure you want to delete this Discount?",
+      buttons: [
+        {
+          label: "Yes",
+          onClick: () => handleDelete(id),
+        },
+        {
+          label: "No",
+        },
+      ],
+    });
+  };
+
+
 
   return (
     <div className="p-6">
@@ -91,7 +92,9 @@ function Discount() {
         <div>
           <h2 className="text-2xl font-bold satosi_bold">Discounts</h2>
           <span className="text-gray-500 text-sm">Manage your promotional discounts ( active discounts )</span>
+
         </div>
+
         <button
           className="bg-purple text-white px-4 py-2 rounded-md hover:bg-purple-700 transition-all text-sm"
           style={{ borderRadius: '10px' }}
@@ -99,6 +102,7 @@ function Discount() {
         >
           Create New Discount
         </button>
+
       </div>
 
       {/* Top Stat Cards */}
@@ -120,7 +124,18 @@ function Discount() {
 
       {/* Table */}
       <div className="bg-white rounded-lg shadow-md border border-gray-100 p-4">
-        <h3 className="text-md font-bold mb-4">All Discounts</h3>
+        <div className="flex justify-between items-center mb-4">
+          <h3 className="text-md font-bold">All Discounts</h3>
+          <select
+            className="border border-gray-300 rounded-md px-3 py-1 text-sm outline-none focus:ring-1 focus:ring-purple-500"
+            onChange={(e) => setStatus(e.target.value)}
+          >
+            <option value="">All</option>
+            <option value="active">Active</option>
+            <option value="expired">Expired</option>
+          </select>
+        </div>
+
         <div className="overflow-x-auto">
           <table className="min-w-full text-sm">
             <thead className="text-gray-600 text-left border-b">
@@ -154,9 +169,8 @@ function Discount() {
                     <td className="py-2 px-3">₹{item.maxDiscount}</td>
                     <td className="py-2 px-3">
                       <span
-                        className={`px-2 py-1 rounded text-xs cursor-pointer ${
-                          item.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
-                        }`}
+                        className={`px-2 py-1 rounded text-xs cursor-pointer ${item.status === 'active' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
+                          }`}
                         onClick={() => toggleStatus(item.id, item.status)}
                       >
                         {item.status}
@@ -184,9 +198,8 @@ function Discount() {
               <button
                 key={i}
                 onClick={() => setPagination((prev) => ({ ...prev, currentPage: i + 1 }))}
-                className={`px-3 py-1 rounded border ${
-                  pagination.currentPage === i + 1 ? 'bg-purple text-white' : 'bg-white text-gray-700'
-                }`}
+                className={`px-3 py-1 rounded border ${pagination.currentPage === i + 1 ? 'bg-purple text-white' : 'bg-white text-gray-700'
+                  }`}
               >
                 {i + 1}
               </button>

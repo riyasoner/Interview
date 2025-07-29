@@ -5,7 +5,7 @@ import useApi from "../../hooks/useApi";
 import endpoints from "../../api/endpoints";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
-import { FaArrowLeft } from "react-icons/fa";
+import { FaArrowLeft, FaTrashAlt } from "react-icons/fa";
 import dayjs from "dayjs";
 import {
   generateProductSku,
@@ -18,6 +18,7 @@ const AddProduct = () => {
   const userType = localStorage.getItem("userType");
   const [categories, setCategories] = useState([]);
   const navigate = useNavigate();
+  const [selectedSubcategories, setSelectedSubcategories] = useState([]);
 
   useEffect(() => {
     const fetchCategories = async () => {
@@ -144,6 +145,7 @@ const AddProduct = () => {
       setTimeout(() => {
         navigate(-1);
       }, 1500);
+
     } catch (error) {
       toast.error(error.message || "Something went wrong");
     }
@@ -215,9 +217,8 @@ const AddProduct = () => {
                     <Field
                       name={field}
                       readOnly={field === "sku"}
-                      className={`w-full border px-3 py-2 rounded ${
-                        field === "sku" ? "bg-gray-100 cursor-not-allowed" : ""
-                      }`}
+                      className={`w-full border px-3 py-2 rounded ${field === "sku" ? "bg-gray-100 cursor-not-allowed" : ""
+                        }`}
                     />
                     <ErrorMessage
                       name={field}
@@ -230,10 +231,20 @@ const AddProduct = () => {
                 {/* Category dropdown */}
                 <div>
                   <label className="block mb-1">Category</label>
-                  <Field
-                    as="select"
-                    name="categoryId"
+                  <select
                     className="w-full border px-3 py-2 rounded"
+                    onChange={(e) => {
+                      const selectedCatId = parseInt(e.target.value);
+                      const selectedCategory = categories.find(cat => cat.id === selectedCatId);
+
+                      if (selectedCategory?.subcategories?.length > 0) {
+                        setSelectedSubcategories(selectedCategory.subcategories);
+                        setFieldValue("categoryId", ""); // wait for subcategory selection
+                      } else {
+                        setSelectedSubcategories([]);
+                        setFieldValue("categoryId", selectedCatId); // directly use this ID
+                      }
+                    }}
                   >
                     <option value="">Select Category</option>
                     {categories.map((cat) => (
@@ -241,16 +252,37 @@ const AddProduct = () => {
                         {cat.name}
                       </option>
                     ))}
-                  </Field>
-                  <ErrorMessage
-                    name="categoryId"
-                    component="div"
-                    className="text-red-500 text-sm"
-                  />
+                  </select>
                 </div>
 
+                {selectedSubcategories.length > 0 && (
+                  <div>
+                    <label className="block mb-1">Subcategory</label>
+                    <Field
+                      as="select"
+                      name="categoryId"
+                      className="w-full border px-3 py-2 rounded"
+                    >
+                      <option value="">Select Subcategory</option>
+                      {selectedSubcategories.map((sub) => (
+                        <option key={sub.id} value={sub.id}>
+                          {sub.name}
+                        </option>
+                      ))}
+                    </Field>
+                    <ErrorMessage
+                      name="categoryId"
+                      component="div"
+                      className="text-red-500 text-sm"
+                    />
+                  </div>
+                )}
+
+
+
+
                 {/* Product Images */}
-                <div>
+                <div className="mt-2">
                   <label className="block mb-1">Product Images</label>
                   <input
                     type="file"
@@ -267,30 +299,30 @@ const AddProduct = () => {
                   />
 
                   {values.productImages.length > 0 && (
-                    <ul className="mt-2 text-sm text-gray-700 list-disc ml-4">
+                    <div className="mt-3 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
                       {values.productImages.map((img, index) => (
-                        <li
-                          key={index}
-                          className="flex justify-between items-center"
-                        >
-                          {img.name}
+                        <div key={index} className="relative group border p-2 rounded shadow-sm">
+                          <img
+                            src={URL.createObjectURL(img)}
+                            alt={`product-img-${index}`}
+                            className="w-full h-32 object-cover rounded"
+                          />
                           <button
                             type="button"
-                            className="ml-2 text-red-600 text-xs"
+                            className="absolute top-1 right-1 bg-white text-red-500 text-sm rounded-full p-1 shadow hover:bg-red-100"
                             onClick={() => {
-                              const updated = values.productImages.filter(
-                                (_, i) => i !== index
-                              );
+                              const updated = values.productImages.filter((_, i) => i !== index);
                               setFieldValue("productImages", updated);
                             }}
                           >
-                            ❌
+                            <FaTrashAlt />
                           </button>
-                        </li>
+                        </div>
                       ))}
-                    </ul>
+                    </div>
                   )}
                 </div>
+
 
                 {/* Features */}
                 <div className="col-span-2">
@@ -309,7 +341,7 @@ const AddProduct = () => {
                               onClick={() => remove(index)}
                               className="bg-red-500 text-white px-2 rounded"
                             >
-                              ❌
+                              <FaTrashAlt />
                             </button>
                           </div>
                         ))}
@@ -346,9 +378,9 @@ const AddProduct = () => {
                             <button
                               type="button"
                               onClick={() => remove(index)}
-                              className="bg-red-500 text-white px-2 rounded"
+                              className="bg-red-500 text-white px-2 py-2 rounded"
                             >
-                              ❌
+                              <FaTrashAlt />
                             </button>
                           </div>
                         ))}
@@ -393,11 +425,10 @@ const AddProduct = () => {
                                 <Field
                                   name={`variants.${index}.${field}`}
                                   readOnly={field === "sku"}
-                                  className={`w-full border px-3 py-2 rounded ${
-                                    field === "sku"
-                                      ? "bg-gray-100 cursor-not-allowed"
-                                      : ""
-                                  }`}
+                                  className={`w-full border px-3 py-2 rounded ${field === "sku"
+                                    ? "bg-gray-100 cursor-not-allowed"
+                                    : ""
+                                    }`}
                                 />
                                 <ErrorMessage
                                   name={`variants.${index}.${field}`}
@@ -414,44 +445,45 @@ const AddProduct = () => {
                                 type="file"
                                 multiple
                                 onChange={(e) => {
-                                  const file = e.target.files[0];
-                                  if (file) {
+                                  const files = Array.from(e.target.files);
+                                  if (files.length > 0) {
                                     const updated = [...values.variantImages];
                                     const existing = updated[index] || [];
-                                    updated[index] = [...existing, file];
+                                    updated[index] = [...existing, ...files];
                                     setFieldValue("variantImages", updated);
                                   }
                                   e.target.value = null;
                                 }}
                                 className="w-full"
                               />
+
                               {values.variantImages[index]?.length > 0 && (
-                                <ul className="text-sm text-gray-700 list-disc ml-4">
+                                <div className="mt-2 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
                                   {values.variantImages[index].map((img, i) => (
-                                    <li key={i}>
-                                      {img.name}
+                                    <div key={i} className="relative group border p-2 rounded shadow-sm">
+                                      <img
+                                        src={URL.createObjectURL(img)}
+                                        alt={`preview-${i}`}
+                                        className="w-full h-32 object-cover rounded"
+                                      />
                                       <button
                                         type="button"
-                                        className="ml-2 text-red-600 text-xs"
+                                        className="absolute top-1 right-1 bg-white text-red-500 text-sm rounded-full p-1 shadow hover:bg-red-100"
                                         onClick={() => {
-                                          const updated = values.variantImages[
-                                            index
-                                          ].filter((_, j) => j !== i);
+                                          const updated = values.variantImages[index].filter((_, j) => j !== i);
                                           const allGroups = [...values.variantImages];
                                           allGroups[index] = updated;
-                                          setFieldValue(
-                                            "variantImages",
-                                            allGroups
-                                          );
+                                          setFieldValue("variantImages", allGroups);
                                         }}
                                       >
-                                        ❌
+                                        <FaTrashAlt />
                                       </button>
-                                    </li>
+                                    </div>
                                   ))}
-                                </ul>
+                                </div>
                               )}
                             </div>
+
 
                             <button
                               type="button"

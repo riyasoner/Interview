@@ -8,11 +8,11 @@ import Footer from '../../layout/Footer'
 function UserHome() {
   return (
     <>
-    <Navbar/>
+   
     <Hero/>
     <NewArrivals/>
     <TestimonialsSection/>
-    <Footer/>
+    
     </>
   )
 }

@@ -1,30 +1,137 @@
 import React from "react"
-const endpoints={
-    registration:"/ecommerce/registration",
-    login:"/ecommerce/login",
-    forgetPassword:"/ecommerce/forgetPassword",
-    resetPassword:"/ecommerce/resetPassword",
-
-   
-    createCategory:"/ecommerce/createCategory",
-    getAllCategories:"/ecommerce/getAllCategories",
-    deleteCategory:"/ecommerce/deleteCategory",
-    updateCategory:"/ecommerce/updateCategory",
-
-     createSellerProfile:"/ecommerce/createSellerProfile",
-     addProduct:"/ecommerce/createProduct",
-     getAllProducts:"/ecommerce/getAllProducts",
-     deleteProductById:"/ecommerce/deleteProductById",
-     getProductById:"/ecommerce/getProductById",
-     updateVariant:"/ecommerce/updateVariant",
-     deleteVariant:"/ecommerce/deleteVariant",
-     updateProductById:"/ecommerce/updateProductById",
-     getVariantById:"/ecommerce/getVariantById",
-
-    
+const endpoints = {
+  registration: "/ecommerce/registration",
+  login: "/ecommerce/login",
+  forgetPassword: "/ecommerce/forgetPassword",
+  resetPassword: "/ecommerce/resetPassword",
 
 
-     
+  createCategory: "/ecommerce/createCategory",
+  getAllCategories: "/ecommerce/getAllCategories",
+  deleteCategory: "/ecommerce/deleteCategory",
+  updateCategory: "/ecommerce/updateCategory",
+
+  createSellerProfile: "/ecommerce/createSellerProfile",
+  addProduct: "/ecommerce/createProduct",
+  getAllProducts: "/ecommerce/getAllProducts",
+  deleteProductById: "/ecommerce/deleteProductById",
+  getProductById: "/ecommerce/getProductById",
+  updateVariant: "/ecommerce/updateVariant",
+  deleteVariant: "/ecommerce/deleteVariant",
+  updateProductById: "/ecommerce/updateProductById",
+  getVariantById: "/ecommerce/getVariantById",
+
+
+  addToCart: "/ecommerce/addToCart",
+  getCartByUser: "/ecommerce/getCartByUser",
+  updateCartItem: "/ecommerce/updateCartItem",
+  removeCartItem: "/ecommerce/removeCartItem",
+  addToWishlist: "/ecommerce/addToWishlist",
+  getWishlistByUser: "/ecommerce/getWishlistByUser",
+  removeFromWishlist: "/ecommerce/removeFromWishlist",
+  getAdminDashboardStats: "/ecommerce/getAdminDashboardStats",
+  getTopSeller: "/ecommerce/getTopSellers",
+  getLatestActivity: "/ecommerce/getLatestActivity",
+  createCoupon: "/ecommerce/createCoupon",
+  getAllCoupons: "/ecommerce/getAllCoupons",
+  getCouponById: "/ecommerce/getCouponById",
+  updateCoupon: "/ecommerce/updateCoupon",
+  deleteCoupon: "/ecommerce/deleteCoupon",
+  createTicket: "/ecommerce/createTicket",
+  getAllTickets: "/ecommerce/getAllTickets",
+  updateTicketStatus: "/ecommerce/updateTicketStatus",
+  getSupportTicketSummary: "/ecommerce/getSupportTicketSummary",
+  getAllUsers: "/ecommerce/getAllUsers",
+  getUserSummary: "/ecommerce/getUserSummary",
+
+
+  createShippingFee: "/ecommerce/createShippingFee",
+  getAllShippingFees: "/ecommerce/getAllShippingFees",
+  updateShippingFee: "/ecommerce/updateShippingFee",
+  deleteShippingFee: "/ecommerce/deleteShippingFee",
+  getShippingFeeById: "/ecommerce/getShippingFeeById",
+
+  applyCoupon: "/ecommerce/applyCoupon",
+
+  addAddress: "/ecommerce/addAddress",
+  updateAddress: "/ecommerce/updateAddress",
+  getAddressesByUser: "/ecommerce/getAddressesByUser",
+  deleteAddress: "/ecommerce/deleteAddress",
+
+
+  createOrder: "/ecommerce/createOrder",
+
+  getSellerSummary: "/ecommerce/getSellerSummary",
+  getAllSellers: "/ecommerce/getAllSellers",
+
+  verifyRazorpayPayment: "/ecommerce/verifyRazorpayPayment",
+
+
+  getOrders: "/ecommerce/getOrders",
+  updateOrderStatus: "/ecommerce/updateOrderStatus",
+  deleteOrder: "/ecommerce/deleteOrder",
+  getOrderSummary: "/ecommerce/getOrderSummary",
+
+  createAdminFeeConfig: "/ecommerce/createAdminFeeConfig",
+  getAdminFeeConfigById: "/ecommerce/getAdminFeeConfigById",
+  getAllAdminFeeConfigs: "/ecommerce/getAllAdminFeeConfigs",
+  updateAdminFeeConfig: "/ecommerce/updateAdminFeeConfig",
+  deleteAdminFeeConfig: "/ecommerce/deleteAdminFeeConfig",
+
+  createPayoutRequest: "/ecommerce/createPayoutRequest",
+  getAllPayoutRequests: "/ecommerce/getAllPayoutRequests",
+  getPayoutRequestById: "/ecommerce/getPayoutRequestById",
+  rejectPayoutRequest: "/ecommerce/rejectPayoutRequest",
+  approvePayoutRequest: "/ecommerce/approvePayoutRequest",
+  deletePayoutRequestById: "/ecommerce/deletePayoutRequestById",
+
+  checkout: "/ecommerce/checkout",
+
+  addOrUpdateInventory: "/ecommerce/addOrUpdateInventory",
+  getAllInventory: "/ecommerce/getAllInventory",
+  getInventoryBySeller: "/ecommerce/getInventoryBySeller",
+  deleteInventory: "/ecommerce/deleteInventory",
+  getInventoryById: "/ecommerce/getInventoryById",
+  getNewArrivalProducts: "/ecommerce/getNewArrivalProducts",
+  getOnSaleProducts: "/ecommerce/getOnSaleProducts",
+
+  addOrUpdateReview: "/ecommerce/addOrUpdateReview",
+  getReviewsByProduct: "/ecommerce/getReviewsByProduct",
+  deleteReview: "/ecommerce/deleteReview",
+
+  getOrderById: "/ecommerce/getOrderById",
+
+  getUserById: "/ecommerce/getUserById",
+
+  approveSeller: "/ecommerce/approveSeller",
+  verifyUser: "/ecommerce/verifyUser",
+
+  getOrdersBySellerId: "/ecommerce/getOrdersBySellerId",
+
+  createFAQ: "/ecommerce/createFAQ",
+  getFAQs: "/ecommerce/getFAQs",
+  updateFAQ: '/ecommerce/updateFAQ',
+  deleteFAQ: "/ecommerce/deleteFAQ",
+  getFAQById: "/ecommerce/getFAQById",
+
+  submitContactForm: "/ecommerce/submitContactForm",
+  getAllContacts: "/ecommerce/getAllContacts",
+  changePassword: "/ecommerce/changePassword",
+  updateProfile: "/ecommerce/updateProfile",
+  getSellerById: "/ecommerce/getSellerById",
+  cancelOrder: "/ecommerce/cancelOrder",
+
+  getRelatedProducts: "/ecommerce/getRelatedProducts",
+  globalSearch: "/ecommerce/globalSearch",  
+  getMonthlyRevenue: "/ecommerce/getMonthlyRevenue",
+  getSellerDashboard:"/ecommerce/getSellerDashboard",
+  getSellerMonthlyRevenue:"/ecommerce/getSellerMonthlyRevenue",
+  getWalletSummary:"/ecommerce/getWalletSummary",
+  tracking:"/ecommerce/tracking",
+  deleteUserById:"/ecommerce/deleteUserById",
+  deleteSellerById:"/ecommerce/deleteSellerById",
+  addReply:"/ecommerce/addReply",
+  getTicketsByUser:"/ecommerce/getTicketsByUser"
 }
 
 

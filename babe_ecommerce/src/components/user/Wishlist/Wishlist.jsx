@@ -6,6 +6,7 @@ import { useNavigate } from "react-router-dom";
 import useApi from "../../../hooks/useApi";
 import endpoints from "../../../api/endpoints";
 import { toast } from "react-toastify";
+import EmptyWishlist from "../pages/EmptyWishlist";
 
 function Wishlist() {
   const [wishlist, setWishlist] = useState([]);
@@ -46,18 +47,20 @@ function Wishlist() {
 
   return (
     <>
-      <Navbar />
+     
 
       <div className="min-h-screen px-4 py-10 bg-gradient-to-b from-gray-100 to-white">
         <div className="max-w-7xl mx-auto">
-          <h2 className="text-4xl font-bold text-center mb-10 text-gray-800 integral">
-            My Wishlist
-          </h2>
+          {wishlist.length > 0 && (
+            <h2 className="text-4xl font-bold text-center mb-10 text-gray-800 ">
+              My Wishlist
+            </h2>
+          )}
 
           {wishlist.length === 0 ? (
-            <div className="text-center text-gray-500 text-lg">
-              Your wishlist is empty 😢
-            </div>
+           
+              <EmptyWishlist />
+            
           ) : (
             <div className="grid gap-8 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 mt-4">
               {wishlist.map((item) => {
@@ -67,20 +70,13 @@ function Wishlist() {
                     key={wishlistId}
                     className="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 group relative overflow-hidden"
                   >
-                    {/* Remove from wishlist */}
-                    <button
-                      onClick={() => handleRemove(productId)}
-                      className="absolute top-4 right-4 text-red-500 hover:scale-110 transition-transform z-10"
-                      title="Remove from Wishlist"
-                    >
-                      <FaHeart size={22} />
-                    </button>
+                   
 
                     {/* Product image */}
                     <img
                       src={getFirstImage(product)}
                       alt={product?.title}
-                      className="w-full h-52 object-cover group-hover:scale-105 transition-transform duration-300"
+                      className="w-full h-52 object-contain group-hover:scale-105 transition-transform duration-300"
                       onClick={() =>
                         navigate("/product_page", {
                           state: { productId: product.id },
@@ -112,6 +108,7 @@ function Wishlist() {
                       <button
                         onClick={() => handleRemove(productId)}
                         className="w-full mt-2 py-2 border border-red-500 text-red-500 rounded-xl font-semibold hover:bg-red-50 transition"
+                        style={{borderRadius:"10px"}}
                       >
                         Remove
                       </button>
@@ -124,7 +121,7 @@ function Wishlist() {
         </div>
       </div>
 
-      <Footer />
+  
     </>
   );
 }

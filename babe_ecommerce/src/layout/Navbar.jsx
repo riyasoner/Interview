@@ -2,12 +2,15 @@ import React, { useState, useRef, useEffect } from "react";
 import {
   FaShoppingCart, FaUser, FaSearch, FaBars, FaTimes,
   FaHeart, FaSignInAlt, FaBoxOpen,
+  FaRegHeart,
+  FaRegUser,
 } from "react-icons/fa";
 import { IoMdArrowDropdown } from "react-icons/io";
 import { NavLink, Link, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import useApi from "../hooks/useApi";
 import endpoints from "../api/endpoints";
+import { MdOutlineShoppingCart } from "react-icons/md";
 
 const Navbar = () => {
   /* ---------------------- state & refs ---------------------- */
@@ -19,11 +22,57 @@ const Navbar = () => {
   const [openMobileCat, setOpenMobileCat] = useState(null);   // holds cat.id
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
 
+
   const hideTimeout = useRef(null);
-  const profileRef  = useRef(null);
-  const navigate    = useNavigate();
-  const token       = localStorage.getItem("accessToken");
-  const { get }     = useApi();
+  const profileRef = useRef(null);
+  const navigate = useNavigate();
+  const token = localStorage.getItem("accessToken");
+  const { get } = useApi();
+  const userId = localStorage.getItem("userId")
+
+
+  const [cartCount, setCardCount] = useState(0);
+  const [wishCount, setWishCount] = useState(0);
+
+  const [keyword, setKeyword] = useState("");
+
+
+  const handleSearchKey = (e) => {
+    if (e.key === "Enter" && keyword.trim() !== "") {
+      navigate(`/global-search?keyword=${encodeURIComponent(keyword)}`);
+      setKeyword(""); // optional: clears input
+    }
+  };
+
+
+
+  useEffect(() => {
+    fetchCarts();
+    fetchWishlist()
+  }, []);
+
+  const fetchCarts = async () => {
+    try {
+      const response = await get(`${endpoints.getCartByUser}/${userId}`);
+      const itemCount = response.data.length
+      setCardCount(itemCount)
+
+
+    } catch (error) {
+      console.log("Error in fetching Cart", error);
+    }
+  };
+
+  const fetchWishlist = async () => {
+    try {
+      const response = await get(`${endpoints.getWishlistByUser}/${userId}`);
+      const itemCount = response.data.length
+      setWishCount(itemCount)
+
+    } catch (error) {
+      console.error("Error fetching wishlist:", error.message);
+    }
+  };
 
   /* ------------------ fetch & normalise categories ------------------ */
   useEffect(() => {
@@ -47,7 +96,11 @@ const Navbar = () => {
     };
 
     fetchCategories();
-  }, []);            // ⬅︎ only once on mount
+  }, []);
+
+  // ⬅︎ only once on mount
+
+
 
   /* ---------------- dropdown delay helpers ---------------- */
   const handleMouseEnter = () => {
@@ -91,10 +144,10 @@ const Navbar = () => {
         <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
           {/* Logo */}
           <div
-            className="text-2xl font-bold text-black cursor-pointer"
+            className="text-2xl font-bold nav-text  cursor-pointer"
             onClick={() => navigate("/")}
           >
-            SHOP.CO
+            Bab
           </div>
 
           {/* ------------ desktop links ------------ */}
@@ -103,7 +156,7 @@ const Navbar = () => {
               to="/"
               style={{ textDecoration: "none" }}
               className={({ isActive }) =>
-                `pb-1 ${isActive ? "border-b-2 border-black text-black" : "text-gray"}`
+                `pb-1 ${isActive ? "border-b-2 border-purple text-purple" : "text-gray"}`
               }
             >
               Home
@@ -115,7 +168,7 @@ const Navbar = () => {
               onMouseEnter={handleMouseEnter}
               onMouseLeave={handleMouseLeave}
             >
-              <button className="flex items-center gap-1 hover:text-black">
+              <button className="flex items-center gap-1 hover:text-purple">
                 Shop <IoMdArrowDropdown size={16} />
               </button>
 
@@ -124,67 +177,94 @@ const Navbar = () => {
                   <div className="h-px bg-gray-200 my-2" />
 
                   {categories.map((cat) => (
-                    <div
-                      key={cat.id}
-                      className="relative"
-                      onMouseEnter={() => setActiveCat(cat.id)}
-                    >
-                      <NavLink
-                        to={cat.path}
-                        className="block px-4 py-2 text-gray hover:bg-gray-100 flex justify-between items-center"
+                    <div key={cat.id} className="relative group">
+                      {/* Main Category */}
+                      <Link
                         style={{ textDecoration: "none" }}
+                        to={{
+                          pathname: "/product_list",
+                        }}
+                        state={{ categoryId: cat.id }}
+                        className="block px-4 py-2 text-purple hover:bg-gray-100"
                       >
-                        {cat.name} <span>&gt;</span>
-                      </NavLink>
+                        {cat.name}
+                      </Link>
 
-                      {/* SUB‑MENU */}
-                      {activeCat === cat.id && (
-                        <ul className="absolute top-0 mt-2 left-full w-44 bg-white border rounded-md shadow-md">
-                          {cat.subs.map((sub) => (
-                            <li key={sub.id}>
-                              <NavLink
-                                to={sub.path}
-                                className="block px-4 py-2 text-gray hover:bg-gray-100 whitespace-nowrap"
-                                style={{ textDecoration: "none" }}
-                              >
-                                {sub.name}
-                              </NavLink>
-                            </li>
+                      {/* Subcategories (Show on Hover) */}
+                      {cat.subcategories && cat.subcategories.length > 0 && (
+                        <div className="absolute left-full top-0 ml-2 hidden group-hover:block bg-white border rounded shadow-lg z-10">
+                          {cat.subcategories.map((sub) => (
+                            <Link
+                              style={{ textDecoration: "none" }}
+                              key={sub.id}
+                              to={{
+                                pathname: "/product_list",
+                              }}
+                              state={{ categoryId: sub.id }}
+                              className="block px-4 py-2 text-purple text-gray-600 hover:bg-gray-100 whitespace-nowrap"
+                            >
+                              {sub.name}
+                            </Link>
                           ))}
-                        </ul>
+                        </div>
                       )}
                     </div>
                   ))}
+
+
+
+
                 </div>
               )}
             </div>
 
             {/* Direct links */}
-            <NavLink to="/on_sale"   className={({ isActive }) =>
-                `pb-1 ${isActive ? "border-b-2 border-black text-black" : "text-gray"}`
-              }  style={{ textDecoration: "none" }}>On Sale</NavLink>
-            <NavLink to="/new_arrival"  className={({ isActive }) =>
-                `pb-1 ${isActive ? "border-b-2 border-black text-black" : "text-gray"}`
-              } style={{ textDecoration: "none" }}>New Arrivals</NavLink>
+            <NavLink to="/on_sale" className={({ isActive }) =>
+              `pb-1 ${isActive ? "border-b-2 border-purple text-purple" : "text-gray"}`
+            } style={{ textDecoration: "none" }}>On Sale</NavLink>
+            <NavLink to="/new_arrival" className={({ isActive }) =>
+              `pb-1 ${isActive ? "border-b-2 border-purple text-purple" : "text-gray"}`
+            } style={{ textDecoration: "none" }}>New Arrivals</NavLink>
             <NavLink to="/product_list" className={({ isActive }) =>
-                `pb-1 ${isActive ? "border-b-2 border-black text-black" : "text-gray"}`
-              }style={{ textDecoration: "none" }}>Brands</NavLink>
+              `pb-1 ${isActive ? "border-b-2 border-purple text-purple" : "text-gray"}`
+            } style={{ textDecoration: "none" }}>Brands</NavLink>
           </div>
 
           {/* ------------ desktop search ------------ */}
           <div className="hidden md:flex items-center bg-gray-100 rounded-4xl" style={{ width: "35rem", padding: "10px" }}>
             <FaSearch className="text-gray-500 mr-2" />
-            <input type="text" placeholder="Search for products..." className="bg-transparent outline-none text-sm w-full px-2" />
+            <input
+              type="text"
+              placeholder="Search for products..."
+              className="bg-transparent outline-none text-sm w-full px-2"
+              value={keyword}
+              onChange={(e) => setKeyword(e.target.value)}
+              onKeyDown={handleSearchKey}
+            />
+
           </div>
 
           {/* ------------ icons & profile ------------ */}
-          <div className="flex items-center gap-4">
-            <Link to="/wishlist" className="text-black"><FaHeart size={20} /></Link>
-            <Link to="/cart"     className="text-black"><FaShoppingCart size={20} /></Link>
+          <div className="flex items-center nav-text gap-4">
+            <Link to="/wishlist" className="relative p-2 rounded-full nav-text-bg text-white">
+              <FaRegHeart size={20} />
+              {/* wistlist count */}
+
+            </Link>
+            <Link to="/cart" className="relative p-2 rounded-full nav-text-bg text-white">
+              <MdOutlineShoppingCart size={20} />
+
+              {/* Badge */}
+              {cartCount > 0 && (
+                <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs w-5 h-5 flex items-center justify-center rounded-full">
+                  {cartCount}
+                </span>
+              )}
+            </Link>
 
             <div className="relative" ref={profileRef}>
-              <button onClick={() => setIsProfileDropdownOpen(!isProfileDropdownOpen)} className="text-black">
-                <FaUser size={20} />
+              <button onClick={() => setIsProfileDropdownOpen(!isProfileDropdownOpen)} className="nav-text-bg p-2 rounded-full text-white" style={{ borderRadius: "50%" }}>
+                <FaRegUser size={20} />
               </button>
 
               {isProfileDropdownOpen && (
@@ -201,11 +281,11 @@ const Navbar = () => {
                       <FaSignInAlt /> {token ? "Logout" : "Login"}
                     </li>
                     <li onClick={() => { setIsProfileDropdownOpen(false); navigate("/profile"); }}
-                        className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2">
+                      className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2">
                       <FaUser /> Profile
                     </li>
                     <li onClick={() => { setIsProfileDropdownOpen(false); navigate("/myorder"); }}
-                        className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2">
+                      className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2">
                       <FaBoxOpen /> My Order
                     </li>
                   </ul>
@@ -262,14 +342,22 @@ const Navbar = () => {
             </div>
 
             {/* Direct links */}
-            <Link to="/on_sale"      className="block py-2 text-gray font-medium border-b" style={{ textDecoration: "none" }}>On Sale</Link>
-            <Link to="/new_arrival"  className="block py-2 text-gray font-medium border-b" style={{ textDecoration: "none" }}>New Arrivals</Link>
+            <Link to="/on_sale" className="block py-2 text-gray font-medium border-b" style={{ textDecoration: "none" }}>On Sale</Link>
+            <Link to="/new_arrival" className="block py-2 text-gray font-medium border-b" style={{ textDecoration: "none" }}>New Arrivals</Link>
             <Link to="/product_list" className="block py-2 text-gray font-medium border-b" style={{ textDecoration: "none" }}>Brands</Link>
 
             {/* Search */}
             <div className="flex items-center bg-gray-100 px-3 py-2 rounded-md mt-2">
               <FaSearch className="text-gray-500 mr-2" />
-              <input type="text" placeholder="Search for products..." className="bg-transparent outline-none text-sm w-full" />
+              <input
+                type="text"
+                placeholder="Search for products..."
+                className="bg-transparent outline-none text-sm w-full"
+                value={keyword}
+                onChange={(e) => setKeyword(e.target.value)}
+                onKeyDown={handleSearchKey}
+              />
+
             </div>
           </div>
         )}

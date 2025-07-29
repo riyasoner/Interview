@@ -41,13 +41,52 @@ function DashboardHome() {
   const [stats, setStats] = useState(null)
   const [latestActivity, setLatestActivity] = useState([])
   const [topSeller, setTopSeller] = useState([])
+  const [revenueData, setRevenueData] = useState([]);
 
   useEffect(() => {
     fetchStats();
     fetchLatestActivity();
     fetchTopSeller();
+    fetchRevenue();
 
   }, [])
+
+const fetchRevenue = async () => {
+  try {
+    const response = await get(endpoints.getMonthlyRevenue);
+
+    if (response?.data && Array.isArray(response.data) && response.data.length > 0) {
+      const formatted = response.data.map(item => ({
+        month: item.monthName,
+        revenue: parseFloat(item.totalRevenue) || 0
+      }));
+      setRevenueData(formatted);
+    } else {
+      // Fallback default data
+      setRevenueData([
+        { month: "Jan", revenue: 0 },
+        { month: "Feb", revenue: 0 },
+        { month: "Mar", revenue: 0 },
+        { month: "Apr", revenue: 0 },
+        { month: "May", revenue: 0 }
+      ]);
+    }
+  } catch (error) {
+    console.error("Error in fetching Revenue", error);
+
+    // If API fails, show default data
+    setRevenueData([
+      { month: "Jan", revenue: 0 },
+      { month: "Feb", revenue: 0 },
+      { month: "Mar", revenue: 0 },
+      { month: "Apr", revenue: 0 },
+      { month: "May", revenue: 0 }
+    ]);
+  }
+};
+
+
+
 
   const fetchStats = async () => {
     try {

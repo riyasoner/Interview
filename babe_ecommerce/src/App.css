@@ -71,10 +71,14 @@
 .bg-purple{
   background-color: var(--purple);
 }
+.border-purple{
+  border-color:  var(--purple);
+}
 
 .text-purple{
   color: var(--purple);
 }
+
 
 .text-green {
   color: var(--primary-green);
@@ -116,6 +120,33 @@
   transform: scale(0.98);
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
 }
+
+
+.nav-text{
+  color: #000000;
+}
+.nav-text:hover{
+  color: var(--purple);
+  
+}
+
+.nav-text-bg{
+  background-color: #000000;
+}
+.nav-text-bg:hover{
+  background-color: var(--purple);
+  
+}
+
+h1,h2,h3{
+  font-family: "poppins",sans-serif;
+}
+
+.footer-text{
+  font-size: 15px;
+  color: rgba(94, 92, 92, 0.856);
+}
+
 
 
 

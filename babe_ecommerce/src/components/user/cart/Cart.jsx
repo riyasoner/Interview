@@ -5,12 +5,20 @@ import Footer from "../../../layout/Footer";
 import useApi from "../../../hooks/useApi";
 import endpoints from "../../../api/endpoints";
 import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
+import EmptyCart from "../pages/EmptyCart";
+import NewsLetter from "../newsletter/NewsLetter";
 
 const CartPage = () => {
   const { get, post, del, patch } = useApi();
   const userId = localStorage.getItem("userId");
   const [cartItems, setCartItems] = useState([]);
-  const navigate=useNavigate()
+  const [couponCode, setCouponCode] = useState("");
+  const [couponDiscount, setCouponDiscount] = useState(0);
+  const [finalTotal, setFinalTotal] = useState(0);
+  const [baseTotal, setBaseTotal] = useState(0);
+  const [couponId, setCouponId] = useState(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     fetchCarts();
@@ -25,6 +33,24 @@ const CartPage = () => {
     }
   };
 
+  useEffect(() => {
+    const subtotal = cartItems.reduce(
+      (sum, item) => sum + item.quantity * item.priceAtTheTime,
+      0
+    );
+    const discount = cartItems.reduce((sum, item) => {
+      const pct = item.cartProduct?.discountPercent || 0;
+      return sum + item.quantity * item.priceAtTheTime * (pct / 100);
+    }, 0);
+    const total = subtotal - discount;
+
+    setBaseTotal(total);
+
+    if (couponDiscount === 0) {
+      setFinalTotal(total);
+    }
+  }, [cartItems]);
+
   const handleDelete = async (cartId) => {
     try {
       await del(`${endpoints.removeCartItem}/${cartId}`);
@@ -33,17 +59,6 @@ const CartPage = () => {
       console.log("Delete Error", error);
     }
   };
-
-  const subtotal = cartItems.reduce(
-    (sum, item) => sum + item.quantity * item.priceAtTheTime,
-    0
-  );
-  const discount = cartItems.reduce((sum, item) => {
-    const pct = item.cartProduct?.discountPercent || 0;
-    return sum + item.quantity * item.priceAtTheTime * (pct / 100);
-  }, 0);
-  const delivery = 30;
-  const total = subtotal - discount + delivery;
 
   const updateCartQuantity = async (cartId, newQty) => {
     if (newQty < 1) return;
@@ -63,24 +78,64 @@ const CartPage = () => {
   const inc = (cartId, qty) => updateCartQuantity(cartId, qty + 1);
   const dec = (cartId, qty) => updateCartQuantity(cartId, qty - 1);
 
+  const handleCoupon = async () => {
+    const subtotal = cartItems.reduce(
+      (sum, item) => sum + item.quantity * item.priceAtTheTime,
+      0
+    );
+    const discount = cartItems.reduce((sum, item) => {
+      const pct = item.cartProduct?.discountPercent || 0;
+      return sum + item.quantity * item.priceAtTheTime * (pct / 100);
+    }, 0);
+    const total = subtotal - discount;
+
+    const payload = {
+      userId,
+      code: couponCode,
+      totalAmount: total,
+    };
+
+    try {
+      const response = await post(endpoints.applyCoupon, payload);
+      toast.success(response.message || "Coupon applied successfully");
+
+      setCouponDiscount(parseFloat(response.discount || 0));
+      setFinalTotal(parseFloat(response.finalAmount || total));
+      setCouponId(response.couponId || null);
+      fetchCarts();
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Invalid coupon");
+      console.log("Error applying coupon", error);
+    }
+  };
+
+  const subtotal = cartItems.reduce(
+    (sum, item) => sum + item.quantity * item.priceAtTheTime,
+    0
+  );
+  const discount = cartItems.reduce((sum, item) => {
+    const pct = item.cartProduct?.discountPercent || 0;
+    return sum + item.quantity * item.priceAtTheTime * (pct / 100);
+  }, 0);
+  const total = subtotal - discount;
+
   return (
     <section>
-      <Navbar />
+     
       <div className="max-w-7xl mx-auto px-6 pt-10 pb-20">
-        <h1 className="text-4xl font-extrabold mb-6 integral">Your Cart</h1>
+        <h1 className="text-4xl font-extrabold mb-6 ">Your Cart</h1>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 rounded-xl p-6 shadow-sm">
           {/* Left: Cart Items */}
           <div className="lg:col-span-2 space-y-6">
             {cartItems.length === 0 ? (
-              <div>Cart Not Found</div>
+              <EmptyCart />
             ) : (
               cartItems.map((item) => {
                 const product = item.cartProduct;
                 const variant = item.variant;
-
                 const imageUrl = variant?.variantImages?.[0]
-                  ? `http://69.62.83.243:7575${variant.variantImages[0]}`
+                  ? `${variant.variantImages[0]}`
                   : product.images?.[0];
 
                 return (
@@ -92,26 +147,25 @@ const CartPage = () => {
                       <img
                         src={imageUrl}
                         alt={product.title}
-                        className="w-20 h-20 object-cover rounded-lg"
+                        className="w-40 h-40 object-cover rounded-lg"
                       />
-                      <div className="text-sm satosi_light">
-                        <h2 className="font-semibold text-base satosi_bold">
+                      <div className="text-sm ">
+                        <h2 className="font-semibold text-base ">
                           {product.title}
                         </h2>
-
                         {variant && (
-                          <div className="text-gray-500 space-y-1 text-xs sm:text-sm">
-                            <p>Variant: {variant.variantName}</p>
-                            <p>Color: {variant.color}</p>
-                            <p>Size: {variant.size}</p>
+                          <div className="text-gray-500 grid grid-cols-2 gap-x-4 gap-y-1 text-xs sm:text-sm mt-1">
+                            <p>Variant: {variant?.variantName}</p>
+                            <p>Color: {variant?.color}</p>
+                            <p>Size: {variant?.size}</p>
                           </div>
                         )}
 
                         <p className="text-gray-500 mt-1">
                           Quantity: {item.quantity}
                         </p>
-                        <p className="font-bold text-lg mt-1 satosi_bold">
-                          ₹{item.priceAtTheTime}
+                        <p className="font-bold text-lg mt-1 ">
+                          ₹{item.priceAtTheTime*item.quantity}
                         </p>
                       </div>
                     </div>
@@ -147,30 +201,33 @@ const CartPage = () => {
           </div>
 
           {/* Right: Order Summary */}
-          <div className="w-full h-fit border rounded-xl p-6 satosi_light">
-            <h2 className="text-xl font-semibold mb-6 satosi_bold">
+          <div className="w-full h-fit border rounded-xl p-6 ">
+            <h2 className="text-xl font-semibold mb-6 ">
               Order Summary
             </h2>
             <div className="space-y-4 text-sm">
               <div className="flex justify-between">
                 <span className="text-gray-700">Subtotal</span>
-                <span className="font-semibold satosi_bold">
+                <span className="font-semibold ">
                   ₹{subtotal.toFixed(0)}
                 </span>
               </div>
               <div className="flex justify-between text-red-500">
-                <span>Discount</span>
-                <span className="satosi_bold">‑₹{discount.toFixed(0)}</span>
+                <span>Product Discount</span>
+                <span className="">‑₹{discount.toFixed(0)}</span>
               </div>
 
-              <div className="flex justify-between">
-                <span className="text-gray-700">Delivery Fee</span>
-                <span className="font-semibold satosi_bold">₹{delivery}</span>
-              </div>
+              {couponDiscount > 0 && (
+                <div className="flex justify-between text-green-600">
+                  <span>Coupon Discount</span>
+                  <span className="">‑₹{couponDiscount.toFixed(0)}</span>
+                </div>
+              )}
+
               <hr className="border-t my-2" />
               <div className="flex justify-between text-lg font-bold">
                 <span>Total</span>
-                <span className="satosi_bold">₹{total.toFixed(0)}</span>
+                <span className="">₹{finalTotal.toFixed(0)}</span>
               </div>
             </div>
 
@@ -179,20 +236,37 @@ const CartPage = () => {
                 type="text"
                 placeholder="Add promo code"
                 className="flex-1 bg-transparent outline-none px-2 text-sm"
+                value={couponCode}
+                onChange={(e) => setCouponCode(e.target.value)}
               />
               <button
-                className="bg-black text-white px-4 py-2 rounded-lg text-sm"
+                className="button text-white px-4 py-2 rounded-lg text-sm"
                 style={{ borderRadius: "100px" }}
+                onClick={handleCoupon}
+                disabled={!couponCode.trim()}
               >
                 Apply
               </button>
             </div>
 
             <button
-              className="bg-black text-white w-full py-3 rounded-full mt-6 text-center font-medium hover:bg-gray-800 transition"
-              onClick={()=>{
-                navigate("/checkout")
-                
+              className="button text-white w-full py-3 rounded-full mt-6 text-center font-medium hover:bg-gray-800 transition"
+              onClick={() => {
+                if(cartItems.length>0){
+                   navigate("/checkout", {
+                  state: {
+                    cartItems,
+                    finalTotal,
+                    couponDiscount,
+                    couponCode,
+                    discount
+                  },
+                });
+                  
+                }else{
+                  return toast.error("Cart is Empty")
+                }
+               
               }}
               style={{ borderRadius: "100px" }}
             >
@@ -202,29 +276,9 @@ const CartPage = () => {
         </div>
 
         {/* Newsletter */}
-        <div className="bg-black text-white rounded-xl mt-16 p-8 max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
-          <h3
-            className="text-xl px-2 md:text-2xl font-bold text-left md:text-left"
-            style={{ fontFamily: "IntegralCF, sans-serif" }}
-          >
-            STAY UPTO DATE ABOUT <br /> OUR LATEST OFFERS
-          </h3>
-          <div className="flex flex-col md:flex-row items-center gap-4 w-full md:w-auto">
-            <input
-              type="email"
-              placeholder="Enter your email address"
-              className="rounded-full px-5 py-3 w-full md:w-72 text-white placeholder-white border border-white"
-            />
-            <button
-              className="bg-white text-black  px-6 py-3 font-semibold hover:bg-gray-200 transition w-full "
-              style={{ borderRadius: "50px" }}
-            >
-              Subscribe to Newsletter
-            </button>
-          </div>
-        </div>
+        <NewsLetter />
       </div>
-      <Footer />
+    
     </section>
   );
 };

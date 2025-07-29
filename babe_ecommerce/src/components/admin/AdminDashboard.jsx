@@ -19,6 +19,20 @@ import Discount from './Discount';
 import CreateDiscount from './CreateDiscount';
 import EditDiscount from './EditDiscount';
 import CreateTicket from './CreateTicket';
+import Shipping from './Shipping';
+import AddShipping from './AddShipping';
+import EditShipping from './EditShipping';
+import PlateformCharges from './PlateformCharges';
+import AddPlateformFee from './AddPlateformFee';
+import EditPlatformFee from './EditPlatformFee';
+import PayoutRequest from './PayoutRequest';
+import Faq from './Faq';
+import AddFaq from './AddFaq';
+import EditFaq from './EditFaq';
+import Contact from './Contact';
+import ViewSeller from './ViewSeller';
+import ViewOrder from './ViewOrder';
+import ChangePassword from './ChangePassword';
 
 function AdminDashboard() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
@@ -56,6 +70,20 @@ function AdminDashboard() {
              <Route path="create_discount"  element={<CreateDiscount/>}/>
              <Route path="edit_discount/:id" element={<EditDiscount/>}/>
              <Route path="create_ticket" element={<CreateTicket/>}/>
+             <Route path="shipping" element={<Shipping/>}/>
+             <Route path="create_shipping" element={<AddShipping/>}/>
+             <Route path="edit_shipping" element={<EditShipping/>}/>
+             <Route path="platform_charges" element={<PlateformCharges/>}/>
+             <Route path="add_platform_fee" element={<AddPlateformFee/>}/>
+             <Route path="edit_platform_fee" element={<EditPlatformFee/>}/>
+             <Route path="payout_request" element={<PayoutRequest/>}/>
+             <Route path="faq" element={<Faq/>}/>
+             <Route path="add_faq" element={<AddFaq/>}/>
+              <Route path="edit_faq" element={<EditFaq/>}/>
+              <Route path="contact" element={<Contact/>}/>
+              <Route path="view_seller" element={<ViewSeller/>}/>
+              <Route path="view_order" element={<ViewOrder/>}/>
+              <Route path="change-password" element={<ChangePassword/>}/>
           </Routes>
         </div>
       </div>
