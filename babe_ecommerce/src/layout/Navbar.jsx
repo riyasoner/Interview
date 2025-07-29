@@ -314,20 +314,32 @@ const Navbar = () => {
               {isMobileShopOpen && (
                 <div className="mt-2 ml-4 space-y-1 text-sm text-gray-600">
                   {categories.map((cat) => (
-                    <div key={cat.id}>
-                      <button
-                        onClick={() => setOpenMobileCat(openMobileCat === cat.id ? null : cat.id)}
-                        className="flex items-center justify-between w-full mt-2"
+                    <div key={cat.id} className="mt-2">
+                      {/* Clicking this will both navigate and open subcategories */}
+                      <div
+                        onClick={() => {
+                          setOpenMobileCat(openMobileCat === cat.id ? null : cat.id);
+                          navigate("/product_list", { state: { categoryId: cat.id } });
+                        }}
+                        className="flex items-center justify-between w-full text-gray-800 font-medium cursor-pointer"
                       >
                         {cat.name}
-                        <IoMdArrowDropdown className={`transition-transform ${openMobileCat === cat.id ? "rotate-180" : ""}`} />
-                      </button>
+                        <IoMdArrowDropdown
+                          className={`transition-transform ${openMobileCat === cat.id ? "rotate-180" : ""}`}
+                        />
+                      </div>
 
-                      {openMobileCat === cat.id && (
-                        <ul className="ml-4 mt-1 space-y-1">
+                      {/* Show subcategories */}
+                      {openMobileCat === cat.id && cat.subs && cat.subs.length > 0 && (
+                        <ul className="ml-4 mt-2 space-y-1 text-sm text-gray-600">
                           {cat.subs.map((sub) => (
                             <li key={sub.id}>
-                              <Link to={sub.path} className="block text-gray hover:text-black" style={{ textDecoration: "none" }}>
+                              <Link
+                                to="/product_list"
+                                state={{ categoryId: sub.id }}
+                                className="block text-gray hover:text-black"
+                                style={{ textDecoration: "none" }}
+                              >
                                 {sub.name}
                               </Link>
                             </li>
@@ -336,6 +348,7 @@ const Navbar = () => {
                       )}
                     </div>
                   ))}
+
                 </div>
               )}
             </div>
