@@ -31,6 +31,8 @@ const handleSubmit = async (e) => {
 
   return (
     
+    <>
+    <Navbar/>
     <div className="flex min-h-screen">
       {/* Left side image (50%) */}
       <div className="w-1/2 hidden md:block">
@@ -91,6 +93,8 @@ const handleSubmit = async (e) => {
 
       
     </div>
+    <Footer/>
+    </>
    
   );
 };

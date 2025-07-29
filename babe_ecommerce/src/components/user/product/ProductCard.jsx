@@ -60,27 +60,33 @@ const ProductCard = ({ item }) => {
     ));
   };
 
-  const addToCart = async (product) => {
-    console.log(product)
+ const addToCart = async (product) => {
+  if (!userId) {
+    toast.error("Please login to add items to cart");
+    navigate("/login"); // login page pe bhej do
+    return;
+  }
 
-    const payload = {
-      userId: userId,
-      productId: product.id,
-      quantity: quantity,
-     variantId: product?.variants?.[0]?.id,
-    };
-
-
-    try {
-      const res = await post(endpoints.addToCart, payload);
-      toast.success(res.message || "Product Added Successfully Go to Cart");
-      setTimeout(() => {
-        navigate("/cart");
-      }, 1500);
-    } catch (error) {
-      toast.error(error.message);
-    }
+  const payload = {
+    userId: userId,
+    productId: product.id,
+    quantity: quantity,
+    variantId: product?.variants?.[0]?.id,
   };
+
+  try {
+    const res = await post(endpoints.addToCart, payload);
+    toast.success(res.message || "Product Added Successfully. Go to Cart");
+
+    // Optionally redirect to cart
+    // setTimeout(() => {
+    //   navigate("/cart");
+    // }, 1500);
+  } catch (error) {
+    toast.error(error.message || "Something went wrong");
+  }
+};
+
 
   const toggleWishlist = async (product, e) => {
     e.stopPropagation();

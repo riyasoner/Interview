@@ -5,6 +5,8 @@ import * as Yup from "yup";
 import { useFormik } from "formik";
 import useApi from "../hooks/useApi";
 import endpoints from "../api/endpoints";
+import Navbar from "../layout/Navbar";
+import Footer from "../layout/Footer";
 
 const Signup = () => {
   const { post } = useApi();
@@ -71,6 +73,8 @@ const Signup = () => {
   };
 
   return (
+    <>
+    <Navbar/>
     <div className="flex min-h-screen">
       <div className="w-1/2 hidden md:block">
         <img
@@ -221,6 +225,8 @@ const Signup = () => {
         </div>
       </div>
     </div>
+    <Footer/>
+    </>
   );
 };
 

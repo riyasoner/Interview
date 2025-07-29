@@ -96,24 +96,29 @@ const ProductDetails = () => {
     }
   };
 
-  const addToCart = async (product) => {
-    const payload = {
-      userId: userId,
-      productId: product.id,
-      quantity: quantity,
-      variantId: variantId,
-    };
+ const addToCart = async (product) => {
+  if (!userId) {
+    toast.error("Please login to add items to cart");
+    navigate("/login"); 
+    return;
+  }
 
-    try {
-      const res = await post(endpoints.addToCart, payload);
-      toast.success(res.message || "Product Added Successfully Go to Cart");
-      setTimeout(() => {
-        navigate("/cart");
-      }, 1000);
-    } catch (error) {
-      toast.error(error.message);
-    }
+  const payload = {
+    userId: userId,
+    productId: product.id,
+    quantity: quantity,
+    variantId: product?.variants?.[0]?.id,
   };
+
+  try {
+    const res = await post(endpoints.addToCart, payload);
+    toast.success(res.message || "Product Added Successfully. Go to Cart");
+
+    
+  } catch (error) {
+    toast.error(error.message || "Something went wrong");
+  }
+};
 
   const allImages = selectedVariant?.images || product?.images || [];
   const currentImageIndex = allImages.findIndex((img) => img === selectedImage);

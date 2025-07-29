@@ -5,6 +5,8 @@ import * as Yup from "yup";
 import { useFormik } from "formik";
 import useApi from "../hooks/useApi";
 import endpoints from "../api/endpoints";
+import Navbar from "./Navbar";
+import Footer from "./Footer";
 
 const BecomerSeller = () => {
     const navigate = useNavigate();
@@ -59,6 +61,8 @@ const BecomerSeller = () => {
     };
 
     return (
+        <>
+        <Navbar/>
         <div className="flex min-h-screen">
             {/* Left Image */}
             <div className="w-1/2 hidden md:block">
@@ -282,6 +286,8 @@ const BecomerSeller = () => {
                 </div>
             </div>
         </div>
+        <Footer/>
+        </>
     );
 };
 

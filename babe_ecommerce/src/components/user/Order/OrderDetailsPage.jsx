@@ -63,6 +63,7 @@ const OrderDetailsPage = () => {
     const [loading, setLoading] = useState(true);
     const navigate = useNavigate();
     const [showModel, setShowModel] = useState(false)
+    const [trackingSteps, setTrackingSteps] = useState([]);
     const { patch } = useApi();
 
     const [cancelReason, setCancelReason] = useState("");
@@ -93,13 +94,72 @@ const OrderDetailsPage = () => {
     const fetchOrder = async () => {
         try {
             const response = await get(`${endpoints.getOrderById}/${id}`);
-            setOrder(response.data);
+            const data = response.data;
+            setOrder(data);
+
+            const {
+                orderStatus,
+                paymentStatus,
+                createdAt,
+                shippedAt,
+                deliveredAt,
+                updatedAt,
+            } = data;
+
+            // Step priority order
+            const statusOrder = ["placed", "shipped", "delivered", "cancelled", "refunded"];
+            const currentStatusIndex = statusOrder.indexOf(orderStatus);
+
+            const steps = [];
+
+            // Step 1: Placed
+            steps.push({
+                label: "Placed",
+                date: createdAt,
+                completed: currentStatusIndex >= statusOrder.indexOf("placed"),
+            });
+
+            // Step 2: Shipped
+            steps.push({
+                label: "Shipped",
+                date: shippedAt,
+                completed: currentStatusIndex >= statusOrder.indexOf("shipped"),
+            });
+
+            // Step 3: Delivered
+            steps.push({
+                label: "Delivered",
+                date: deliveredAt,
+                completed: currentStatusIndex >= statusOrder.indexOf("delivered"),
+            });
+
+            // Step 4: Cancelled
+            if (orderStatus === "cancelled") {
+                steps.push({
+                    label: "Cancelled",
+                    date: updatedAt,
+                    completed: true,
+                });
+            }
+
+            // Step 5: Refunded (optional)
+            if (paymentStatus === "refunded") {
+                steps.push({
+                    label: "Refunded",
+                    date: updatedAt,
+                    completed: true,
+                });
+            }
+
+            setTrackingSteps(steps);
         } catch (error) {
             console.error("Error fetching order:", error);
         } finally {
             setLoading(false);
         }
     };
+
+
 
     if (loading) return <p className="text-center py-10">Loading Order Details...</p>;
     if (!order) return <p className="text-center py-10 text-gray-600">Order not found.</p>;
@@ -123,13 +183,13 @@ const OrderDetailsPage = () => {
         user,
     } = order;
 
-    const trackingSteps = [
-        { label: "Ordered", date: createdAt, completed: true },
-        { label: "Packed", date: packedAt, completed: !!packedAt },
-        { label: "Shipped", date: shippedAt, completed: !!shippedAt },
-        { label: "Out for Delivery", date: outForDeliveryAt, completed: !!outForDeliveryAt },
-        { label: "Delivered", date: deliveredAt, completed: !!deliveredAt },
-    ];
+    // const trackingSteps = [
+    //     { label: "placed", date: createdAt, completed: false },
+    //     // { label: "Packed", date: packedAt, completed: !!packedAt },
+    //     { label: "Shipped", date: shippedAt, completed: true },
+    //     // { label: "Out for Delivery", date: outForDeliveryAt, completed: !!outForDeliveryAt },
+    //     { label: "Delivered", date: deliveredAt, completed: !!deliveredAt },
+    // ];
 
     return (
         <>
@@ -174,7 +234,22 @@ const OrderDetailsPage = () => {
                     </div>
 
                     {/* Items */}
-                    <div className="grid gap-5 mb-8">
+                    <div className="text-right">
+                        {order?.suborder?.trackingUrl ? (
+                            <a
+                                href={order.suborder.trackingUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-blue-600 underline hover:text-blue-800"
+                            >
+                                View Details
+                            </a>
+                        ) : (
+                            <p className="text-gray-400">No tracking link</p>
+                        )}
+                    </div>
+
+                    <div className="  grid gap-5 mb-8">
                         {items.map((item) => {
                             const { product = {}, variant = {} } = item;
                             return (
@@ -187,6 +262,7 @@ const OrderDetailsPage = () => {
                                         alt={product?.title}
                                         className="w-24 h-24 object-cover rounded-lg border border-gray-200"
                                     />
+
                                     <div className="flex-1">
                                         <h3 className="text-base font-semibold text-gray-900">{product?.title}</h3>
                                         <p className="text-sm text-gray-600">
@@ -197,9 +273,11 @@ const OrderDetailsPage = () => {
                                             Quantity: <span className="text-black font-medium">{item.quantity}</span>
                                         </p>
                                     </div>
+
                                     <div className="text-right">
                                         <p className="text-sm font-bold text-gray-900">₹{item.price}</p>
                                     </div>
+
                                 </div>
                             );
                         })}

@@ -17,6 +17,7 @@ import Inventory from './Inventory';
 import AddInventory from './AddInventory';
 import ChangePassword from './ChangePassword';
 import ViewOrder from './ViewOrder';
+import InventoryManagement from './InventoryManagement';
 
 
 function SellerDashboard() {
@@ -52,6 +53,7 @@ function SellerDashboard() {
              <Route path="add_inventory" element={<AddInventory/>}/>
              <Route path="change-password" element={<ChangePassword/>}/>
              <Route path="view_order" element={<ViewOrder/>}/>
+             <Route path="inventory_management" element={<InventoryManagement/>}/>
              
           
           </Routes>

@@ -1,6 +1,6 @@
 import React from 'react'
 import { Route, Routes } from 'react-router-dom'
-import {toast,ToastContainer } from "react-toastify"
+import { toast, ToastContainer } from "react-toastify"
 import Login from './auth/Login'
 import Signup from './auth/Signup'
 import "./App.css"
@@ -11,30 +11,35 @@ import Profile from './layout/Profile'
 import ForgotPassword from './auth/ForgotPassword'
 import ResetPassword from './auth/ResetPassword'
 import BecomerSeller from './layout/BecomerSeller'
+import ShareLink from './layout/ShareLink'
+import ScrollToTop from './layout/ScrollToTop'
 
 function App() {
   return (
     <div className='App'>
       <div className='app-container'>
         <div className='main-content'>
-          <ToastContainer/>
-
+          <ScrollToTop/>
+          <ToastContainer />  
+           
           <Routes>
-            <Route path='/login' element={<Login/>}/>
-            <Route path="/signup" element={<Signup/>}/>
-            <Route path='/forgot_password' element={<ForgotPassword/>}/>
-            <Route path="/profile" element={<Profile/>}/>
-            <Route path="/resetPassword" element={<ResetPassword/>}/>
-            <Route path="/become_seller" element={<BecomerSeller/>}/>
+            <Route path='/login' element={<Login />} />
+            <Route path="/signup" element={<Signup />} />
+            <Route path='/forgot_password' element={<ForgotPassword />} />
+            <Route path="/profile" element={<Profile />} />
+            <Route path="/resetPassword" element={<ResetPassword />} />
+            <Route path="/become_seller" element={<BecomerSeller />} />
+            <Route path="/ecommerce/product/:slug" element={<ShareLink />} />
             {/* Admin seller Dashboard */}
 
-            <Route path="/admin/*" element={<AdminDashboard/>}/>
-            <Route path="/seller/*" element={<SellerDashboard/>}/>
-            <Route path="/*" element={<UserDashboard/>}/>
+            <Route path="/admin/*" element={<AdminDashboard />} />
+            <Route path="/seller/*" element={<SellerDashboard />} />
+            <Route path="/*" element={<UserDashboard />} />
+
           </Routes>
         </div>
-      </div> 
-      
+      </div>
+
     </div>
   )
 }

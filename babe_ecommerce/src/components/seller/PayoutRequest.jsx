@@ -47,7 +47,7 @@ const PayoutRequest = () => {
     balance: "0.00",
     withdrawnAmount: "0.00",
     pendingBalance: "0.00",
-    currency: "₹",
+    currency: "&#x20b9;",
     lastUpdated: new Date().toISOString(),
   });
 
@@ -114,7 +114,7 @@ const PayoutRequest = () => {
   return (
     <div className="p-6 bg-white rounded-xl shadow-lg">
       <div className="mb-6">
-        <h2 className="text-2xl font-bold">Payout Request Management</h2>
+        <h2 className="text-2xl font-bold satosi_bold">Payout Request Management</h2>
         <p className="text-sm text-gray-500">Manage your Payout Requests</p>
       </div>
 
@@ -126,7 +126,7 @@ const PayoutRequest = () => {
             <div>
               <p className="text-sm text-gray-500">Current Balance</p>
               <p className="text-xl ">
-                {walletSummary.currency} {walletSummary.balance}
+               &#x20b9; {walletSummary.balance}
               </p>
             </div>
           </div>
@@ -135,8 +135,8 @@ const PayoutRequest = () => {
             <FaCheckCircle className="text-green-600 text-3xl" />
             <div>
               <p className="text-sm text-gray-500">Withdrawn</p>
-              <p className="text-xl ">
-                {walletSummary.currency} {walletSummary.withdrawnAmount}
+              <p className="text-xl ">  
+                &#x20b9; {walletSummary.withdrawnAmount}
               </p>
             </div>
           </div>
@@ -146,7 +146,7 @@ const PayoutRequest = () => {
             <div>
               <p className="text-sm text-gray-500">Pending</p>
               <p className="text-xl ">
-                {walletSummary.currency} {walletSummary.pendingBalance}
+                &#x20b9; {walletSummary.pendingBalance}
               </p>
             </div>
           </div>

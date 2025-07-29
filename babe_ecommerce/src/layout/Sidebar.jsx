@@ -77,7 +77,7 @@ const Sidebar = ({ userType, isOpen, setIsOpen }) => {
     { name: "Orders", icon: <FaShoppingCart />, path: "/seller/orders" },
     { name: "Discount", icon: <FaPercent />, path: "/seller/discount" },
     { name: "Payout Request", icon: <FaMoneyCheckAlt />, path: "/seller/payout_request" },
-    { name: "Inventory Control", icon: <FaMoneyCheckAlt />, path: "/seller/inventory" },
+    { name: "Inventory Control", icon: <FaMoneyCheckAlt />, path: "/seller/inventory_management" },
     
 
    {

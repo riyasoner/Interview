@@ -131,7 +131,10 @@ const endpoints = {
   deleteUserById:"/ecommerce/deleteUserById",
   deleteSellerById:"/ecommerce/deleteSellerById",
   addReply:"/ecommerce/addReply",
-  getTicketsByUser:"/ecommerce/getTicketsByUser"
+  getTicketsByUser:"/ecommerce/getTicketsByUser",
+  markOrderAsDelivered:"/ecommerce/markOrderAsDelivered",
+
+  product:'/ecommerce/product'
 }
 
 
