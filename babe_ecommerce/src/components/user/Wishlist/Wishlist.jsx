@@ -13,6 +13,7 @@ function Wishlist() {
   const navigate = useNavigate();
   const { get, post } = useApi();
   const userId = localStorage.getItem("userId");
+   const [quantity, setQuantity] = useState(1)
 
 
   const getFirstImage = (product) =>
@@ -43,6 +44,33 @@ function Wishlist() {
       toast.error(error.message);
     }
   };
+const addToCart = async (product) => {
+  if (!userId) {
+    toast.error("Please login to add items to cart");
+    navigate("/login"); // login page pe bhej do
+    return;
+  }
+
+  const payload = {
+    userId: userId,
+    productId: product.id,
+    quantity: quantity,
+    variantId: product?.variants?.[0]?.id,
+  };
+
+  try {
+    const res = await post(endpoints.addToCart, payload);
+    toast.success(res.message || "Product Added Successfully. Go to Cart");
+
+    // Optionally redirect to cart
+    // setTimeout(() => {
+    //   navigate("/cart");
+    // }, 1500);
+  } catch (error) {
+    toast.error(error.message || "Something went wrong");
+  }
+};
+    
 
 
   return (
@@ -76,7 +104,7 @@ function Wishlist() {
                     <img
                       src={getFirstImage(product)}
                       alt={product?.title}
-                      className="w-full h-52 object-contain group-hover:scale-105 transition-transform duration-300"
+                      className="w-full h-53 object-contain  group-hover:scale-105 transition-transform duration-300"
                       onClick={() =>
                         navigate("/product_page", {
                           state: { productId: product.id },
@@ -86,7 +114,7 @@ function Wishlist() {
 
                     {/* Product content */}
                     <div className="p-5">
-                      <h3 className="text-xl font-semibold text-gray-700 mb-2 satosi_regular">
+                      <h3 className=" font-bold text-gray-700 mb-2   " style={{fontSize:"20px",fontWeight:"700"}}>
                         {product?.title}
                       </h3>
 
@@ -98,7 +126,8 @@ function Wishlist() {
                       <button
                         className="w-full button text-white py-2 rounded-xl font-semibold hover:bg-gray-900 transition"
                         onClick={() =>
-                          navigate("/product_page", { state: { productId: product.id } })
+                          // navigate("/product_page", { state: { productId: product.id } })
+                          addToCart(product)
                         }
                       >
                         Add to Cart

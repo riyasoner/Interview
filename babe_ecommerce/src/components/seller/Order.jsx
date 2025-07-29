@@ -10,6 +10,9 @@ import {
   FaTrashAlt,
   FaEye,
 } from "react-icons/fa";
+import { FaMapMarkerAlt } from "react-icons/fa";
+import { FaTruck } from "react-icons/fa";
+
 import useApi from "../../hooks/useApi";
 import endpoints from "../../api/endpoints";
 import { toast } from "react-toastify";
@@ -217,6 +220,11 @@ const Orders = () => {
               <th className="p-4">Status</th>
               <th className="p-4">Track Order</th>
               <th className="p-4">Action</th>
+              {orders.map((order, index) =>
+                order?.order?.paymentStatus === "cod" ? (
+                  <th key={index}>Delivered</th>
+                ) : null
+              )}
             </tr>
           </thead>
           <tbody>
@@ -239,11 +247,18 @@ const Orders = () => {
                 <td className="p-4 font-semibold">₹{order.finalAmount}</td>
                 <td className="p-4">{order.orderStatus}</td>
                 <td className="p-4">
-                  <button className="p-2 bg-blue-600 text-white" style={{ borderRadius: "5px" }} onClick={() => {
-                    setshowTrackModel(true)
-                    setSubOrderId(order.id)
-                  }}>Track Order</button>
+                  <button
+                    className="flex items-center gap-1 px-3 py-1.5 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 transition duration-150"
+                    onClick={() => {
+                      setshowTrackModel(true);
+                      setSubOrderId(order.id);
+                    }}
+                  >
+                    <FaTruck className="text-white text-xs" />
+                    Track
+                  </button>
                 </td>
+
                 <td className="p-4 flex gap-3">
                   <button className="text-purple"
                     onClick={() => {

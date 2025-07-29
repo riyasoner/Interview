@@ -138,7 +138,6 @@ const Navbar = () => {
           Sign Up Now
         </Link>
       </div>
-
       {/* NAVBAR */}
       <nav className="bg-white shadow-md sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
@@ -231,12 +230,12 @@ const Navbar = () => {
           </div>
 
           {/* ------------ desktop search ------------ */}
-          <div className="hidden md:flex items-center bg-gray-100 rounded-4xl" style={{ width: "35rem", padding: "10px" }}>
+          <div className="hidden md:flex items-center border bg-gray-100 rounded-4xl" style={{ width: "35rem", padding: "10px" }}>
             <FaSearch className="text-gray-500 mr-2" />
             <input
               type="text"
               placeholder="Search for products..."
-              className="bg-transparent outline-none text-sm w-full px-2"
+              className="bg-transparent outline-none  text-sm w-full px-2"
               value={keyword}
               onChange={(e) => setKeyword(e.target.value)}
               onKeyDown={handleSearchKey}
@@ -268,7 +267,7 @@ const Navbar = () => {
               </button>
 
               {isProfileDropdownOpen && (
-                <div className="absolute right-0 mt-2 w-44 bg-white border rounded-lg shadow-lg z-50">
+                <div className="absolute right-0 mt-2 w-44 bg-white border  rounded-lg shadow-lg z-50">
                   <ul className="py-2 text-sm text-gray-700">
                     <li
                       onClick={() => {
@@ -276,16 +275,16 @@ const Navbar = () => {
                         if (token) { localStorage.clear(); toast.success("Logout Successfully"); navigate("/"); }
                         else navigate("/login");
                       }}
-                      className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2"
+                      className=" py-2 hover:bg-gray-100 nav-text cursor-pointer flex items-center gap-2"
                     >
                       <FaSignInAlt /> {token ? "Logout" : "Login"}
                     </li>
                     <li onClick={() => { setIsProfileDropdownOpen(false); navigate("/profile"); }}
-                      className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2">
+                      className=" py-2 nav-text hover:bg-gray-100 cursor-pointer flex items-center gap-2">
                       <FaUser /> Profile
                     </li>
                     <li onClick={() => { setIsProfileDropdownOpen(false); navigate("/myorder"); }}
-                      className="px-4 py-2 hover:bg-gray-100 cursor-pointer flex items-center gap-2">
+                      className=" py-2 nav-text hover:bg-gray-100 cursor-pointer flex items-center gap-2">
                       <FaBoxOpen /> My Order
                     </li>
                   </ul>
