@@ -13,27 +13,41 @@ import ResetPassword from './auth/ResetPassword'
 import BecomerSeller from './layout/BecomerSeller'
 import ShareLink from './layout/ShareLink'
 import ScrollToTop from './layout/ScrollToTop'
+import ProtectedRoute from './layout/ProtectedRoute'
 
 function App() {
   return (
     <div className='App'>
       <div className='app-container'>
         <div className='main-content'>
-          <ScrollToTop/>
-          <ToastContainer />  
-           
+          <ScrollToTop />
+          <ToastContainer
+            position="top-center" // or "bottom-center"
+            autoClose={false}
+            hideProgressBar={false}
+            newestOnTop={false}
+            closeOnClick
+            rtl={false}
+            pauseOnFocusLoss
+            draggable
+            pauseOnHover
+            theme="colored"
+          />
+
+
           <Routes>
             <Route path='/login' element={<Login />} />
             <Route path="/signup" element={<Signup />} />
             <Route path='/forgot_password' element={<ForgotPassword />} />
-            <Route path="/profile" element={<Profile />} />
+
+            <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
             <Route path="/resetPassword" element={<ResetPassword />} />
             <Route path="/become_seller" element={<BecomerSeller />} />
             <Route path="/ecommerce/product/:slug" element={<ShareLink />} />
             {/* Admin seller Dashboard */}
 
-            <Route path="/admin/*" element={<AdminDashboard />} />
-            <Route path="/seller/*" element={<SellerDashboard />} />
+            <Route path="/admin/*" element={<ProtectedRoute><AdminDashboard /></ProtectedRoute>} />
+            <Route path="/seller/*" element={<ProtectedRoute><SellerDashboard /></ProtectedRoute>} />
             <Route path="/*" element={<UserDashboard />} />
 
           </Routes>

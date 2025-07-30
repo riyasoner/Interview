@@ -44,7 +44,7 @@ const handleSubmit = async (e) => {
       }
     }, 1500);
   } catch (error) {
-    toast.error(error.message || "Invalid Credentials. Please Try Again");
+    toast.error("Invalid Credentials. Please Try Again");
   }
 };
 

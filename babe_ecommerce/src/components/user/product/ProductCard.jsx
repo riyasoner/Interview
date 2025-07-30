@@ -11,6 +11,43 @@ const ProductCard = ({ item }) => {
   const userId = localStorage.getItem("userId")
   const [wishlistIds, setWishlistIds] = useState([]);
   const [quantity, setQuantity] = useState(1)
+
+  const [cartItems, setCartItems] = useState([]);
+  const [finalTotal, setFinalTotal] = useState(0);
+  const [baseTotal, setBaseTotal] = useState(0);
+  const [couponDiscount, setCouponDiscount] = useState(0);
+  const [couponCode, setCouponCode] = useState("");
+
+  useEffect(() => {
+    fetchCarts();
+  }, []);
+
+  const fetchCarts = async () => {
+    try {
+      const response = await get(`${endpoints.getCartByUser}/${userId}`);
+      setCartItems(response.data || []);
+    } catch (error) {
+      console.log("Error in fetching Cart", error);
+    }
+  };
+
+  useEffect(() => {
+    const subtotal = cartItems.reduce(
+      (sum, item) => sum + item.quantity * item.priceAtTheTime,
+      0
+    );
+    const discount = cartItems.reduce((sum, item) => {
+      const pct = item.cartProduct?.discountPercent || 0;
+      return sum + item.quantity * item.priceAtTheTime * (pct / 100);
+    }, 0);
+    const total = subtotal - discount;
+
+    setBaseTotal(total);
+
+    if (couponDiscount === 0) {
+      setFinalTotal(total);
+    }
+  }, [cartItems]);
   useEffect(() => {
     const fetchProduct = async () => {
       try {
@@ -60,32 +97,84 @@ const ProductCard = ({ item }) => {
     ));
   };
 
- const addToCart = async (product) => {
-  if (!userId) {
-    toast.error("Please login to add items to cart");
-    navigate("/login"); // login page pe bhej do
-    return;
-  }
+  const addToCart = async (product) => {
+    if (!userId) {
+      toast.error("Please login to add items to cart");
+      navigate("/login"); // login page pe bhej do
+      return;
+    }
 
-  const payload = {
-    userId: userId,
-    productId: product.id,
-    quantity: quantity,
-    variantId: product?.variants?.[0]?.id,
+
+
+    const payload = {
+      userId: userId,
+      productId: product.id,
+      quantity: quantity,
+      variantId: product?.variants?.[0]?.id,
+    };
+
+    try {
+      const res = await post(endpoints.addToCart, payload);
+      toast.success(res.message || "Product Added Successfully. Go to Cart");
+
+      // Optionally redirect to cart
+      // setTimeout(() => {
+      //   navigate("/cart");
+      // }, 1500);
+    } catch (error) {
+      toast.error(error.message || "Something went wrong");
+    }
   };
 
-  try {
-    const res = await post(endpoints.addToCart, payload);
-    toast.success(res.message || "Product Added Successfully. Go to Cart");
+  const buyNow = async (product) => {
+    if (!userId) {
+      toast.error("Please login to add items to cart");
+      navigate("/login");
+      return;
+    }
 
-    // Optionally redirect to cart
-    // setTimeout(() => {
-    //   navigate("/cart");
-    // }, 1500);
-  } catch (error) {
-    toast.error(error.message || "Something went wrong");
-  }
-};
+    const payload = {
+      userId: userId,
+      productId: product.id,
+      quantity: quantity,
+      variantId: product?.variants?.[0]?.id,
+    };
+
+    try {
+      await post(endpoints.addToCart, payload);
+
+      // 🟡 Re-fetch cart to get updated data
+      const response = await get(`${endpoints.getCartByUser}/${userId}`);
+      const updatedCartItems = response.data || [];
+
+      // 🟡 Recalculate total and discount
+      const newSubtotal = updatedCartItems.reduce(
+        (sum, item) => sum + item.quantity * item.priceAtTheTime,
+        0
+      );
+
+      const newDiscount = updatedCartItems.reduce((sum, item) => {
+        const pct = item.cartProduct?.discountPercent || 0;
+        return sum + item.quantity * item.priceAtTheTime * (pct / 100);
+      }, 0);
+
+      const newFinalTotal = newSubtotal - newDiscount;
+
+      // 🟢 Navigate after everything is ready
+      navigate("/checkout", {
+        state: {
+          cartItems: updatedCartItems,
+          finalTotal: newFinalTotal,
+          discount: newDiscount,
+          couponDiscount,
+          couponCode,
+        },
+      });
+
+    } catch (error) {
+      toast.error(error.message || "Something went wrong");
+    }
+  };
 
 
   const toggleWishlist = async (product, e) => {
@@ -115,75 +204,162 @@ const ProductCard = ({ item }) => {
   };
 
   return (
-    <div
-      className="border rounded-xl p-4 pt-8 shadow-sm hover:shadow-md transition cursor-pointer relative"
-    // onClick={() => navigate("/product_page", { state: { productId: item.id } })}
-    >
-      {/* Heart Icon */}
-      <button
-        style={{ borderRadius: "50%" }}
-        onClick={(e) => toggleWishlist(item, e)}
-        className={`absolute right-2 top-2 z-10 p-2 rounded-full transition duration-300 ${wishlistIds.includes(item.id)
-          ? "bg-red-500 text-white"
-          : "bg-white text-purple"
-          }`}
-      >
-        {wishlistIds.includes(item.id) ? (
-          <FaHeart className="text-xl" />
-        ) : (
-          <FaRegHeart className="text-xl group-hover:scale-110 transition-transform duration-300" />
-        )}
-      </button>
+    // <div
+    //   className="border rounded-xl p-4 pt-8 shadow-sm hover:shadow-md transition cursor-pointer relative"
+    //   onClick={() => navigate("/product_page", { state: { productId: item.id } })}
+    // >
+    //   {/* Heart Icon */}
+    //   <button
+    //     style={{ borderRadius: "50%" }}
+    //     onClick={(e) => toggleWishlist(item, e)}
+    //     className={`absolute right-2 top-2 z-10 p-2 rounded-full transition duration-300 ${wishlistIds.includes(item.id)
+    //       ? "bg-red-500 text-white"
+    //       : "bg-white text-purple"
+    //       }`}
+    //   >
+    //     {wishlistIds.includes(item.id) ? (
+    //       <FaHeart className="text-xl" />
+    //     ) : (
+    //       <FaRegHeart className="text-xl group-hover:scale-110 transition-transform duration-300" />
+    //     )}
+    //   </button>
 
 
-      <img
+      // <img
+      //   src={firstImage}
+      //   alt={name}
+      //   className="w-full h-52 object-cover mb-4 rounded-lg"
+      // />
+
+    //   <h3
+    //     className="font-medium text-gray-800 mb-1"
+    //     style={{ fontSize: 20 }}
+    //   >
+    //     {name}
+    //   </h3>
+
+
+    //   <div className="text-lg font-semibold text-gray-900">
+        // ₹{price}
+        // {oldPrice && (
+        //   <span className="ml-2 text-sm line-through text-red-500">
+        //     ₹{oldPrice}
+        //   </span>
+    //     )}
+        // <button
+        //   style={{ borderRadius: "10px" }}
+        //   className={`w-full flex items-center justify-center gap-2 mt-1 font-semibold py-2 rounded-2xl transition-all duration-300 shadow-md ${item?.stock === 0 || item?.variants?.some(variant => variant.stock === 0)
+        //     ? "bg-gray-400 cursor-not-allowed text-white"
+        //     : "text-white button hover:bg-purple-700 hover:shadow-lg"
+        //     }`}
+        //   disabled={item?.stock === 0 || item?.variants?.some(variant => variant.stock === 0)}
+        //   onClick={() => {
+        //     if (
+        //       item?.stock === 0 ||
+        //       item?.variants?.some(variant => variant.stock === 0)
+        //     )
+        //       return;
+        //     navigate(buyNow(item));
+        //   }}
+        // >
+        //   <FaBolt className="text-white" />
+        //   Buy Now
+        // </button>
+        // <button
+        //   className="w-full flex items-center justify-center gap-2 font-semibold py-2 mt-2 bg-black rounded-2xl text-white transition-all duration-300 shadow-md hover:shadow-lg hover:bg-gray-900"
+        //   style={{ borderRadius: "10px" }}
+        //   onClick={() => {
+
+        //     addToCart(item)
+
+        //   }}
+        // >
+        //   <FaShoppingCart className="text-white" />
+        //   Add To Cart
+        // </button>
+    //   </div>
+    // </div>
+
+
+      <div
+          className="product-card"
+          onClick={() =>
+            navigate("/product_page", { state: { productId: product.id } })
+          }
+        >
+          {/* Wishlist Heart Button */}
+          <button
+            onClick={(e) => toggleWishlist(item, e)}
+            className={`wishlist-button ${wishlistIds.includes(item.id)
+                ? "active-wishlist"
+                : ""
+              }`}
+          >
+            {wishlistIds.includes(item.id) ? (
+              <FaHeart className="text-xl" />
+            ) : (
+              <FaRegHeart className="text-xl" />
+            )}
+          </button>
+    
+          {/* Card content */}
+          <div className="card-content">
+            <div className="product-image">
+                  <img
         src={firstImage}
         alt={name}
         className="w-full h-52 object-cover mb-4 rounded-lg"
       />
-
-      <h3
-        className="font-medium text-gray-800 mb-1"
-        style={{  fontSize: 20 }}
-      >
-        {name}
-      </h3>
-
-      {/* <div className="flex items-center text-yellow-500 text-sm mb-1">
-        {repeatRating(rating)}
-        <span className="ml-1 text-gray-500">({rating})</span>
-      </div> */}
-
-      <div className="text-lg font-semibold text-gray-900">
-        ₹{price}
+             
+            </div>
+            <h3>{item.title}</h3>
+            <div className="price">
+                  ₹{price}
         {oldPrice && (
           <span className="ml-2 text-sm line-through text-red-500">
             ₹{oldPrice}
           </span>
         )}
-        <button
-          className="w-full flex items-center justify-center gap-2 mt-1 text-white font-semibold py-2 rounded-2xl button hover:bg-purple-700 transition-all duration-300 shadow-md hover:shadow-lg"
-          onClick={() => {
-            navigate("/product_page", { state: { productId: item.id } });
-          }}
-        >
-          <FaBolt className="text-white" />
-          Buy Now
-        </button>
-        <button
-          className="w-full flex items-center justify-center gap-2 font-semibold py-2 mt-2 bg-black rounded-2xl text-white transition-all duration-300 shadow-md hover:shadow-lg hover:bg-gray-900"
-          style={{ borderRadius: "10px" }}
-          onClick={() => {
+            </div>
+            {(item?.stock === 0 ||
+              item?.variants?.some((v) => v.stock === 0)) && (
+                <span className="out-of-stock">Out Of Stock</span>
+              )}
+            {/* Buy Now button */}
+            <button
+              className={`buy-now-btn ${item?.stock === 0 ||
+                item?.variants?.some((v) => v.stock === 0)
+                  ? "disabled"
+                  : ""
+                }`}
+              onClick={(e) => {
+                e.stopPropagation();
+                if (
+                  item?.stock === 0 ||
+                  item?.variants?.some((v) => v.stock === 0)
+                )
+                  return;
+                navigate(buyNow(item));
+              }}
+            >
+              <FaBolt /> Buy Now
+            </button>
+          </div>
+    
+          {/* Hover center Add to Cart */}
+          <div
+            className="center-button"
+            onClick={(e) => {
+              e.stopPropagation();
+              addToCart(item);
+            }}
+          >
+            <FaShoppingCart />
+           
+          </div>
+        </div>
 
-            addToCart(item)
 
-          }}
-        >
-          <FaShoppingCart className="text-white" />
-          Add To Cart
-        </button>
-      </div>
-    </div>
   );
 };
 

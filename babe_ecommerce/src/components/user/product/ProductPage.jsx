@@ -113,6 +113,7 @@ const ProductDetails = () => {
   try {
     const res = await post(endpoints.addToCart, payload);
     toast.success(res.message || "Product Added Successfully. Go to Cart");
+    navigate("/cart")
 
     
   } catch (error) {

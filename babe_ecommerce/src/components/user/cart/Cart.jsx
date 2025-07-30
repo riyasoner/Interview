@@ -8,6 +8,7 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import EmptyCart from "../pages/EmptyCart";
 import NewsLetter from "../newsletter/NewsLetter";
+import { confirmAlert } from "react-confirm-alert";
 
 const CartPage = () => {
   const { get, post, del, patch } = useApi();
@@ -58,6 +59,21 @@ const CartPage = () => {
     } catch (error) {
       console.log("Delete Error", error);
     }
+  };
+  const handleDeleteClick = (id) => {
+    confirmAlert({
+      title: "Confirm Deletion",
+      message: "Are you sure you want to delete this Discount?",
+      buttons: [
+        {
+          label: "Yes",
+          onClick: () => handleDelete(id),
+        },
+        {
+          label: "No",
+        },
+      ],
+    });
   };
 
   const updateCartQuantity = async (cartId, newQty) => {
@@ -119,9 +135,15 @@ const CartPage = () => {
   }, 0);
   const total = subtotal - discount;
 
+  const isAnyItemOutOfStock = cartItems?.some(
+    item =>
+      item?.stock === 0 ||
+      item?.variant?.stock === 0
+  );
+
   return (
     <section>
-     
+
       <div className="max-w-7xl mx-auto px-6 pt-10 pb-20">
         <h1 className="text-4xl font-extrabold mb-6 ">Your Cart</h1>
 
@@ -165,7 +187,7 @@ const CartPage = () => {
                           Quantity: {item.quantity}
                         </p>
                         <p className="font-bold text-lg mt-1 ">
-                          ₹{item.priceAtTheTime*item.quantity}
+                          ₹{item.priceAtTheTime * item.quantity}
                         </p>
                       </div>
                     </div>
@@ -189,7 +211,7 @@ const CartPage = () => {
                       </button>
                       <button
                         className="text-red-500 ml-2 text-xl hover:text-red-600"
-                        onClick={() => handleDelete(item.id)}
+                        onClick={() => handleDeleteClick(item.id)}
                       >
                         <FaTrashAlt />
                       </button>
@@ -249,7 +271,7 @@ const CartPage = () => {
               </button>
             </div>
 
-            <button
+            {/* <button
               className="button text-white w-full py-3 rounded-full mt-6 text-center font-medium hover:bg-gray-800 transition"
               onClick={() => {
                 if(cartItems.length>0){
@@ -271,14 +293,54 @@ const CartPage = () => {
               style={{ borderRadius: "100px" }}
             >
               Go to Checkout →
+            </button> */}
+            <button
+              className={`w-full py-3 rounded-full mt-6 text-center font-medium transition ${isAnyItemOutOfStock
+                  ? "bg-gray-400 text-white cursor-not-allowed"
+                  : "button text-white hover:bg-gray-800"
+                }`}
+              style={{ borderRadius: "100px" }}
+              disabled={isAnyItemOutOfStock}
+              onClick={() => {
+                if (isAnyItemOutOfStock) {
+                  toast.error("Some items in your cart are out of stock");
+                  return;
+                }
+
+                if (cartItems.length > 0) {
+                  navigate("/checkout", {
+                    state: {
+                      cartItems,
+                      finalTotal,
+                      couponDiscount,
+                      couponCode,
+                      discount,
+                    },
+                  });
+                } else {
+                  toast.error("Cart is Empty");
+                }
+              }}
+            >
+              Go to Checkout →
             </button>
+
+            {isAnyItemOutOfStock && (
+              <span className="text-gray-500 text-sm italic block mt-2">
+                Some items in your cart are out of stock
+              </span>
+            )}
+
+            {/* {isAnyItemOutOfStock && (
+              <span className="text-gray-500 text-sm italic block mt-2">Some items are out of stock</span>
+            )} */}
           </div>
         </div>
 
         {/* Newsletter */}
         <NewsLetter />
       </div>
-    
+
     </section>
   );
 };

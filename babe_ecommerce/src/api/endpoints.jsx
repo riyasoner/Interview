@@ -134,7 +134,8 @@ const endpoints = {
   getTicketsByUser:"/ecommerce/getTicketsByUser",
   markOrderAsDelivered:"/ecommerce/markOrderAsDelivered",
 
-  product:'/ecommerce/product'
+  product:'/ecommerce/product',
+  markSuborderAsDelivered:"/ecommerce/markSuborderAsDelivered"
 }
 
 
