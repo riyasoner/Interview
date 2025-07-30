@@ -9,6 +9,7 @@ import {
   FaEdit,
   FaTrashAlt,
   FaEye,
+  FaCheck,
 } from "react-icons/fa";
 import { FaMapMarkerAlt } from "react-icons/fa";
 import { FaTruck } from "react-icons/fa";
@@ -153,6 +154,35 @@ const Orders = () => {
     saveAs(data, "orders_list.xlsx");
   };
 
+  const markASDelivered = async (id) => {
+    const payload = {
+      suborderId: id, sellerId: Number(userId)
+    }
+    try {
+      const res = await patch(endpoints.markSuborderAsDelivered, payload)
+      toast.success(res.message)
+      fetchOrders()
+
+    } catch (error) {
+      toast.error(error.message)
+    }
+  }
+  const handlemarkASDelivered = (id) => {
+    confirmAlert({
+      title: "Confirm Deletion",
+      message: "Are you sure you want to delivered Product",
+      buttons: [
+        {
+          label: "Yes",
+          onClick: () => markASDelivered(id),
+        },
+        {
+          label: "No",
+        },
+      ],
+    });
+  };
+
 
   return (
     <div className="p-6">
@@ -220,11 +250,11 @@ const Orders = () => {
               <th className="p-4">Status</th>
               <th className="p-4">Track Order</th>
               <th className="p-4">Action</th>
-              {orders.map((order, index) =>
-                order?.order?.paymentStatus === "cod" ? (
+              {/* {orders.map((order, index) =>
+                order?.order?.paymentMethod === "cod" && (
                   <th key={index}>Delivered</th>
-                ) : null
-              )}
+                )
+              )} */}
             </tr>
           </thead>
           <tbody>
@@ -236,27 +266,41 @@ const Orders = () => {
                   <p className="text-sm text-gray-500">{order.user?.email}</p>
                 </td>
                 <td className="p-4">
-                  <span className={`px-3 py-1 rounded-full text-sm ${order.paymentStatus === "pending"
+                  <span className={`px-3 py-1 rounded-full text-sm ${order?.order.paymentStatus === "pending"
                     ? "bg-yellow-100 text-yellow-800"
                     : "bg-green-100 text-green-800"
                     }`}>
-                    {order.paymentStatus}
+                    {order?.order?.paymentStatus}
                   </span>
                 </td>
                 <td className="p-4">{new Date(order.createdAt).toLocaleDateString()}</td>
                 <td className="p-4 font-semibold">₹{order.finalAmount}</td>
                 <td className="p-4">{order.orderStatus}</td>
-                <td className="p-4">
+                <td className="p-4 space-y-2 w-40"> {/* Adjust width if needed */}
+                  {/* Track Button */}
                   <button
-                    className="flex items-center gap-1 px-3 py-1.5 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 transition duration-150"
+                    className="w-full h-10 flex items-center justify-center gap-2 bg-blue-600 text-white text-sm rounded-md hover:bg-blue-700 transition duration-150 shadow-sm"
                     onClick={() => {
                       setshowTrackModel(true);
                       setSubOrderId(order.id);
                     }}
+                    style={{borderRadius:"5px"}}
                   >
-                    <FaTruck className="text-white text-xs" />
-                    Track
+                    <FaTruck className="text-sm" />
+                    <span>Track</span>
                   </button>
+
+                  {/* Delivered Button for COD */}
+                  {order?.order?.paymentMethod === "cod" && (
+                    <button
+                      className="w-full mt-2 h-10 flex items-center justify-center gap-2 bg-green-700 text-white text-sm rounded-md hover:bg-green-800 transition duration-150 shadow-sm"
+                      onClick={() => handlemarkASDelivered(order?.id)}
+                       style={{borderRadius:"5px"}}
+                    >
+                      <FaCheck className="text-sm" />
+                      <span>Delivered</span>
+                    </button>
+                  )}
                 </td>
 
                 <td className="p-4 flex gap-3">
@@ -273,6 +317,8 @@ const Orders = () => {
                     <FaTrashAlt />
                   </button>
                 </td>
+
+
               </tr>
             )) : (<tr><td colSpan={"8"} className="text-center">Not Found</td></tr>)}
           </tbody>
@@ -383,6 +429,7 @@ const Orders = () => {
           </div>
         </div>
       )}
+
     </div>
   );
 };

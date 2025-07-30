@@ -124,13 +124,13 @@ const Products = () => {
                 <td className="px-4 py-3 flex gap-2 items-center">
                   <button
                     className="text-blue-600 hover:text-blue-800"
-                    onClick={() => navigate(`/seller/view_product/${product.id}`)}
+                    onClick={() => navigate(`/admin/view_product/${product.id}`)}
                   >
                     <AiOutlineEye size={18} />
                   </button>
                   <button
                     className="text-yellow-600 hover:text-yellow-800"
-                    onClick={() => navigate(`/seller/edit_product/${product.id}`)}
+                    onClick={() => navigate(`/admin/edit_product/${product.id}`)}
                   >
                     <FiEdit size={18} />
                   </button>
