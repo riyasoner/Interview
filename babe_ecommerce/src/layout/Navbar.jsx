@@ -51,17 +51,43 @@ const Navbar = () => {
     fetchWishlist()
   }, []);
 
+  // const fetchCarts = async () => {
+  //    try {
+  //   const guestCart=localStorage.getItem("guestCart")|| [];
+  //   if(!userId){
+  //     const itemCount=guestCart.length
+  //     setCardCount(itemCount)
+  //   }
+   
+  //     const response = await get(`${endpoints.getCartByUser}/${userId}`);
+  //     const itemCount = response.data.length
+  //     setCardCount(itemCount)
+
+
+  //   } catch (error) {
+  //     console.log("Error in fetching Cart", error);
+  //   }
+  // };
+
   const fetchCarts = async () => {
-    try {
-      const response = await get(`${endpoints.getCartByUser}/${userId}`);
-      const itemCount = response.data.length
-      setCardCount(itemCount)
+  try {
+    const guestCart = JSON.parse(localStorage.getItem("guestCart")) || [];
 
-
-    } catch (error) {
-      console.log("Error in fetching Cart", error);
+    // Handle guest user
+    if (!userId) {
+      setCardCount(guestCart.length);
+      return;
     }
-  };
+
+    // Handle logged-in user
+    const response = await get(`${endpoints.getCartByUser}/${userId}`);
+    const itemCount = response.data.length;
+    setCardCount(itemCount);
+
+  } catch (error) {
+    console.log("Error in fetching Cart", error);
+  }
+};
 
   const fetchWishlist = async () => {
     try {

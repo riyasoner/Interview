@@ -985,39 +985,44 @@ const Profile = () => {
     <>
       <Navbar />
       <div className="min-h-screen bg-gray-100 p-6">
-        <div className="w-full bg-white rounded-2xl shadow-lg md:flex overflow-hidden">
-          <div className="w-full md:w-1/4 bg-gray-50 border-r p-6 space-y-8">
-            <div className="flex items-center gap-3">
-              {/* <FaUserCircle size={40} className="text-gray-700" /> */}
-              <img src={`${user?.profileImage}`} className="w-15 h-15 rounded-full" alt="" />
-              <div>
-                <p className="font-semibold text-gray-800">Hello,</p>
-                <p className="text-sm text-gray-600">{user?.fullName || "User"}</p>
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              {tabs.map((tab) => (
-                <button
-                  key={tab.key}
-                  onClick={() => setActiveTab(tab.key)}
-                  className={`flex items-center gap-3 px-4 py-2 w-full rounded-lg text-left ${activeTab === tab.key
-                    ? "button text-white"
-                    : tab.danger
-                      ? "text-red-600 hover:bg-red-50"
-                      : "hover:bg-gray-200 text-gray-800"
-                    }`}
-                >
-                  {tab.icon}
-                  <span className="text-sm">{tab.label}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="w-full md:w-3/4 p-6">{renderTabContent()}</div>
+  <div className="w-full bg-white rounded-2xl shadow-lg flex overflow-hidden" style={{ height: '80vh' }}>
+    {/* Sidebar */}
+    <div className="w-1/4 bg-gray-50 border-r p-6 space-y-8 overflow-y-auto sticky top-6 self-start h-fit">
+      <div className="flex items-center gap-3">
+        <img src={`${user?.profileImage}`} className="w-15 h-15 rounded-full" alt="" />
+        <div>
+          <p className="font-semibold text-gray-800">Hello,</p>
+          <p className="text-sm text-gray-600">{user?.fullName || "User"}</p>
         </div>
       </div>
+
+      <div className="space-y-2">
+        {tabs.map((tab) => (
+          <button
+            key={tab.key}
+            onClick={() => setActiveTab(tab.key)}
+            className={`flex items-center gap-3 px-4 py-2 w-full rounded-lg text-left ${
+              activeTab === tab.key
+                ? "button text-white"
+                : tab.danger
+                ? "text-red-600 hover:bg-red-50"
+                : "hover:bg-gray-200 text-gray-800"
+            }`}
+          >
+            {tab.icon}
+            <span className="text-sm">{tab.label}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+
+    {/* Main Content */}
+    <div className="w-3/4 p-6 overflow-y-auto" style={{ maxHeight: '80vh' }}>
+      {renderTabContent()}
+    </div>
+  </div>
+</div>
+
 
       <Footer />
     </>

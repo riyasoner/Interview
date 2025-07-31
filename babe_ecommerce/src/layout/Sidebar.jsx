@@ -16,6 +16,7 @@ import {
   FaMoneyCheckAlt,
   FaQuestionCircle,
   FaComments,
+  FaStar,
 } from "react-icons/fa";
 import { toast } from "react-toastify";
 
@@ -59,7 +60,9 @@ const Sidebar = ({ userType, isOpen, setIsOpen }) => {
       //  { name: "Inventory Control", icon: <FaMoneyCheckAlt />, path: "/admin/inventory" },
       {name:"FAQ",icon:<FaQuestionCircle />,path:"/admin/faq"},
 
+
    { name: "Discount", icon: <FaPercent />, path: "/admin/discount" },
+   {name:"Customer Ratings",icon:	<FaStar />,path:"/admin/customer_rating"},
     {name:"Contact Us",icon:	<FaComments />,path:"/admin/contact"},
      {
       name: "Logout",

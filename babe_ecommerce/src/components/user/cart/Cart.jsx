@@ -25,14 +25,47 @@ const CartPage = () => {
     fetchCarts();
   }, []);
 
+  // const fetchCarts = async () => {
+  //   try {
+  //     const response = await get(`${endpoints.getCartByUser}/${userId}`);
+  //     setCartItems(response.data || []);
+  //   } catch (error) {
+  //     console.log("Error in fetching Cart", error);
+  //   }
+  // };
   const fetchCarts = async () => {
-    try {
-      const response = await get(`${endpoints.getCartByUser}/${userId}`);
-      setCartItems(response.data || []);
-    } catch (error) {
-      console.log("Error in fetching Cart", error);
+    const userId = localStorage.getItem("userId");
+
+    if (userId) {
+      // Logged-in: Get cart from backend
+      try {
+        const response = await get(`${endpoints.getCartByUser}/${userId}`);
+        setCartItems(response.data || []);
+      } catch (error) {
+        console.log("Error in fetching Cart", error);
+      }
+    } else {
+      // Guest: Get cart from localStorage
+      const guestCart = JSON.parse(localStorage.getItem("guestCart")) || [];
+      console.log(guestCart)
+
+      const normalizedCart = guestCart.map((item, index) => {
+        const variant = item.variants?.[0] || item.variants || item.variant || null;
+
+        return {
+          id: item.id, // temporary ID
+          quantity: item.quantity || 1,
+          priceAtTheTime: variant?.price || item.price,
+          cartProduct: item, // mimic backend response
+          variant: variant,
+          stock: variant?.stock || item.stock || 0,
+        };
+      });
+
+      setCartItems(normalizedCart);
     }
   };
+
 
   useEffect(() => {
     const subtotal = cartItems.reduce(
@@ -52,14 +85,39 @@ const CartPage = () => {
     }
   }, [cartItems]);
 
-  const handleDelete = async (cartId) => {
-    try {
-      await del(`${endpoints.removeCartItem}/${cartId}`);
+  const handleDelete = async (id) => {
+    console.log(id)
+    const userId = localStorage.getItem("userId");
+
+    if (userId) {
+      // Logged-in user
+      try {
+        await del(`${endpoints.removeCartItem}/${id}`);
+         toast.success("Item removed from cart");
+        fetchCarts();
+      } catch (error) {
+        console.log("Delete Error", error);
+      }
+    } else {
+      // Guest user
+      const guestCart = JSON.parse(localStorage.getItem("guestCart")) || [];
+     
+
+     
+      const updatedCart = guestCart.filter((item) => {
+        return item.id !== id;
+      });
+
+     
+
+      localStorage.setItem("guestCart", JSON.stringify(updatedCart));
+
       fetchCarts();
-    } catch (error) {
-      console.log("Delete Error", error);
+      toast.success("Item removed from guest cart");
     }
   };
+
+
   const handleDeleteClick = (id) => {
     confirmAlert({
       title: "Confirm Deletion",
@@ -78,6 +136,15 @@ const CartPage = () => {
 
   const updateCartQuantity = async (cartId, newQty) => {
     if (newQty < 1) return;
+
+    const item = cartItems.find(c => c.id === cartId);
+    const stock = item?.variant?.stock ?? item?.stock ?? 0;
+
+    if (newQty > stock) {
+      toast.error("Out of Stock: Only " + stock + " items available");
+      return;
+    }
+
     try {
       await patch(`${endpoints.updateCartItem}`, {
         quantity: newQty,
@@ -90,6 +157,7 @@ const CartPage = () => {
       console.error("Qty‑update error", err);
     }
   };
+
 
   const inc = (cartId, qty) => updateCartQuantity(cartId, qty + 1);
   const dec = (cartId, qty) => updateCartQuantity(cartId, qty - 1);
@@ -117,7 +185,7 @@ const CartPage = () => {
 
       setCouponDiscount(parseFloat(response.discount || 0));
       setFinalTotal(parseFloat(response.finalAmount || total));
-      setCouponId(response.couponId || null);
+      setCouponId(response.couponId || null); updateCartQuantity
       fetchCarts();
     } catch (error) {
       toast.error(error.response?.data?.message || "Invalid coupon");
@@ -134,6 +202,7 @@ const CartPage = () => {
     return sum + item.quantity * item.priceAtTheTime * (pct / 100);
   }, 0);
   const total = subtotal - discount;
+
 
   const isAnyItemOutOfStock = cartItems?.some(
     item =>
@@ -180,6 +249,7 @@ const CartPage = () => {
                             <p>Variant: {variant?.variantName}</p>
                             <p>Color: {variant?.color}</p>
                             <p>Size: {variant?.size}</p>
+                            <p>In stock: {variant?.stock ?? item?.stock}</p>
                           </div>
                         )}
 
@@ -294,14 +364,18 @@ const CartPage = () => {
             >
               Go to Checkout →
             </button> */}
+
             <button
               className={`w-full py-3 rounded-full mt-6 text-center font-medium transition ${isAnyItemOutOfStock
-                  ? "bg-gray-400 text-white cursor-not-allowed"
-                  : "button text-white hover:bg-gray-800"
+                ? "bg-gray-400 text-white cursor-not-allowed"
+                : "button text-white hover:bg-gray-800"
                 }`}
               style={{ borderRadius: "100px" }}
               disabled={isAnyItemOutOfStock}
               onClick={() => {
+                if (!userId) {
+                  return navigate("/login")
+                }
                 if (isAnyItemOutOfStock) {
                   toast.error("Some items in your cart are out of stock");
                   return;

@@ -95,29 +95,75 @@ const ProductDetails = () => {
       console.log(error.message);
     }
   };
-
- const addToCart = async (product) => {
-  if (!userId) {
-    toast.error("Please login to add items to cart");
-    navigate("/login"); 
-    return;
+useEffect(() => {
+  const userId = localStorage.getItem("userId");
+  if (userId) {
+    syncGuestCartToUserCart(userId);
   }
+}, []);
 
+
+
+
+  const addToCart = async (product) => {
+    if (!userId) {
+      const guestCart = JSON.parse(localStorage.getItem("guestCart")) || [];
+
+      const existing = guestCart.find(
+        (i) => i.id === product.id && i.variantId === product?.variants?.[0]?.id,
+      );
+
+      if (existing) {
+        existing.quantity += product.quantity;
+      } else {
+        guestCart.push(product);
+      }
+
+      localStorage.setItem("guestCart", JSON.stringify(guestCart));
+      toast.success("Added to cart");
+      return;
+    }
+
+    const payload = {
+      userId: userId,
+      productId: product.id,
+      quantity: quantity,
+      variantId: product?.variants?.[0]?.id,
+    };
+
+    try {
+      const res = await post(endpoints.addToCart, payload);
+      toast.success(res.message || "Product Added Successfully. Go to Cart");
+
+     
+    } catch (error) {
+      toast.error(error.message || "Something went wrong");
+    }
+  };
+
+
+  const syncGuestCartToUserCart = async (userId) => {
+  const guestCart = JSON.parse(localStorage.getItem("guestCart")) || [];
+
+  if (guestCart.length === 0) return;
+
+  // Prepare the payload for /ecommerce/cartSync
   const payload = {
     userId: userId,
-    productId: product.id,
-    quantity: quantity,
-    variantId: product?.variants?.[0]?.id,
+    cartItems: guestCart.map((item) => ({
+      productId: item.id,
+      quantity: item.quantity,
+      variantId: item.variantId || item?.variants?.[0]?.id,
+      priceAtTheTime:item.variants?.[0]?.price
+    })),
   };
 
   try {
-    const res = await post(endpoints.addToCart, payload);
-    toast.success(res.message || "Product Added Successfully. Go to Cart");
-    navigate("/cart")
-
-    
+    const res = await post(endpoints.cartSync, payload);
+    localStorage.removeItem("guestCart");
+    toast.success(res.message || "Guest cart synced to your account");
   } catch (error) {
-    toast.error(error.message || "Something went wrong");
+    toast.error(error.message || "Failed to sync cart items");
   }
 };
 

@@ -135,7 +135,16 @@ const endpoints = {
   markOrderAsDelivered:"/ecommerce/markOrderAsDelivered",
 
   product:'/ecommerce/product',
-  markSuborderAsDelivered:"/ecommerce/markSuborderAsDelivered"
+  markSuborderAsDelivered:"/ecommerce/markSuborderAsDelivered",
+  cartSync:"/ecommerce/cartSync",
+
+  createRating:"/ecommerce/createRating",
+  approveRating:"/ecommerce/approveRating",
+  getApprovedRatings:"/ecommerce/getApprovedRatings",
+  deleteRating:"/ecommerce/deleteRating",
+  updateRating:"/ecommerce/updateRating",
+  getRatingById:"/ecommerce/getRatingById",
+  getAllRatings:"/ecommerce/getAllRatings"
 }
 
 

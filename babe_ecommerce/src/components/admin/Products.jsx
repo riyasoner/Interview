@@ -62,7 +62,7 @@ const Products = () => {
     <div className="p-6 bg-white rounded-xl shadow-lg">
       {/* Header */}
       <div className="mb-6">
-        <h2 className="text-2xl font-bold text-gray-800">Products Management</h2>
+        <h2 className="text-2xl font-bold text-gray-800 satosi_bold">Products Management</h2>
         <p className="text-sm text-gray-500">Manage your products</p>
       </div>
 

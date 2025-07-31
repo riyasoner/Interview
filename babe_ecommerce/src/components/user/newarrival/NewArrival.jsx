@@ -156,10 +156,32 @@ const NewArrival = () => {
     }
   };
 
+useEffect(() => {
+  const userId = localStorage.getItem("userId");
+  if (userId) {
+    syncGuestCartToUserCart(userId);
+  }
+}, []);
+
+
+
+
   const addToCart = async (product) => {
     if (!userId) {
-      toast.error("Please login to add items to cart");
-      navigate("/login"); // login page pe bhej do
+      const guestCart = JSON.parse(localStorage.getItem("guestCart")) || [];
+
+      const existing = guestCart.find(
+        (i) => i.id === product.id && i.variantId === product?.variants?.[0]?.id,
+      );
+
+      if (existing) {
+        existing.quantity += product.quantity;
+      } else {
+        guestCart.push(product);
+      }
+
+      localStorage.setItem("guestCart", JSON.stringify(guestCart));
+      toast.success("Added to cart");
       return;
     }
 
@@ -174,14 +196,37 @@ const NewArrival = () => {
       const res = await post(endpoints.addToCart, payload);
       toast.success(res.message || "Product Added Successfully. Go to Cart");
 
-      // Optionally redirect to cart
-      // setTimeout(() => {
-      //   navigate("/cart");
-      // }, 1500);
+     
     } catch (error) {
       toast.error(error.message || "Something went wrong");
     }
   };
+
+
+  const syncGuestCartToUserCart = async (userId) => {
+  const guestCart = JSON.parse(localStorage.getItem("guestCart")) || [];
+
+  if (guestCart.length === 0) return;
+
+  // Prepare the payload for /ecommerce/cartSync
+  const payload = {
+    userId: userId,
+    cartItems: guestCart.map((item) => ({
+      productId: item.id,
+      quantity: item.quantity,
+      variantId: item.variantId || item?.variants?.[0]?.id,
+      priceAtTheTime:item.variants?.[0]?.price
+    })),
+  };
+
+  try {
+    const res = await post(endpoints.cartSync, payload);
+    localStorage.removeItem("guestCart");
+    toast.success(res.message || "Guest cart synced to your account");
+  } catch (error) {
+    toast.error(error.message || "Failed to sync cart items");
+  }
+};
 
 
   const buyNow = async (product) => {
@@ -375,7 +420,11 @@ const NewArrival = () => {
                     : ""
                   }`}
                 onClick={(e) => {
+
                   e.stopPropagation();
+                  if(!userId){
+              return navigate("/login")
+            }
                   if (
                     product?.stock === 0 ||
                     product?.variants?.some((v) => v.stock === 0)
