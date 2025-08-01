@@ -23,7 +23,7 @@ function App() {
           <ScrollToTop />
           <ToastContainer
             position="top-center" // or "bottom-center"
-            autoClose={false}
+            autoClose={3000}
             hideProgressBar={false}
             newestOnTop={false}
             closeOnClick

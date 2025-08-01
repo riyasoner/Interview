@@ -53,19 +53,19 @@ const handleSubmit = async (e) => {
   return (
 
     <>
-    <Navbar/>
+    {/* <Navbar/> */}
     <div className="flex min-h-screen">
       {/* Left side image (50%) */}
-      <div className="w-1/2 hidden md:block">
+      {/* <div className="w-1/2 hidden md:block">
         <img
           src="https://media.istockphoto.com/id/1428709516/photo/shopping-online-woman-hand-online-shopping-on-laptop-computer-with-virtual-graphic-icon.jpg?s=612x612&w=0&k=20&c=ROAncmFL4lbSQdU4VOhyXu-43ngzfEqHE5ZZAw5FtYk="
           alt="E-commerce Visual"
           className="w-full h-full object-cover"
         />
-      </div>
+      </div> */}
 
       {/* Right side form (50%) */}
-      <div className="w-full md:w-1/2 flex items-center justify-center bg-white">
+      <div className="w-full  flex items-center justify-center bg-white">
         <div className="w-full max-w-md px-8">
           <h2 className="text-3xl font-bold text-gray-800 text-center mb-2">Welcome Back</h2>
           <p className="text-center text-sm text-gray-600 mb-6">
@@ -124,7 +124,7 @@ const handleSubmit = async (e) => {
 
       
     </div>
-    <Footer/>
+    {/* <Footer/> */}
     </>
     
    

@@ -21,6 +21,7 @@ const Navbar = () => {
   const [isMobileShopOpen, setIsMobileShopOpen] = useState(false);
   const [openMobileCat, setOpenMobileCat] = useState(null);   // holds cat.id
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
+  const [hoveredCategory, setHoveredCategory] = useState(null);
 
 
   const hideTimeout = useRef(null);
@@ -29,12 +30,15 @@ const Navbar = () => {
   const token = localStorage.getItem("accessToken");
   const { get } = useApi();
   const userId = localStorage.getItem("userId")
+  const [activeCategoryId, setActiveCategoryId] = useState(null);
 
 
   const [cartCount, setCardCount] = useState(0);
   const [wishCount, setWishCount] = useState(0);
 
   const [keyword, setKeyword] = useState("");
+  const hoverTimeout = useRef(null);
+const leaveTimeout = useRef(null);
 
 
   const handleSearchKey = (e) => {
@@ -58,7 +62,7 @@ const Navbar = () => {
   //     const itemCount=guestCart.length
   //     setCardCount(itemCount)
   //   }
-   
+
   //     const response = await get(`${endpoints.getCartByUser}/${userId}`);
   //     const itemCount = response.data.length
   //     setCardCount(itemCount)
@@ -70,24 +74,24 @@ const Navbar = () => {
   // };
 
   const fetchCarts = async () => {
-  try {
-    const guestCart = JSON.parse(localStorage.getItem("guestCart")) || [];
+    try {
+      const guestCart = JSON.parse(localStorage.getItem("guestCart")) || [];
 
-    // Handle guest user
-    if (!userId) {
-      setCardCount(guestCart.length);
-      return;
+      // Handle guest user
+      if (!userId) {
+        setCardCount(guestCart.length);
+        return;
+      }
+
+      // Handle logged-in user
+      const response = await get(`${endpoints.getCartByUser}/${userId}`);
+      const itemCount = response.data.length;
+      setCardCount(itemCount);
+
+    } catch (error) {
+      console.log("Error in fetching Cart", error);
     }
-
-    // Handle logged-in user
-    const response = await get(`${endpoints.getCartByUser}/${userId}`);
-    const itemCount = response.data.length;
-    setCardCount(itemCount);
-
-  } catch (error) {
-    console.log("Error in fetching Cart", error);
-  }
-};
+  };
 
   const fetchWishlist = async () => {
     try {
@@ -166,13 +170,13 @@ const Navbar = () => {
       </div>
       {/* NAVBAR */}
       <nav className="bg-white shadow-md sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+        <div className="max-w-8xl mx-auto px-4 py-4 flex items-center  justify-between">
           {/* Logo */}
           <div
             className="text-2xl font-bold nav-text  cursor-pointer"
             onClick={() => navigate("/")}
           >
-            Bab
+            <img src="/image.png" className="h-10 w-10"/>
           </div>
 
           {/* ------------ desktop links ------------ */}
@@ -181,78 +185,74 @@ const Navbar = () => {
               to="/"
               style={{ textDecoration: "none" }}
               className={({ isActive }) =>
-                `pb-1 ${isActive ? "border-b-2 border-purple text-purple" : "text-gray"}`
+                `pb-1 ${isActive ? " text-gray" : "text-gray"}`
               }
             >
               Home
             </NavLink>
 
-            {/* SHOP (desktop) */}
-            <div
-              className="relative"
-              onMouseEnter={handleMouseEnter}
-              onMouseLeave={handleMouseLeave}
-            >
-              <button className="flex items-center gap-1 hover:text-purple">
-                Shop <IoMdArrowDropdown size={16} />
-              </button>
 
-              {isDropdownOpen && (
-                <div className="absolute mt-2 top-8 left-0 bg-white shadow-md rounded-md w-44 py-2 z-50">
-                  <div className="h-px bg-gray-200 my-2" />
 
-                  {categories.map((cat) => (
-                    <div key={cat.id} className="relative group">
-                      {/* Main Category */}
-                      <Link
-                        style={{ textDecoration: "none" }}
-                        to={{
-                          pathname: "/product_list",
-                        }}
-                        state={{ categoryId: cat.id }}
-                        className="block px-4 py-2 text-purple hover:bg-gray-100"
-                      >
-                        {cat.name}
-                      </Link>
+            {categories.map((item) => (
+              <div
+                key={item.id}
+                className="relative"
+                onMouseEnter={() => {
+                  clearTimeout(leaveTimeout.current); // cancel leave delay
+                  hoverTimeout.current = setTimeout(() => {
+                    setHoveredCategory(item.id);
+                  }, 200); // 200ms delay on hover
+                }}
+                onMouseLeave={() => {
+                  clearTimeout(hoverTimeout.current); // cancel hover delay
+                  leaveTimeout.current = setTimeout(() => {
+                    setHoveredCategory(null);
+                  }, 200); // 200ms delay on leave
+                }}
+              >
+                <NavLink
+                  style={{ textDecoration: "none" }}
+                  to={{
+                    pathname: "/product_list",
+                  }}
+                  onClick={() => setActiveCategoryId(item.id)}
+                  state={{ categoryId: item.id }}
+                  className={`pb-1 px-2 ${activeCategoryId === item.id ? "text-gray" : "text-gray"}`}
 
-                      {/* Subcategories (Show on Hover) */}
-                      {cat.subcategories && cat.subcategories.length > 0 && (
-                        <div className="absolute left-full top-0 ml-2 hidden group-hover:block bg-white border rounded shadow-lg z-10">
-                          {cat.subcategories.map((sub) => (
-                            <Link
-                              style={{ textDecoration: "none" }}
-                              key={sub.id}
-                              to={{
-                                pathname: "/product_list",
-                              }}
-                              state={{ categoryId: sub.id }}
-                              className="block px-4 py-2 text-purple text-gray-600 hover:bg-gray-100 whitespace-nowrap"
-                            >
-                              {sub.name}
-                            </Link>
-                          ))}
-                        </div>
-                      )}
+                >
+                  {item.name}
+                </NavLink>
+
+                {/* Subcategory Dropdown */}
+                {hoveredCategory === item.id && item.subs?.length > 0 && (
+                  <div className="absolute left-0 top-14 bg-white shadow-lg rounded-md py-4 w-auto min-w-[300px] z-40">
+                    <div
+                      className={`grid ${item.subs.length > 10 ? "grid-cols-3" : item.subs.length > 5 ? "grid-cols-2" : "grid-cols-1"
+                        } gap-2 px-4`}
+                    >
+                      {item.subs.map((sub) => (
+                        <Link
+                          key={sub.id}
+                          to={{
+                            pathname: "/product_list",
+                          }}
+                          state={{ categoryId: sub.id }}
+                          className="text-gray hover:text-purple whitespace-nowrap"
+                          style={{ textDecoration: "none" }}
+                        >
+                          {sub.name}
+                        </Link>
+                      ))}
                     </div>
-                  ))}
+                  </div>
+                )}
+
+              </div>
+            ))}
 
 
 
 
-                </div>
-              )}
-            </div>
-
-            {/* Direct links */}
-            <NavLink to="/on_sale" className={({ isActive }) =>
-              `pb-1 ${isActive ? "border-b-2 border-purple text-purple" : "text-gray"}`
-            } style={{ textDecoration: "none" }}>On Sale</NavLink>
-            <NavLink to="/new_arrival" className={({ isActive }) =>
-              `pb-1 ${isActive ? "border-b-2 border-purple text-purple" : "text-gray"}`
-            } style={{ textDecoration: "none" }}>New Arrivals</NavLink>
-            <NavLink to="/product_list" className={({ isActive }) =>
-              `pb-1 ${isActive ? "border-b-2 border-purple text-purple" : "text-gray"}`
-            } style={{ textDecoration: "none" }}>Brands</NavLink>
           </div>
 
           {/* ------------ desktop search ------------ */}
@@ -271,6 +271,63 @@ const Navbar = () => {
 
           {/* ------------ icons & profile ------------ */}
           <div className="flex items-center nav-text gap-4">
+            <div className="relative" ref={profileRef}>
+              <button onClick={() => setIsProfileDropdownOpen(!isProfileDropdownOpen)} className="nav-text-bg p-2 rounded-full text-white" style={{ borderRadius: "50%" }}>
+                <FaRegUser size={20} />
+              </button>
+
+              {isProfileDropdownOpen && (
+                <div className="absolute right-0 mt-2 w-44 bg-white border  rounded-lg shadow-lg z-50">
+                  <ul className="py-2 text-sm text-gray-700">
+                    {!token?(
+                      <>
+                      
+                      <li
+                      onClick={() => {
+                        setIsProfileDropdownOpen(false);
+                        navigate("/signup")
+                      }}
+                      className=" py-2 hover:bg-gray-100 nav-text cursor-pointer flex items-center gap-2"
+                    >
+                      <FaSignInAlt /> Signup
+                    </li>
+                     <li
+                      onClick={() => {
+                        setIsProfileDropdownOpen(false);
+                        if (token) { localStorage.clear(); toast.success("Logout Successfully"); navigate("/signup"); }
+                        else navigate("/login");
+                      }}
+                      className=" py-2 hover:bg-gray-100 nav-text cursor-pointer flex items-center gap-2"
+                    >
+                      <FaSignInAlt /> {token ? "Logout" : "Login"}
+                    </li>
+                    </>
+                  ):(<>
+                       <li
+                      onClick={() => {
+                        setIsProfileDropdownOpen(false);
+                        if (token) { localStorage.clear(); toast.success("Logout Successfully"); navigate("/"); }
+                        else navigate("/login");
+                      }}
+                      className=" py-2 hover:bg-gray-100 nav-text cursor-pointer flex items-center gap-2"
+                    >
+                      <FaSignInAlt /> {token ? "Logout" : "Login"}
+                    </li>
+                     <li onClick={() => { setIsProfileDropdownOpen(false); navigate("/profile"); }}
+                      className=" py-2 nav-text hover:bg-gray-100 cursor-pointer flex items-center gap-2">
+                      <FaUser /> Profile
+                    </li>
+                    <li onClick={() => { setIsProfileDropdownOpen(false); navigate("/myorder"); }}
+                      className=" py-2 nav-text hover:bg-gray-100 cursor-pointer flex items-center gap-2">
+                      <FaBoxOpen /> My Order
+                    </li>
+                    </>)}
+                    
+                   
+                  </ul>
+                </div>
+              )}
+            </div>
             <Link to="/wishlist" className="relative p-2 rounded-full nav-text-bg text-white">
               <FaRegHeart size={20} />
               {/* wistlist count */}
@@ -287,36 +344,7 @@ const Navbar = () => {
               )}
             </Link>
 
-            <div className="relative" ref={profileRef}>
-              <button onClick={() => setIsProfileDropdownOpen(!isProfileDropdownOpen)} className="nav-text-bg p-2 rounded-full text-white" style={{ borderRadius: "50%" }}>
-                <FaRegUser size={20} />
-              </button>
 
-              {isProfileDropdownOpen && (
-                <div className="absolute right-0 mt-2 w-44 bg-white border  rounded-lg shadow-lg z-50">
-                  <ul className="py-2 text-sm text-gray-700">
-                    <li
-                      onClick={() => {
-                        setIsProfileDropdownOpen(false);
-                        if (token) { localStorage.clear(); toast.success("Logout Successfully"); navigate("/"); }
-                        else navigate("/login");
-                      }}
-                      className=" py-2 hover:bg-gray-100 nav-text cursor-pointer flex items-center gap-2"
-                    >
-                      <FaSignInAlt /> {token ? "Logout" : "Login"}
-                    </li>
-                    <li onClick={() => { setIsProfileDropdownOpen(false); navigate("/profile"); }}
-                      className=" py-2 nav-text hover:bg-gray-100 cursor-pointer flex items-center gap-2">
-                      <FaUser /> Profile
-                    </li>
-                    <li onClick={() => { setIsProfileDropdownOpen(false); navigate("/myorder"); }}
-                      className=" py-2 nav-text hover:bg-gray-100 cursor-pointer flex items-center gap-2">
-                      <FaBoxOpen /> My Order
-                    </li>
-                  </ul>
-                </div>
-              )}
-            </div>
 
             {/* Hamburger */}
             <button onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} className="md:hidden text-gray-700">
