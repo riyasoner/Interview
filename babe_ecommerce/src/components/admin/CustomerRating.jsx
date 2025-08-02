@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { FaPlus } from "react-icons/fa";
+import { FaPlus, FaStar } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import useApi from "../../hooks/useApi";
 import endpoints from "../../api/endpoints";
@@ -86,7 +86,9 @@ const CustomerRating = () => {
               <tr key={index} className="border-t hover:bg-gray-50">
                 <td className="px-4 py-3">{item.user?.fullName}</td>
                 <td className="px-4 py-3">{item.user?.email}</td>
-                <td className="px-4 py-3 font-semibold">{item.rating} ⭐</td>
+                <td className="px-4 py-3 font-semibold flex items-center gap-1">
+                  {item.rating} <FaStar className="text-yellow-400" />
+                </td>
                 <td className="px-4 py-3 ">{item.review}</td>
                 <td className="px-4 py-3">
                   {item.isApproved ? (
@@ -146,9 +148,8 @@ const CustomerRating = () => {
           <button
             key={index}
             onClick={() => setCurrentPage(index + 1)}
-            className={`px-3 py-1 border rounded ${
-              currentPage === index + 1 ? "bg-purple-700 text-white" : ""
-            }`}
+            className={`px-3 py-1 border rounded ${currentPage === index + 1 ? "bg-purple-700 text-white" : ""
+              }`}
           >
             {index + 1}
           </button>

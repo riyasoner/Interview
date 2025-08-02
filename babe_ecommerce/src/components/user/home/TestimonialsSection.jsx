@@ -3,10 +3,11 @@ import { FaCheckCircle } from "react-icons/fa";
 import NewsLetter from "../newsletter/NewsLetter";
 import useApi from "../../../hooks/useApi";
 import endpoints from "../../../api/endpoints";
+import "swiper/css/effect-coverflow";
 
 // Swiper imports
 import { Swiper, SwiperSlide } from "swiper/react";
-import { Pagination, Autoplay } from "swiper/modules";
+import { Pagination, Autoplay, EffectCoverflow } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/pagination";
 
@@ -29,25 +30,37 @@ const TestimonialsSection = () => {
 
   return (
     <section className="bg-white py-12 px-4">
-      <div className="max-w-6xl mx-auto">
+      <div className="max-w-7xl mx-auto px-4">
         <h2 className="text-3xl md:text-4xl font-extrabold text-left mb-10">
           OUR HAPPY CUSTOMERS
         </h2>
 
         {/* Swiper Testimonials */}
         <Swiper
-          modules={[Pagination, Autoplay]}
-          spaceBetween={20}
-          slidesPerView={1}
-          pagination={{ clickable: true }}
+          modules={[Pagination, Autoplay, EffectCoverflow]}
+          effect="coverflow"
+          grabCursor={true}
+          centeredSlides={true}
+          loop={true}
+          slidesPerView="auto"
           autoplay={{ delay: 3000 }}
-          breakpoints={{
-            768: { slidesPerView: 2 },
-            1024: { slidesPerView: 3 },
+          pagination={{ clickable: true }}
+          // spaceBetween={20}
+          coverflowEffect={{
+            rotate: 0,
+            stretch: 0,
+            depth: 100,
+            modifier: 1,
+            slideShadows: false,
           }}
+          className="w-full max-w-7xl gap-10 mx-auto py-10 "
         >
           {testimonials.map((item, index) => (
-            <SwiperSlide key={index}>
+            <SwiperSlide
+              key={index}
+              className="max-w-xs  mx-4 transition-transform duration-500"
+              style={{ width: "400px" }}
+            >
               <div className="h-full flex flex-col justify-between border rounded-xl p-6 shadow-sm hover:shadow-md transition bg-white min-h-[200px]">
                 <div>
                   <div className="flex items-center mb-2">

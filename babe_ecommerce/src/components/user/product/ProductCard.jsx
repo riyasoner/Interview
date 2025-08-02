@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { FaStar, FaHeart, FaShoppingCart, FaBolt, FaRegHeart } from "react-icons/fa";
+import { FaStar, FaHeart, FaShoppingCart, FaBolt, FaRegHeart, FaTimesCircle } from "react-icons/fa";
 import useApi from "../../../hooks/useApi";
 import endpoints from "../../../api/endpoints";
 import { toast } from "react-toastify";
@@ -97,12 +97,12 @@ const ProductCard = ({ item }) => {
     ));
   };
 
-useEffect(() => {
-  const userId = localStorage.getItem("userId");
-  if (userId) {
-    syncGuestCartToUserCart(userId);
-  }
-}, []);
+  useEffect(() => {
+    const userId = localStorage.getItem("userId");
+    if (userId) {
+      syncGuestCartToUserCart(userId);
+    }
+  }, []);
 
 
 
@@ -137,7 +137,7 @@ useEffect(() => {
       const res = await post(endpoints.addToCart, payload);
       toast.success(res.message || "Product Added Successfully. Go to Cart");
 
-     
+
     } catch (error) {
       toast.error(error.message || "Something went wrong");
     }
@@ -145,29 +145,29 @@ useEffect(() => {
 
 
   const syncGuestCartToUserCart = async (userId) => {
-  const guestCart = JSON.parse(localStorage.getItem("guestCart")) || [];
+    const guestCart = JSON.parse(localStorage.getItem("guestCart")) || [];
 
-  if (guestCart.length === 0) return;
+    if (guestCart.length === 0) return;
 
-  // Prepare the payload for /ecommerce/cartSync
-  const payload = {
-    userId: userId,
-    cartItems: guestCart.map((item) => ({
-      productId: item.id,
-      quantity: item.quantity,
-      variantId: item.variantId || item?.variants?.[0]?.id,
-      priceAtTheTime:item.variants?.[0]?.price
-    })),
+    // Prepare the payload for /ecommerce/cartSync
+    const payload = {
+      userId: userId,
+      cartItems: guestCart.map((item) => ({
+        productId: item.id,
+        quantity: item.quantity,
+        variantId: item.variantId || item?.variants?.[0]?.id,
+        priceAtTheTime: item.variants?.[0]?.price
+      })),
+    };
+
+    try {
+      const res = await post(endpoints.cartSync, payload);
+      localStorage.removeItem("guestCart");
+      toast.success(res.message || "Guest cart synced to your account");
+    } catch (error) {
+      toast.error(error.message || "Failed to sync cart items");
+    }
   };
-
-  try {
-    const res = await post(endpoints.cartSync, payload);
-    localStorage.removeItem("guestCart");
-    toast.success(res.message || "Guest cart synced to your account");
-  } catch (error) {
-    toast.error(error.message || "Failed to sync cart items");
-  }
-};
 
   const buyNow = async (product) => {
     if (!userId) {
@@ -268,11 +268,11 @@ useEffect(() => {
     //   </button>
 
 
-      // <img
-      //   src={firstImage}
-      //   alt={name}
-      //   className="w-full h-52 object-cover mb-4 rounded-lg"
-      // />
+    // <img
+    //   src={firstImage}
+    //   alt={name}
+    //   className="w-full h-52 object-cover mb-4 rounded-lg"
+    // />
 
     //   <h3
     //     className="font-medium text-gray-800 mb-1"
@@ -283,127 +283,140 @@ useEffect(() => {
 
 
     //   <div className="text-lg font-semibold text-gray-900">
-        // ₹{price}
-        // {oldPrice && (
-        //   <span className="ml-2 text-sm line-through text-red-500">
-        //     ₹{oldPrice}
-        //   </span>
+    // ₹{price}
+    // {oldPrice && (
+    //   <span className="ml-2 text-sm line-through text-red-500">
+    //     ₹{oldPrice}
+    //   </span>
     //     )}
-        // <button
-        //   style={{ borderRadius: "10px" }}
-        //   className={`w-full flex items-center justify-center gap-2 mt-1 font-semibold py-2 rounded-2xl transition-all duration-300 shadow-md ${item?.stock === 0 || item?.variants?.some(variant => variant.stock === 0)
-        //     ? "bg-gray-400 cursor-not-allowed text-white"
-        //     : "text-white button hover:bg-purple-700 hover:shadow-lg"
-        //     }`}
-        //   disabled={item?.stock === 0 || item?.variants?.some(variant => variant.stock === 0)}
-        //   onClick={() => {
-        //     if (
-        //       item?.stock === 0 ||
-        //       item?.variants?.some(variant => variant.stock === 0)
-        //     )
-        //       return;
-        //     navigate(buyNow(item));
-        //   }}
-        // >
-        //   <FaBolt className="text-white" />
-        //   Buy Now
-        // </button>
-        // <button
-        //   className="w-full flex items-center justify-center gap-2 font-semibold py-2 mt-2 bg-black rounded-2xl text-white transition-all duration-300 shadow-md hover:shadow-lg hover:bg-gray-900"
-        //   style={{ borderRadius: "10px" }}
-        //   onClick={() => {
+    // <button
+    //   style={{ borderRadius: "10px" }}
+    //   className={`w-full flex items-center justify-center gap-2 mt-1 font-semibold py-2 rounded-2xl transition-all duration-300 shadow-md ${item?.stock === 0 || item?.variants?.some(variant => variant.stock === 0)
+    //     ? "bg-gray-400 cursor-not-allowed text-white"
+    //     : "text-white button hover:bg-purple-700 hover:shadow-lg"
+    //     }`}
+    //   disabled={item?.stock === 0 || item?.variants?.some(variant => variant.stock === 0)}
+    //   onClick={() => {
+    //     if (
+    //       item?.stock === 0 ||
+    //       item?.variants?.some(variant => variant.stock === 0)
+    //     )
+    //       return;
+    //     navigate(buyNow(item));
+    //   }}
+    // >
+    //   <FaBolt className="text-white" />
+    //   Buy Now
+    // </button>
+    // <button
+    //   className="w-full flex items-center justify-center gap-2 font-semibold py-2 mt-2 bg-black rounded-2xl text-white transition-all duration-300 shadow-md hover:shadow-lg hover:bg-gray-900"
+    //   style={{ borderRadius: "10px" }}
+    //   onClick={() => {
 
-        //     addToCart(item)
+    //     addToCart(item)
 
-        //   }}
-        // >
-        //   <FaShoppingCart className="text-white" />
-        //   Add To Cart
-        // </button>
+    //   }}
+    // >
+    //   <FaShoppingCart className="text-white" />
+    //   Add To Cart
+    // </button>
     //   </div>
     // </div>
 
 
-      <div
-          className="product-card"
-          onClick={() =>
-            navigate("/product_page", { state: { productId: product.id } })
+    <div
+      className="product-card"
+      onClick={() =>
+        navigate("/product_page", { state: { productId: product.id } })
+      }
+    >
+      {/* Wishlist Heart Button */}
+      <button
+        onClick={(e) => {
+          e.stopPropagation();
+          if (!userId) {
+
+            return toast.error("Please login to add products to wishlist!")
           }
-        >
-          {/* Wishlist Heart Button */}
-          <button
-            onClick={(e) => toggleWishlist(item, e)}
-            className={`wishlist-button ${wishlistIds.includes(item.id)
-                ? "active-wishlist"
-                : ""
-              }`}
-          >
-            {wishlistIds.includes(item.id) ? (
-              <FaHeart className="text-xl" />
-            ) : (
-              <FaRegHeart className="text-xl" />
-            )}
-          </button>
-    
-          {/* Card content */}
-          <div className="card-content">
-            <div className="product-image">
-                  <img
-        src={firstImage}
-        alt={name}
-        className="w-full h-52 object-cover mb-4 rounded-lg"
-      />
-             
-            </div>
-            <h3>{item.title}</h3>
-            <div className="price">
-                  ₹{price}
-        {oldPrice && (
-          <span className="ml-2 text-sm line-through text-red-500">
-            ₹{oldPrice}
-          </span>
+          toggleWishlist(product, e)
+        }}
+        className={`wishlist-button ${wishlistIds.includes(item.id)
+          ? "active-wishlist"
+          : ""
+          }`}
+      >
+        {wishlistIds.includes(item.id) ? (
+          <FaHeart className="text-xl" />
+        ) : (
+          <FaRegHeart className="text-xl" />
         )}
-            </div>
-            {(item?.stock === 0 ||
-              item?.variants?.some((v) => v.stock === 0)) && (
-                <span className="out-of-stock">Out Of Stock</span>
-              )}
-            {/* Buy Now button */}
-            <button
-              className={`buy-now-btn ${item?.stock === 0 ||
-                item?.variants?.some((v) => v.stock === 0)
-                  ? "disabled"
-                  : ""
-                }`}
-              onClick={(e) => {
-                e.stopPropagation();
-                if(!userId){
+      </button>
+
+      {/* Card content */}
+      <div className="card-content">
+        <div className="product-image">
+          <img
+            src={firstImage}
+            alt={name}
+            className="w-full h-52 object-cover mb-4 rounded-lg"
+          />
+
+        </div>
+        <h3>{item.title}</h3>
+        <div className="price">
+          ₹{price}
+          {oldPrice && (
+            <span className="ml-2 text-sm line-through text-red-500">
+              ₹{oldPrice}
+            </span>
+          )}
+        </div>
+        {(item?.stock === 0 ||
+          item?.variants?.some((v) => v.stock === 0)) && (
+            <span className="out-of-stock f" style={{ fontStyle: "italic", fontSize: "12px" }}>Out Of Stock</span>
+          )}
+        {/* Buy Now button */}
+        <button
+          className={`buy-now-btn ${item?.stock === 0 ||
+            item?.variants?.some((v) => v.stock === 0)
+            ? "disabled"
+            : ""
+            }`}
+          onClick={(e) => {
+            e.stopPropagation();
+            if (!userId) {
               return navigate("/login")
             }
-                if (
-                  item?.stock === 0 ||
-                  item?.variants?.some((v) => v.stock === 0)
-                )
-                  return;
-                navigate(buyNow(item));
-              }}
-            >
-              <FaBolt /> Buy Now
-            </button>
-          </div>
-    
-          {/* Hover center Add to Cart */}
-          <div
-            className="center-button"
-            onClick={(e) => {
-              e.stopPropagation();
-              addToCart(item);
-            }}
-          >
-            <FaShoppingCart />
-           
-          </div>
-        </div>
+            if (
+              item?.stock === 0 ||
+              item?.variants?.some((v) => v.stock === 0)
+            )
+              return;
+            navigate(buyNow(item));
+          }}
+        >
+          {(item?.stock === 0 ||
+            item?.variants?.some((v) => v.stock === 0)) ? (<>
+              <FaTimesCircle className="inline-block mr-1 text-red-600" />
+              Out Of Stock
+            </>) : <>
+            <FaBolt className="inline-block mr-1" />
+            Buy Now</>}
+        </button>
+      </div>
+
+      {/* Hover center Add to Cart */}
+      <div
+        className="center-button"
+        onClick={(e) => {
+          e.stopPropagation();
+          addToCart(item);
+        }}
+      >
+        <FaShoppingCart />
+
+      </div>
+    </div>
 
 
   );

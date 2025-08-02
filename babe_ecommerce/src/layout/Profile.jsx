@@ -28,6 +28,8 @@ import { RiLockPasswordLine } from "react-icons/ri";
 import { toast } from "react-toastify";
 import { confirmAlert } from "react-confirm-alert";
 import CreateTicket from "../components/admin/CreateTicket";
+import Wishlist from "../components/user/Wishlist/Wishlist";
+import { useLocation, useNavigate } from "react-router-dom";
 
 const Profile = () => {
   const { get, post, patch } = useApi();
@@ -38,6 +40,13 @@ const Profile = () => {
   const [addresses, setAddresses] = useState([]);
   const [addresEdit, setEditAddreess] = useState(null)
   const [userTickets, setUserTickets] = useState([]);
+  const navigate = useNavigate()
+  const {state}=useLocation();
+  const Tab=state?.activeTab|| "profile"
+   useEffect(()=>{
+       setActiveTab(Tab)
+   },[Tab])
+
   useEffect(() => {
     if (activeTab === "customer") {
       fetchUserTickets();
@@ -341,11 +350,11 @@ const Profile = () => {
           {/* Edit Profile Button */}
           <div className="absolute right-6 top-6">
             <button
-              className="text-sm px-5 py-1.5 rounded-full text-[#3E4152] border border-[#3E4152] satosi-light hover:bg-[#f7f7f7] transition duration-200 shadow-sm"
-              onClick={() => setActiveTab("edit")}
-            >
-              Edit Profile
-            </button>
+  className="w-full sm:w-auto text-xs sm:text-sm px-4 sm:px-5 py-2 rounded-full text-[#3E4152] border border-[#3E4152] satosi-light hover:bg-[#f7f7f7] transition duration-200 shadow-sm"
+  onClick={() => setActiveTab("edit")}
+>
+  Edit Profile
+</button>
 
           </div>
 
@@ -749,7 +758,7 @@ const Profile = () => {
           <div className="flex justify-between items-center">
             <h2 className="text-2xl font-bold text-gray-800">Your Support Tickets</h2>
             <button
-              className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded shadow"
+              className="button text-white px-4 py-2 rounded shadow w-full sm:w-auto text-sm sm:text-base"
               onClick={() => setActiveTab("createTicket")}
             >
               + Create Ticket
@@ -783,8 +792,8 @@ const Profile = () => {
                       <strong>Priority:</strong>{" "}
                       <span
                         className={`inline-block px-2 py-0.5 rounded-full font-medium ${ticket.priority === "high"
-                            ? "bg-red-100 text-red-600"
-                            : "bg-yellow-100 text-yellow-600"
+                          ? "bg-red-100 text-red-600"
+                          : "bg-yellow-100 text-yellow-600"
                           }`}
                       >
                         {ticket.priority}
@@ -959,10 +968,20 @@ const Profile = () => {
 
       )
     }
-
-    if (activeTab === "logout") {
-      return <div className="text-center text-red-600 mt-4 font-semibold">You have been logged out.</div>;
+    if (activeTab === "wishlist") {
+      return <Wishlist />
     }
+    if (activeTab === "logout") {
+      localStorage.removeItem("accessToken");
+      localStorage.removeItem("refreshToken");
+      localStorage.removeItem("userType");
+      localStorage.removeItem("userId");
+
+      navigate("/"); // or "/login" if you want to redirect to login page
+      return;
+    }
+
+
 
     return null;
   };
@@ -971,12 +990,18 @@ const Profile = () => {
 
   const tabs = [
     { key: "profile", icon: <FaUserCircle />, label: "Overview" },
-    { key: "edit", icon: <FaUserCircle />, label: "Edit Profile" },
+    { key: "wishlist", icon: <FaHeart />, label: "Wishlist" },
     { key: "orders", icon: <FaBoxOpen />, label: "Orders" },
+
+
     { key: "address", icon: <FaMapMarkerAlt />, label: "Address Book" },
     { key: "changepassword", icon: <RiLockPasswordLine />, label: "Change Password" },
     { key: "customer", icon: <FaChartBar />, label: "Customer Support" },
+
+    { key: "edit", icon: <FaUserCircle />, label: "Edit Profile" },
+
     { key: "logout", icon: <FaSignOutAlt />, label: "Logout", danger: true },
+
 
 
   ];
@@ -984,44 +1009,54 @@ const Profile = () => {
   return (
     <>
       <Navbar />
-      <div className="min-h-screen bg-gray-100 p-6">
-  <div className="w-full bg-white rounded-2xl shadow-lg flex overflow-hidden" style={{ height: '80vh' }}>
-    {/* Sidebar */}
-    <div className="w-1/4 bg-gray-50 border-r p-6 space-y-8 overflow-y-auto sticky top-6 self-start h-fit">
-      <div className="flex items-center gap-3">
-        <img src={`${user?.profileImage}`} className="w-15 h-15 rounded-full" alt="" />
-        <div>
-          <p className="font-semibold text-gray-800">Hello,</p>
-          <p className="text-sm text-gray-600">{user?.fullName || "User"}</p>
+      <div className="min-h-screen bg-gray-100 p-4 md:p-6">
+        <div className="bg-white rounded-2xl shadow-lg flex flex-col md:flex-row overflow-hidden" style={{ minHeight: '90vh' }}>
+
+          {/* Sidebar */}
+          <div className="w-full md:w-1/4 bg-gray-50 border-r p-4 md:p-6 space-y-6 overflow-y-auto md:sticky top-6 md:self-start md:h-fit">
+            <div className="flex items-center gap-3">
+              {/* <img src={`${user?.profileImage}`} className="w-15 h-15 rounded-full" alt="" /> */}
+              <div>
+                <p className="font-bold text-gray-800">
+                  Hello, {user?.fullName || "User"}
+                  <br />
+                  <span className="text-sm font-bold text-gray-600">{user?.phoneNo || "No"}</span>
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              {tabs.map((tab) => (
+                <React.Fragment key={tab.key}>
+                  <button
+                    onClick={() => setActiveTab(tab.key)}
+                    className={`flex items-center gap-3 px-4 py-2 w-full rounded-lg text-left ${activeTab === tab.key
+                        ? "button text-white"
+                        : tab.danger
+                          ? "text-red-600 hover:bg-red-50"
+                          : "hover:bg-gray-200 text-gray-800"
+                      }`}
+                  >
+                    {tab.icon}
+                    <span className="text-sm">{tab.label}</span>
+                  </button>
+
+                  {/* Optional horizontal line after specific tabs */}
+                  {["profile", "orders", "changepassword", "customer"].includes(tab.key) && (
+                    <hr className="border-gray-300" />
+                  )}
+                </React.Fragment>
+              ))}
+            </div>
+          </div>
+
+          {/* Main Content */}
+          <div className="w-full md:w-3/4 p-4 md:p-6 overflow-y-auto" style={{ maxHeight: '80vh' }}>
+            {renderTabContent()}
+          </div>
         </div>
       </div>
 
-      <div className="space-y-2">
-        {tabs.map((tab) => (
-          <button
-            key={tab.key}
-            onClick={() => setActiveTab(tab.key)}
-            className={`flex items-center gap-3 px-4 py-2 w-full rounded-lg text-left ${
-              activeTab === tab.key
-                ? "button text-white"
-                : tab.danger
-                ? "text-red-600 hover:bg-red-50"
-                : "hover:bg-gray-200 text-gray-800"
-            }`}
-          >
-            {tab.icon}
-            <span className="text-sm">{tab.label}</span>
-          </button>
-        ))}
-      </div>
-    </div>
-
-    {/* Main Content */}
-    <div className="w-3/4 p-6 overflow-y-auto" style={{ maxHeight: '80vh' }}>
-      {renderTabContent()}
-    </div>
-  </div>
-</div>
 
 
       <Footer />

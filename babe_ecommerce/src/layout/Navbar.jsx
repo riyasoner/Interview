@@ -4,6 +4,7 @@ import {
   FaHeart, FaSignInAlt, FaBoxOpen,
   FaRegHeart,
   FaRegUser,
+  FaEdit,
 } from "react-icons/fa";
 import { IoMdArrowDropdown } from "react-icons/io";
 import { NavLink, Link, useNavigate } from "react-router-dom";
@@ -31,6 +32,23 @@ const Navbar = () => {
   const { get } = useApi();
   const userId = localStorage.getItem("userId")
   const [activeCategoryId, setActiveCategoryId] = useState(null);
+   const [user, setUser] = useState(null);
+
+   useEffect(()=>{
+     fetchUserById()
+   },[])
+    const fetchUserById = async () => {
+       try {
+         const response = await get(`${endpoints.getUserById}/${userId}`);
+         if (response.status && response.data) {
+           const data = response.data;
+           setUser(data);
+         
+         }
+       } catch (error) {
+         console.log("Error fetching user by ID:", error);
+       }
+     };
 
 
   const [cartCount, setCardCount] = useState(0);
@@ -38,7 +56,7 @@ const Navbar = () => {
 
   const [keyword, setKeyword] = useState("");
   const hoverTimeout = useRef(null);
-const leaveTimeout = useRef(null);
+  const leaveTimeout = useRef(null);
 
 
   const handleSearchKey = (e) => {
@@ -176,7 +194,7 @@ const leaveTimeout = useRef(null);
             className="text-2xl font-bold nav-text  cursor-pointer"
             onClick={() => navigate("/")}
           >
-            <img src="/image.png" className="h-10 w-10"/>
+            Bab {/* <img src="/image.png" className="h-10 w-10"/> */}
           </div>
 
           {/* ------------ desktop links ------------ */}
@@ -185,7 +203,7 @@ const leaveTimeout = useRef(null);
               to="/"
               style={{ textDecoration: "none" }}
               className={({ isActive }) =>
-                `pb-1 ${isActive ? " text-gray" : "text-gray"}`
+                `  ${isActive ? " text-gray" : "text-gray"}`
               }
             >
               Home
@@ -217,7 +235,7 @@ const leaveTimeout = useRef(null);
                   }}
                   onClick={() => setActiveCategoryId(item.id)}
                   state={{ categoryId: item.id }}
-                  className={`pb-1 px-2 ${activeCategoryId === item.id ? "text-gray" : "text-gray"}`}
+                  className={` px-2 ${activeCategoryId === item.id ? "text-gray" : "text-gray"}`}
 
                 >
                   {item.name}
@@ -256,7 +274,7 @@ const leaveTimeout = useRef(null);
           </div>
 
           {/* ------------ desktop search ------------ */}
-          <div className="hidden md:flex items-center border bg-gray-100 rounded-4xl" style={{ width: "35rem", padding: "10px" }}>
+          <div className="hidden md:flex items-center border  bg-gray-100 rounded-4xl" style={{ width: "38rem", padding: "10px" }}>
             <FaSearch className="text-gray-500 mr-2" />
             <input
               type="text"
@@ -279,51 +297,71 @@ const leaveTimeout = useRef(null);
               {isProfileDropdownOpen && (
                 <div className="absolute right-0 mt-2 w-44 bg-white border  rounded-lg shadow-lg z-50">
                   <ul className="py-2 text-sm text-gray-700">
-                    {!token?(
+                    {!token ? (
                       <>
                       
-                      <li
-                      onClick={() => {
-                        setIsProfileDropdownOpen(false);
-                        navigate("/signup")
-                      }}
-                      className=" py-2 hover:bg-gray-100 nav-text cursor-pointer flex items-center gap-2"
-                    >
-                      <FaSignInAlt /> Signup
-                    </li>
-                     <li
-                      onClick={() => {
-                        setIsProfileDropdownOpen(false);
-                        if (token) { localStorage.clear(); toast.success("Logout Successfully"); navigate("/signup"); }
-                        else navigate("/login");
-                      }}
-                      className=" py-2 hover:bg-gray-100 nav-text cursor-pointer flex items-center gap-2"
-                    >
-                      <FaSignInAlt /> {token ? "Logout" : "Login"}
-                    </li>
-                    </>
-                  ):(<>
+
+                        <li
+                          onClick={() => {
+                            setIsProfileDropdownOpen(false);
+                            navigate("/signup")
+                          }}
+                          className=" py-2 hover:bg-gray-100 nav-text cursor-pointer flex items-center gap-2"
+                        >
+                          <FaSignInAlt /> Signup
+                        </li>
+                        <li
+                          onClick={() => {
+                            setIsProfileDropdownOpen(false);
+                            if (token) { localStorage.clear(); toast.success("Logout Successfully"); navigate("/signup"); }
+                            else navigate("/login");
+                          }}
+                          className=" py-2 hover:bg-gray-100 nav-text cursor-pointer flex items-center gap-2"
+                        >
+                          <FaSignInAlt /> {token ? "Logout" : "Login"}
+                        </li>
+                      </>
+                    ) : (<>
+                      <p>Hello, {user?.fullName}<br/>
+                      {user?.phoneNo}
+                      </p>
+                     
+                    <hr/>
+                    <li onClick={() => { setIsProfileDropdownOpen(false); navigate("/cart"); }}
+                        className=" py-2 nav-text hover:bg-gray-100 cursor-pointer flex items-center gap-2">
+                        <MdOutlineShoppingCart /> Cart
+                      </li>
+                    <li onClick={() => { setIsProfileDropdownOpen(false); navigate("/wishlist"); }}
+                        className=" py-2 nav-text hover:bg-gray-100 cursor-pointer flex items-center gap-2">
+                        <FaHeart /> Wishlist
+                      </li>
+                     
+                      <li onClick={() => { setIsProfileDropdownOpen(false); navigate("/profile"); }}
+                        className=" py-2 nav-text hover:bg-gray-100 cursor-pointer flex items-center gap-2">
+                        <FaUser /> Profile
+                      </li>
+                      <li onClick={() => { setIsProfileDropdownOpen(false); navigate("/myorder"); }}
+                        className=" py-2 nav-text hover:bg-gray-100 cursor-pointer flex items-center gap-2">
+                        <FaBoxOpen /> My Order
+                      </li>
+                      <hr/>
+                      <li onClick={() => { setIsProfileDropdownOpen(false); navigate("/profile",{state:{activeTab:"edit"}}); }}
+                        className=" py-2 nav-text hover:bg-gray-100 cursor-pointer flex items-center gap-2">
+                        <FaEdit /> Edit Profile
+                      </li>
                        <li
-                      onClick={() => {
-                        setIsProfileDropdownOpen(false);
-                        if (token) { localStorage.clear(); toast.success("Logout Successfully"); navigate("/"); }
-                        else navigate("/login");
-                      }}
-                      className=" py-2 hover:bg-gray-100 nav-text cursor-pointer flex items-center gap-2"
-                    >
-                      <FaSignInAlt /> {token ? "Logout" : "Login"}
-                    </li>
-                     <li onClick={() => { setIsProfileDropdownOpen(false); navigate("/profile"); }}
-                      className=" py-2 nav-text hover:bg-gray-100 cursor-pointer flex items-center gap-2">
-                      <FaUser /> Profile
-                    </li>
-                    <li onClick={() => { setIsProfileDropdownOpen(false); navigate("/myorder"); }}
-                      className=" py-2 nav-text hover:bg-gray-100 cursor-pointer flex items-center gap-2">
-                      <FaBoxOpen /> My Order
-                    </li>
+                        onClick={() => {
+                          setIsProfileDropdownOpen(false);
+                          if (token) { localStorage.clear(); toast.success("Logout Successfully"); navigate("/"); }
+                          else navigate("/login");
+                        }}
+                        className=" py-2 hover:bg-gray-100 nav-text cursor-pointer flex items-center gap-2"
+                      >
+                        <FaSignInAlt /> {token ? "Logout" : "Login"}
+                      </li>
                     </>)}
-                    
-                   
+
+
                   </ul>
                 </div>
               )}
@@ -356,63 +394,43 @@ const leaveTimeout = useRef(null);
         {/* ------------------ MOBILE MENU ------------------ */}
         {isMobileMenuOpen && (
           <div className="md:hidden bg-white px-6 pb-6 animate-slide-down space-y-3">
-            {/* Shop accordion */}
-            <div className="border-b py-2">
-              <button
-                onClick={() => setIsMobileShopOpen(!isMobileShopOpen)}
-                className="flex items-center justify-between w-full text-gray-800 font-medium"
-              >
-                Shop <IoMdArrowDropdown className={`transition-transform ${isMobileShopOpen ? "rotate-180" : ""}`} />
-              </button>
+            {/* Home Link */}
+            <Link to="/" className="block py-2 text-gray font-medium border-b">Home</Link>
 
-              {isMobileShopOpen && (
-                <div className="mt-2 ml-4 space-y-1 text-sm text-gray-600">
-                  {categories.map((cat) => (
-                    <div key={cat.id} className="mt-2">
-                      {/* Clicking this will both navigate and open subcategories */}
-                      <div
-                        onClick={() => {
-                          setOpenMobileCat(openMobileCat === cat.id ? null : cat.id);
-                          navigate("/product_list", { state: { categoryId: cat.id } });
-                        }}
-                        className="flex items-center justify-between w-full text-gray-800 font-medium cursor-pointer"
-                      >
-                        {cat.name}
-                        <IoMdArrowDropdown
-                          className={`transition-transform ${openMobileCat === cat.id ? "rotate-180" : ""}`}
-                        />
-                      </div>
-
-                      {/* Show subcategories */}
-                      {openMobileCat === cat.id && cat.subs && cat.subs.length > 0 && (
-                        <ul className="ml-4 mt-2 space-y-1 text-sm text-gray-600">
-                          {cat.subs.map((sub) => (
-                            <li key={sub.id}>
-                              <Link
-                                to="/product_list"
-                                state={{ categoryId: sub.id }}
-                                className="block text-gray hover:text-black"
-                                style={{ textDecoration: "none" }}
-                              >
-                                {sub.name}
-                              </Link>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </div>
-                  ))}
-
+            {/* Categories with Subcategories */}
+            {categories.map((cat) => (
+              <div key={cat.id} className="border-b py-2">
+                <div
+                  onClick={() => {
+                    setOpenMobileCat(openMobileCat === cat.id ? null : cat.id);
+                    setActiveCategoryId(cat.id);
+                    navigate("/product_list", { state: { categoryId: cat.id } });
+                  }}
+                  className="flex items-center justify-between w-full text-gray-800 font-medium cursor-pointer"
+                >
+                  {cat.name}
+                  <IoMdArrowDropdown className={`transition-transform ${openMobileCat === cat.id ? "rotate-180" : ""}`} />
                 </div>
-              )}
-            </div>
 
-            {/* Direct links */}
-            <Link to="/on_sale" className="block py-2 text-gray font-medium border-b" style={{ textDecoration: "none" }}>On Sale</Link>
-            <Link to="/new_arrival" className="block py-2 text-gray font-medium border-b" style={{ textDecoration: "none" }}>New Arrivals</Link>
-            <Link to="/product_list" className="block py-2 text-gray font-medium border-b" style={{ textDecoration: "none" }}>Brands</Link>
+                {openMobileCat === cat.id && cat.subs?.length > 0 && (
+                  <ul className="ml-4 mt-2 space-y-1 text-sm text-gray-600">
+                    {cat.subs.map((sub) => (
+                      <li key={sub.id}>
+                        <Link
+                          to="/product_list"
+                          state={{ categoryId: sub.id }}
+                          className="block text-gray hover:text-black"
+                        >
+                          {sub.name}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            ))}
 
-            {/* Search */}
+            {/* Search Bar */}
             <div className="flex items-center bg-gray-100 px-3 py-2 rounded-md mt-2">
               <FaSearch className="text-gray-500 mr-2" />
               <input
@@ -423,9 +441,82 @@ const leaveTimeout = useRef(null);
                 onChange={(e) => setKeyword(e.target.value)}
                 onKeyDown={handleSearchKey}
               />
-
             </div>
+
+            {/* Wishlist & Cart */}
+            {/* <div className="flex items-center justify-start gap-6 mt-4">
+              <Link to="/wishlist" className="relative p-2 rounded-full nav-text-bg text-white">
+                <FaRegHeart size={20} />
+              </Link>
+              <Link to="/cart" className="relative p-2 rounded-full nav-text-bg text-white">
+                <MdOutlineShoppingCart size={20} />
+                {cartCount > 0 && (
+                  <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs w-5 h-5 flex items-center justify-center rounded-full">
+                    {cartCount}
+                  </span>
+                )}
+              </Link>
+            </div> */}
+
+            {/* Profile Options */}
+            {/* <div className="mt-4 border-t pt-4">
+              {!token ? (
+                <>
+                  <div
+                    onClick={() => {
+                      setIsMobileMenuOpen(false);
+                      navigate("/signup");
+                    }}
+                    className="flex items-center gap-2 py-2 nav-text cursor-pointer hover:bg-gray-100"
+                  >
+                    <FaSignInAlt /> Signup
+                  </div>
+                  <div
+                    onClick={() => {
+                      setIsMobileMenuOpen(false);
+                      navigate("/login");
+                    }}
+                    className="flex items-center gap-2 py-2 nav-text cursor-pointer hover:bg-gray-100"
+                  >
+                    <FaSignInAlt /> Login
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div
+                    onClick={() => {
+                      setIsMobileMenuOpen(false);
+                      localStorage.clear();
+                      toast.success("Logout Successfully");
+                      navigate("/");
+                    }}
+                    className="flex items-center gap-2 py-2 nav-text cursor-pointer hover:bg-gray-100"
+                  >
+                    <FaSignInAlt /> Logout
+                  </div>
+                  <div
+                    onClick={() => {
+                      setIsMobileMenuOpen(false);
+                      navigate("/profile");
+                    }}
+                    className="flex items-center gap-2 py-2 nav-text cursor-pointer hover:bg-gray-100"
+                  >
+                    <FaUser /> Profile
+                  </div>
+                  <div
+                    onClick={() => {
+                      setIsMobileMenuOpen(false);
+                      navigate("/myorder");
+                    }}
+                    className="flex items-center gap-2 py-2 nav-text cursor-pointer hover:bg-gray-100"
+                  >
+                    <FaBoxOpen /> My Order
+                  </div>
+                </>
+              )}
+            </div> */}
           </div>
+
         )}
       </nav>
     </>

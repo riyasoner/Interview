@@ -43,7 +43,7 @@ function Hero() {
   return (
     <>
       {/* 👉 Show only on md+ (tablet and desktop) */}
-      <div className="hidden md:block w-full h-[90vh] relative group overflow-hidden">
+      <div className="hidden md:block w-full h-[80vh] relative group overflow-hidden">
         {swiperReady && (
           <Swiper
             spaceBetween={30}
@@ -77,7 +77,7 @@ function Hero() {
                     <h2 className="text-2xl md:text-5xl font-bold drop-shadow-md mb-2 md:mb-4">
                       {slide.title}
                     </h2>
-                    <p className="text-sm md:text-xl drop-shadow-md">
+                    <p className="text-sm md:text-xl drop-shadow-md custom-swiper">
                       {slide.subtitle}
                     </p>
                   </div>

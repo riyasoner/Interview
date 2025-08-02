@@ -3,7 +3,7 @@ import "../../../App.css";
 import useApi from "../../../hooks/useApi";
 import endpoints from "../../../api/endpoints";
 import { useNavigate } from "react-router-dom";
-import { FaHeart, FaRegHeart } from "react-icons/fa";
+import { FaFlagCheckered, FaHeart, FaRegHeart, FaTimesCircle } from "react-icons/fa";
 import { toast } from "react-toastify";
 import Navbar from "../../../layout/Navbar";
 import Footer from "../../../layout/Footer";
@@ -283,103 +283,8 @@ const Onsale = () => {
     return (
 
 
-      //   <div ref={isLast ? lastProductRef : null}
-      //     className="border rounded-2xl p-4 shadow-sm hover:shadow-lg hover:scale-[1.015] transition-all duration-300 cursor-pointer relative group bg-white"
-      //   onClick={() =>
-      //     navigate("/product_page", { state: { productId: product.id } })
-      //   }
-      //   >
-      //     {/* Wishlist Heart Button */}
-      //     <button
-      //       style={{ borderRadius: "50%" }}
-      //       onClick={(e) => toggleWishlist(product, e)}
-      //       className={`absolute right-2 top-2 z-10 p-2 rounded-full transition duration-300 ${wishlistIds.includes(product.id)
-      //         ? "bg-red-500 text-white"
-      //         : "bg-white text-purple"
-      //         }`}
-      //     >
-      //       {wishlistIds.includes(product.id) ? (
-      //         <FaHeart className="text-xl" />
-      //       ) : (
-      //         <FaRegHeart className="text-xl group-hover:scale-110 transition-transform duration-300" />
-      //       )}
-      //     </button>
+   
 
-
-
-      //     {/* Product Image */}
-      //     <div className="overflow-hidden rounded-xl mb-4">
-      //       <img
-      //         src={getFirstImage(product)}
-      //         alt={product.title}
-      //         className="w-full h-52 object-cover transform group-hover:scale-105 transition-transform duration-300"
-      //       />
-      //     </div>
-
-      //     {/* Product Title */}
-      //     <h3
-      //       className="font-medium text-gray-800 mb-1"
-      //       style={{ fontSize: 20 }}
-      //     >
-      //       {product.title}
-      //     </h3>
-
-      //     {/* Rating */}
-      //     {/* <div className="flex items-center text-yellow-500 text-sm mb-1">
-      //           {repeatRating(product.rating)}
-      //           <span className="ml-1 text-gray-500">({product.rating ?? 4})</span>
-      //         </div> */}
-
-      //     {/* Price */}
-      //     <div className="text-lg font-semibold text-gray-900">
-      //       ₹{product.price}
-      //       {getOldPrice(product) && (
-      //         <span className="ml-2 text-sm line-through text-red-500">
-      //           ₹{getOldPrice(product)}
-      //         </span>
-      //       )}
-      //     </div>
-      //     <div className="text-lg font-semibold text-gray-900">
-      //       {(product?.stock === 0 ||
-      //         product?.variants?.some(variant => variant.stock === 0)) && (
-      //           <span className="text-gray-500 text-sm italic">Out Of Stock</span>
-      //         )}
-      //     </div>
-
-      //     {/* Buttons */}
-      //  <button
-      //       style={{borderRadius:"10px"}}
-      //         className={`w-full flex items-center justify-center gap-2 mt-1 font-semibold py-2 rounded-2xl transition-all duration-300 shadow-md ${product?.stock === 0 || product?.variants?.some(variant => variant.stock === 0)
-      //             ? "bg-gray-400 cursor-not-allowed text-white"
-      //             : "text-white button hover:bg-purple-700 hover:shadow-lg"
-      //           }`}
-      //         disabled={product?.stock === 0 || product?.variants?.some(variant => variant.stock === 0)}
-      //         onClick={() => {
-      //           if (
-      //             product?.stock === 0 ||
-      //             product?.variants?.some(variant => variant.stock === 0)
-      //           )
-      //             return;
-      //           navigate(buyNow(product));
-      //         }}
-      //       >
-      //         <FaBolt className="text-white" />
-      //         Buy Now
-      //       </button>
-
-      //     <button
-      //       className="w-full flex items-center justify-center gap-2 font-semibold py-2 mt-2 bg-black rounded-2xl text-white transition-all duration-300 shadow-md hover:shadow-lg hover:bg-gray-900"
-      //       style={{ borderRadius: "10px" }}
-      //       onClick={() => {
-
-      //         addToCart(product)
-
-      //       }}
-      //     >
-      //       <FaShoppingCart className="text-white" />
-      //       Add To Cart
-      //     </button>
-      //   </div>
 
       <div ref={isLast ? lastProductRef : null}
         className="product-card"
@@ -389,7 +294,14 @@ const Onsale = () => {
       >
         {/* Wishlist Heart Button */}
         <button
-          onClick={(e) => toggleWishlist(product, e)}
+          onClick={(e) => {
+            e.stopPropagation();
+            if (!userId) {
+
+              return toast.error("Please login to add products to wishlist!")
+            }
+            toggleWishlist(product, e)
+          }}
           className={`wishlist-button ${wishlistIds.includes(product.id)
             ? "active-wishlist"
             : ""
@@ -438,7 +350,13 @@ const Onsale = () => {
               navigate(buyNow(product));
             }}
           >
-            <FaBolt /> Buy Now
+             {(product?.stock === 0 ||
+                        product?.variants?.some((v) => v.stock === 0)) ? (<>
+                          <FaTimesCircle className="inline-block mr-1" />
+                          Out Of Stock
+                        </>) : (<>
+                          <FaBolt className="inline-block mr-1" />
+                          Buy Now</>)}
           </button>
         </div>
 
@@ -483,7 +401,10 @@ const Onsale = () => {
           </div>
 
           {!hasMore && (
-            <p className="text-center mt-6 text-gray-500">🎉 You’ve reached the end!</p>
+             <p className="text-center mt-6 text-gray-600 text-lg font-semibold flex items-center justify-center gap-2">
+                          <FaFlagCheckered className="text-green-500 text-xl" />
+                          You’ve reached the end!
+                        </p>
           )}
         </div>
       </section>

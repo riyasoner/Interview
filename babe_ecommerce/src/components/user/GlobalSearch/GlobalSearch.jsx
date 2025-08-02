@@ -3,7 +3,7 @@ import "../../../App.css";
 import useApi from "../../../hooks/useApi";
 import endpoints from "../../../api/endpoints";
 import { useNavigate, useLocation } from "react-router-dom";
-import { FaHeart, FaRegHeart, FaBolt, FaShoppingCart } from "react-icons/fa";
+import { FaHeart, FaRegHeart, FaBolt, FaShoppingCart, FaTimesCircle } from "react-icons/fa";
 import { toast } from "react-toastify";
 import EmptyProducts from "../pages/EmptyProducts";
 
@@ -321,7 +321,13 @@ const GlobalSearch = () => {
             navigate(buyNow(product));
           }}
         >
-          <FaBolt /> Buy Now
+           {(product?.stock === 0 ||
+                                 product?.variants?.some((v) => v.stock === 0)) ? (<>
+                                   <FaTimesCircle className="inline-block mr-1" />
+                                   Out Of Stock
+                                 </>) : (<>
+                                   <FaBolt className="inline-block mr-1" />
+                                   Buy Now</>)}
         </button>
       </div>
 
