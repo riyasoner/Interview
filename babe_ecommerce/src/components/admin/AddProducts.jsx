@@ -19,11 +19,13 @@ const AddProduct = () => {
   const [categories, setCategories] = useState([]);
   const navigate = useNavigate();
   const [selectedSubcategories, setSelectedSubcategories] = useState([]);
+  const [selectedCategories, setSelectedCategories] = useState([]);
+
 
   useEffect(() => {
     const fetchCategories = async () => {
       try {
-        const response = await get(endpoints.getAllCategories);
+        const response = await get(endpoints.getAllMainCategories);
         setCategories(response.data || []);
       } catch (error) {
         console.log(error.message || "Error fetching categories");
@@ -36,6 +38,8 @@ const AddProduct = () => {
     title: "",
     description: "",
     categoryId: "",
+    mainCategoryId: '',
+    subCategoryId: "",
     brand: "",
     price: "",
     discountPercent: "",
@@ -66,6 +70,8 @@ const AddProduct = () => {
     title: Yup.string().required("Title is required"),
     description: Yup.string().required("Description is required"),
     categoryId: Yup.string().required("Category is required"),
+    mainCategoryId: Yup.string().required("Main Category is required"),
+    subCategoryId: Yup.string().required("Sub Category is required"),
     brand: Yup.string().required("Brand is required"),
     price: Yup.number().required("Price is required"),
     stock: Yup.number().required("Stock is required"),
@@ -138,6 +144,9 @@ const AddProduct = () => {
       formData.append("variants", JSON.stringify(values.variants));
       formData.append("addedBy", userType);
       formData.append("sellerId", userId);
+      // formData.append("mainCategoryId", values.mainCategoryId);
+      // formData.append("categoryId", values.categoryId);
+      // formData.append("subCategoryId", values.subCategoryId);
 
       const response = await post(endpoints.addProduct, formData);
       toast.success(response.message || "Product added successfully");
@@ -230,53 +239,86 @@ const AddProduct = () => {
 
                 {/* Category dropdown */}
                 <div>
-                  <label className="block mb-1">Category</label>
+                  <label className="block mb-1">Main Category</label>
                   <select
                     className="w-full border px-3 py-2 rounded"
                     onChange={(e) => {
-                      const selectedCatId = parseInt(e.target.value);
-                      const selectedCategory = categories.find(cat => cat.id === selectedCatId);
+                      const selectedMainCatId = parseInt(e.target.value);
+                      const selectedCategory = categories.find(cat => cat.id === selectedMainCatId);
 
-                      if (selectedCategory?.subcategories?.length > 0) {
-                        setSelectedSubcategories(selectedCategory.subcategories);
-                        setFieldValue("categoryId", ""); // wait for subcategory selection
-                      } else {
+                      setFieldValue("mainCategoryId", selectedMainCatId); // ✅
+
+                      if (selectedCategory?.categories?.length > 0) {
+                        setSelectedCategories(selectedCategory.categories);
                         setSelectedSubcategories([]);
-                        setFieldValue("categoryId", selectedCatId); // directly use this ID
+                        setFieldValue("categoryId", "");        // clear sub level
+                        setFieldValue("subCategoryId", "");     // clear sub-sub level
+                      } else {
+                        setSelectedCategories([]);
+                        setSelectedSubcategories([]);
+                        setFieldValue("categoryId", "");
+                        setFieldValue("subCategoryId", "");
                       }
                     }}
                   >
-                    <option value="">Select Category</option>
-                    {categories.map((cat) => (
-                      <option key={cat.id} value={cat.id}>
-                        {cat.name}
+                    <option value="">Select  Category</option>
+                    {categories.map((mainCat) => (
+                      <option key={mainCat.id} value={mainCat.id}>
+                        {mainCat.name}
                       </option>
                     ))}
                   </select>
                 </div>
 
-                {selectedSubcategories.length > 0 && (
-                  <div>
-                    <label className="block mb-1">Subcategory</label>
-                    <Field
-                      as="select"
-                      name="categoryId"
+                {selectedCategories?.length > 0 && (
+                  <div className="mt-4">
+                    <label className="block mb-1">Sub Category</label>
+                    <select
                       className="w-full border px-3 py-2 rounded"
+                      onChange={(e) => {
+                        const selectedCatId = parseInt(e.target.value);
+                        const selectedSub = selectedCategories.find(cat => cat.id === selectedCatId);
+
+                        setFieldValue("categoryId", selectedCatId); // ✅
+
+                        if (selectedSub?.subCategories?.length > 0) {
+                          setSelectedSubcategories(selectedSub.subCategories);
+                          setFieldValue("subCategoryId", "");
+                        } else {
+                          setSelectedSubcategories([]);
+                          setFieldValue("subCategoryId", "");
+                        }
+                      }}
                     >
-                      <option value="">Select Subcategory</option>
+                      <option value="">Select Category</option>
+                      {selectedCategories.map((cat) => (
+                        <option key={cat.id} value={cat.id}>
+                          {cat.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
+                {selectedSubcategories?.length > 0 && (
+                  <div className="mt-4">
+                    <label className="block mb-1">Sub Category</label>
+                    <select
+                      className="w-full border px-3 py-2 rounded"
+                     onChange={(e) => setFieldValue("subCategoryId", parseInt(e.target.value))}
+                    >
+                      <option value="">Select Sub Category</option>
                       {selectedSubcategories.map((sub) => (
                         <option key={sub.id} value={sub.id}>
                           {sub.name}
                         </option>
                       ))}
-                    </Field>
-                    <ErrorMessage
-                      name="categoryId"
-                      component="div"
-                      className="text-red-500 text-sm"
-                    />
+                    </select>
                   </div>
                 )}
+
+
+
 
 
 

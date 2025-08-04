@@ -56,8 +56,8 @@ const PayoutRequest = () => {
       const res = await get(
         `${endpoints.getAllPayoutRequests}?page=${page}&limit=${pagination.limit}`
       );
-      setPayout(res.data?.data || []);
-      setPagination(res.data?.pagination || pagination);
+      setPayout(res.data || []);
+      setPagination(res?.pagination || pagination);
     } catch (err) {
       console.error(err.message);
       toast.error("Failed to fetch payout requests");
@@ -93,7 +93,7 @@ const PayoutRequest = () => {
     }
 
     try {
-      const payload = { amountValue, sellerId: userId };
+      const payload = { amount:amountValue, sellerId: userId };
       const res = await post(endpoints.createPayoutRequest, payload);
       toast.success(res.message || "Payout created successfully");
       setShowModal(false);

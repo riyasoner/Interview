@@ -14,6 +14,8 @@ const EditProducts = () => {
 
     const userId = localStorage.getItem("userId");
     const userType = localStorage.getItem("userType");
+    const [selectedSubcategories, setSelectedSubcategories] = useState([]);
+    const [selectedCategories, setSelectedCategories] = useState([]);
 
     const [categories, setCategories] = useState([]);
     const [initialValues, setInitialValues] = useState(null); // ★ dynamic initial values
@@ -25,9 +27,11 @@ const EditProducts = () => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
 
+
+
     const fetchCategories = async () => {
         try {
-            const res = await get(endpoints.getAllCategories);
+            const res = await get(endpoints.getAllMainCategories);
             setCategories(res.data || []);
         } catch (err) {
             console.log(err.message || "Error fetching categories");
@@ -68,6 +72,8 @@ const EditProducts = () => {
                 title: p.title || "",
                 description: p.description || "",
                 categoryId: p.categoryId || "",
+                mainCategoryId: p.mainCategoryId || "",
+                subCategoryId: p.subCategoryId || "",
                 brand: p.brand || "",
                 price: p.price || "",
                 discountPercent: p.discountPercent || "",
@@ -88,6 +94,25 @@ const EditProducts = () => {
             console.log(err.message || "Error fetching product");
         }
     };
+
+    useEffect(() => {
+        if (categories.length && initialValues?.mainCategoryId) {
+            const mainCatId = parseInt(initialValues.mainCategoryId);
+            const catId = parseInt(initialValues.categoryId);
+            const subCatId = parseInt(initialValues.subCategoryId);
+
+            const mainCat = categories.find(cat => cat.id === mainCatId);
+            if (mainCat) {
+                setSelectedCategories(mainCat.categories || []);
+
+                const cat = mainCat.categories.find(c => c.id === catId);
+                if (cat) {
+                    setSelectedSubcategories(cat.subCategories || []);
+                }
+            }
+        }
+    }, [categories, initialValues]);
+
 
     /* ---------- Yup validation ---------- */
     const validationSchema = Yup.object({
@@ -220,25 +245,86 @@ const EditProducts = () => {
 
                             {/* Category */}
                             <div>
-                                <label className="block mb-1">Category</label>
-                                <Field
-                                    as="select"
-                                    name="categoryId"
+                                <label className="block mb-1">Main Category</label>
+                                <select
                                     className="w-full border px-3 py-2 rounded"
+                                    value={values.mainCategoryId}
+                                    onChange={(e) => {
+                                        const selectedMainCatId = parseInt(e.target.value);
+                                        const selectedCategory = categories.find(cat => cat.id === selectedMainCatId);
+
+                                        setFieldValue("mainCategoryId", selectedMainCatId); // ✅
+
+                                        if (selectedCategory?.categories?.length > 0) {
+                                            setSelectedCategories(selectedCategory.categories);
+                                            setSelectedSubcategories([]);
+                                            setFieldValue("categoryId", "");        // clear sub level
+                                            setFieldValue("subCategoryId", "");     // clear sub-sub level
+                                        } else {
+                                            setSelectedCategories([]);
+                                            setSelectedSubcategories([]);
+                                            setFieldValue("categoryId", "");
+                                            setFieldValue("subCategoryId", "");
+                                        }
+                                    }}
                                 >
-                                    <option value="">Select Category</option>
-                                    {categories.map((c) => (
-                                        <option key={c.id} value={c.id}>
-                                            {c.name}
+                                    <option value="">Select  Category</option>
+                                    {categories.map((mainCat) => (
+                                        <option key={mainCat.id} value={mainCat.id}>
+                                            {mainCat.name}
                                         </option>
                                     ))}
-                                </Field>
-                                <ErrorMessage
-                                    name="categoryId"
-                                    component="div"
-                                    className="text-red-500 text-sm"
-                                />
+                                </select>
                             </div>
+
+                            {selectedCategories?.length > 0 && (
+                                <div className="mt-4">
+                                    <label className="block mb-1">Sub Category</label>
+                                    <select
+                                        className="w-full border px-3 py-2 rounded"
+                                        value={values.categoryId}
+                                        onChange={(e) => {
+                                            const selectedCatId = parseInt(e.target.value);
+                                            const selectedSub = selectedCategories.find(cat => cat.id === selectedCatId);
+
+                                            setFieldValue("categoryId", selectedCatId); // ✅
+
+                                            if (selectedSub?.subCategories?.length > 0) {
+                                                setSelectedSubcategories(selectedSub.subCategories);
+                                                setFieldValue("subCategoryId", "");
+                                            } else {
+                                                setSelectedSubcategories([]);
+                                                setFieldValue("subCategoryId", "");
+                                            }
+                                        }}
+                                    >
+                                        <option value="">Select Category</option>
+                                        {selectedCategories.map((cat) => (
+                                            <option key={cat.id} value={cat.id}>
+                                                {cat.name}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+                            )}
+
+                            {selectedSubcategories?.length > 0 && (
+                                <div className="mt-4">
+                                    <label className="block mb-1">Sub Category</label>
+                                    <select
+                                        className="w-full border px-3 py-2 rounded"
+                                        value={values.subCategoryId}
+                                        onChange={(e) => setFieldValue("subCategoryId", parseInt(e.target.value))}
+                                    >
+                                        <option value="">Select Sub Category</option>
+                                        {selectedSubcategories.map((sub) => (
+                                            <option key={sub.id} value={sub.id}>
+                                                {sub.name}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+                            )}
 
                             {/* Product Images */}
                             <div>

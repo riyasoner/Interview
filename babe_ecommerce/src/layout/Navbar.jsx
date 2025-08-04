@@ -32,23 +32,23 @@ const Navbar = () => {
   const { get } = useApi();
   const userId = localStorage.getItem("userId")
   const [activeCategoryId, setActiveCategoryId] = useState(null);
-   const [user, setUser] = useState(null);
+  const [user, setUser] = useState(null);
 
-   useEffect(()=>{
-     fetchUserById()
-   },[])
-    const fetchUserById = async () => {
-       try {
-         const response = await get(`${endpoints.getUserById}/${userId}`);
-         if (response.status && response.data) {
-           const data = response.data;
-           setUser(data);
-         
-         }
-       } catch (error) {
-         console.log("Error fetching user by ID:", error);
-       }
-     };
+  useEffect(() => {
+    fetchUserById()
+  }, [])
+  const fetchUserById = async () => {
+    try {
+      const response = await get(`${endpoints.getUserById}/${userId}`);
+      if (response.status && response.data) {
+        const data = response.data;
+        setUser(data);
+
+      }
+    } catch (error) {
+      console.log("Error fetching user by ID:", error);
+    }
+  };
 
 
   const [cartCount, setCardCount] = useState(0);
@@ -126,18 +126,24 @@ const Navbar = () => {
   useEffect(() => {
     const fetchCategories = async () => {
       try {
-        const res = await get(endpoints.getAllCategories);
-
-        const normalised = (res.data || []).map((cat) => ({
-          ...cat,
-          path: `/products/${cat.slug}`,
-          subs: (cat.subcategories || []).map((sub) => ({
-            ...sub,
-            path: `/products/${cat.slug}/${sub.slug}`,
+        const res = await get(endpoints.getAllMainCategories);
+        const mainCategories = (res.data || []).map((main) => ({
+          id: main.id,
+          name: main.name,
+          slug: main.slug,
+          image: main.image,
+          categories: (main.categories || []).map((cat) => ({
+            id: cat.id,
+            name: cat.name,
+            slug: cat.slug,
+            subCategories: (cat.subCategories || []).map((sub) => ({
+              id: sub.id,
+              name: sub.name,
+              slug: sub.slug,
+            })),
           })),
         }));
-
-        setCategories(normalised);
+        setCategories(mainCategories);
       } catch (err) {
         console.error("Error fetching categories", err);
       }
@@ -145,6 +151,8 @@ const Navbar = () => {
 
     fetchCategories();
   }, []);
+
+
 
   // ⬅︎ only once on mount
 
@@ -211,62 +219,72 @@ const Navbar = () => {
 
 
 
-            {categories.map((item) => (
+            {categories.map((main) => (
               <div
-                key={item.id}
-                className="relative"
+                key={main.id}
+                className="relative group"
                 onMouseEnter={() => {
-                  clearTimeout(leaveTimeout.current); // cancel leave delay
+                  clearTimeout(leaveTimeout.current);
                   hoverTimeout.current = setTimeout(() => {
-                    setHoveredCategory(item.id);
-                  }, 200); // 200ms delay on hover
+                    setHoveredCategory(main.id);
+                  }, 200);
                 }}
                 onMouseLeave={() => {
-                  clearTimeout(hoverTimeout.current); // cancel hover delay
+                  clearTimeout(hoverTimeout.current);
                   leaveTimeout.current = setTimeout(() => {
                     setHoveredCategory(null);
-                  }, 200); // 200ms delay on leave
+                  }, 200);
                 }}
               >
+                {/* MAIN CATEGORY - Clickable */}
                 <NavLink
-                  style={{ textDecoration: "none" }}
-                  to={{
-                    pathname: "/product_list",
-                  }}
-                  onClick={() => setActiveCategoryId(item.id)}
-                  state={{ categoryId: item.id }}
-                  className={` px-2 ${activeCategoryId === item.id ? "text-gray" : "text-gray"}`}
+                  to="/product_list"
+                  state={{ mainCategoryId: main.id }}
+                  className="px-4 py-2 no-underline text-gray font-semibold text-gray-800 hover:text-pink-600"
 
+                  
                 >
-                  {item.name}
+                  {main.name}
                 </NavLink>
 
-                {/* Subcategory Dropdown */}
-                {hoveredCategory === item.id && item.subs?.length > 0 && (
-                  <div className="absolute left-0 top-14 bg-white shadow-lg rounded-md py-4 w-auto min-w-[300px] z-40">
-                    <div
-                      className={`grid ${item.subs.length > 10 ? "grid-cols-3" : item.subs.length > 5 ? "grid-cols-2" : "grid-cols-1"
-                        } gap-2 px-4`}
-                    >
-                      {item.subs.map((sub) => (
-                        <Link
-                          key={sub.id}
-                          to={{
-                            pathname: "/product_list",
-                          }}
-                          state={{ categoryId: sub.id }}
-                          className="text-gray hover:text-purple whitespace-nowrap"
-                          style={{ textDecoration: "none" }}
-                        >
-                          {sub.name}
-                        </Link>
+                {/* DROPDOWN MENU */}
+                {hoveredCategory === main.id && (
+               <div className="absolute left-0 top-12 bg-white shadow-2xl z-50 rounded-sm py-6 px-8 w-max max-w-[90vw]">
+
+                    <div className="grid grid-cols-4 gap-8">
+                      {main.categories.map((cat) => (
+                        <div key={cat.id}>
+                          {/* CATEGORY - Clickable */}
+                          <Link
+                            to="/product_list"
+                            state={{ categoryId: cat.id }}
+                            className="text-purple no-underline font-bold text-sm mb-3 inline-block hover:underline"
+                          >
+                            {cat.name}
+                          </Link>
+                          <ul className="space-y-1 mt-2 px-0">
+                            {cat.subCategories.map((sub) => (
+                              <li key={sub.id}>
+                                {/* SUBCATEGORY - Clickable */}
+                                <Link
+                                  to="/product_list"
+                                  state={{ categoryId: cat.id, subCategoryId: sub.id }}
+                                  className="text-sm no-underline text-gray hover:text-pink-600 transition-all"
+                                >
+                                  {sub.name}
+                                </Link>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
                       ))}
                     </div>
                   </div>
                 )}
-
               </div>
             ))}
+
+
 
 
 
@@ -299,7 +317,7 @@ const Navbar = () => {
                   <ul className="py-2 text-sm text-gray-700">
                     {!token ? (
                       <>
-                      
+
 
                         <li
                           onClick={() => {
@@ -322,20 +340,20 @@ const Navbar = () => {
                         </li>
                       </>
                     ) : (<>
-                      <p>Hello, {user?.fullName}<br/>
-                      {user?.phoneNo}
+                      <p>Hello, {user?.fullName}<br />
+                        {user?.phoneNo}
                       </p>
-                     
-                    <hr/>
-                    <li onClick={() => { setIsProfileDropdownOpen(false); navigate("/cart"); }}
+
+                      <hr />
+                      <li onClick={() => { setIsProfileDropdownOpen(false); navigate("/cart"); }}
                         className=" py-2 nav-text hover:bg-gray-100 cursor-pointer flex items-center gap-2">
                         <MdOutlineShoppingCart /> Cart
                       </li>
-                    <li onClick={() => { setIsProfileDropdownOpen(false); navigate("/wishlist"); }}
+                      <li onClick={() => { setIsProfileDropdownOpen(false); navigate("/wishlist"); }}
                         className=" py-2 nav-text hover:bg-gray-100 cursor-pointer flex items-center gap-2">
                         <FaHeart /> Wishlist
                       </li>
-                     
+
                       <li onClick={() => { setIsProfileDropdownOpen(false); navigate("/profile"); }}
                         className=" py-2 nav-text hover:bg-gray-100 cursor-pointer flex items-center gap-2">
                         <FaUser /> Profile
@@ -344,12 +362,12 @@ const Navbar = () => {
                         className=" py-2 nav-text hover:bg-gray-100 cursor-pointer flex items-center gap-2">
                         <FaBoxOpen /> My Order
                       </li>
-                      <hr/>
-                      <li onClick={() => { setIsProfileDropdownOpen(false); navigate("/profile",{state:{activeTab:"edit"}}); }}
+                      <hr />
+                      <li onClick={() => { setIsProfileDropdownOpen(false); navigate("/profile", { state: { activeTab: "edit" } }); }}
                         className=" py-2 nav-text hover:bg-gray-100 cursor-pointer flex items-center gap-2">
                         <FaEdit /> Edit Profile
                       </li>
-                       <li
+                      <li
                         onClick={() => {
                           setIsProfileDropdownOpen(false);
                           if (token) { localStorage.clear(); toast.success("Logout Successfully"); navigate("/"); }

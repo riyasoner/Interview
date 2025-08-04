@@ -243,11 +243,11 @@ const NewArrivals = () => {
 
 
   const getFirstImage = (product) => {
-    const baseUrl = import.meta.env.VITE_APP_API_BASE_URL;
+    // const baseUrl = import.meta.env.VITE_APP_API_BASE_URL;
     if (product.images?.[0]) {
-      return `${baseUrl}/${product.images[0]}`;
+      return `${product.images[0]}`;
     } else if (product.variants?.[0]?.images?.[0]) {
-      return `${baseUrl}/${product.variants[0].images[0]}`;
+      return `${product.variants[0].images[0]}`;
     } else {
       return "/photo/dressStyle1.png";
     }

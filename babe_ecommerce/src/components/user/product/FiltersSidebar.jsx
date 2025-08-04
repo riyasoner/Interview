@@ -16,17 +16,30 @@ const FiltersSidebar = ({ selectedFilters, setSelectedFilters, onApplyFilters })
 
   const fetchCategories = async () => {
     try {
-      const response = await get(endpoints.getAllCategories);
-      const transformedData = (response.data || []).map((cat) => ({
-        id: cat.id,
-        name: cat.name,
-        subItems: cat.subcategories.map((sub) => ({ id: sub.id, name: sub.name })),
+      const response = await get(endpoints.getAllMainCategories);
+
+      const transformedData = (response.data || []).map((main) => ({
+        id: main.id,
+        name: main.name,
+        slug: main.slug,
+        categories: (main.categories || []).map((cat) => ({
+          id: cat.id,
+          name: cat.name,
+          slug: cat.slug,
+          subCategories: (cat.subCategories || []).map((sub) => ({
+            id: sub.id,
+            name: sub.name,
+            slug: sub.slug,
+          })),
+        })),
       }));
+
       setCategories(transformedData);
     } catch (error) {
       console.log("Error fetching categories", error);
     }
   };
+
 
   const toggleDropdown = (index) => {
     setOpenIndex(openIndex === index ? null : index);
@@ -59,13 +72,33 @@ const FiltersSidebar = ({ selectedFilters, setSelectedFilters, onApplyFilters })
     }));
   };
 
-  const toggleCategory = (categoryId) => {
+  const toggleMainCategory = (mainId) => {
     setSelectedFilters((prev) => ({
       ...prev,
-      categoryId: prev.categoryId === categoryId ? "" : categoryId,
+      mainCategoryId: prev.mainCategoryId === mainId ? "" : mainId,
+      categoryId: "",         // Reset category when main changes
+      subCategoryId: "",      // Reset sub when main changes
       page: 1,
     }));
   };
+
+  const toggleCategory = (catId) => {
+    setSelectedFilters((prev) => ({
+      ...prev,
+      categoryId: prev.categoryId === catId ? "" : catId,
+      subCategoryId: "",      // Reset sub when category changes
+      page: 1,
+    }));
+  };
+
+  const toggleSubCategory = (subId) => {
+    setSelectedFilters((prev) => ({
+      ...prev,
+      subCategoryId: prev.subCategoryId === subId ? "" : subId,
+      page: 1,
+    }));
+  };
+
 
   const handlePriceChange = (e) => {
     const newMax = parseInt(e.target.value);
@@ -79,44 +112,66 @@ const FiltersSidebar = ({ selectedFilters, setSelectedFilters, onApplyFilters })
     <div className="space-y-6">
       {/* Categories */}
       <div className="space-y-1 text-gray-700 text-sm">
-        {categories.map((cat, index) => (
-          <div key={cat.id}>
-            {/* MAIN CATEGORY CLICKABLE */}
+        {categories.map((mainCat, mainIndex) => (
+          <div key={mainCat.id} className="mb-3">
+
+            {/* MAIN CATEGORY */}
             <div
               onClick={() => {
-                toggleCategory(cat.id);
-                toggleDropdown(index);
+                toggleMainCategory(mainCat.id);
+                toggleDropdown(mainIndex); // optional dropdown toggle
               }}
-              className={`cursor-pointer hover:text-black flex justify-between items-center ${
-                selectedFilters.categoryId === cat.id ? "text-black font-semibold" : ""
-              }`}
+              className={`cursor-pointer flex justify-between items-center px-1 py-1 rounded hover:bg-gray-100 transition-all
+        ${selectedFilters.mainCategoryId === mainCat.id ? "text-black font-semibold bg-gray-100" : "text-gray-800"}
+      `}
             >
-              {cat.name}
+              <span>{mainCat.name}</span>
               <span>
-                {openIndex === index ? <IoChevronDownSharp /> : <IoChevronForward />}
+                {openIndex === mainIndex ? <IoChevronDownSharp /> : <IoChevronForward />}
               </span>
             </div>
 
-            {/* SUBCATEGORIES */}
-            {openIndex === index && (
-              <div className="ml-4 mt-1 space-y-1 text-gray-600">
-                {cat.subItems.map((sub) => (
-                  <div
-                    key={sub.id}
-                    onClick={() => toggleCategory(sub.id)}
-                    className={`cursor-pointer hover:text-black ${
-                      selectedFilters.categoryId === sub.id
-                        ? "text-black font-semibold"
-                        : ""
-                    }`}
-                  >
-                    {sub.name}
+            {/* CATEGORIES */}
+            {openIndex === mainIndex && (
+              <div className="ml-4 mt-2 space-y-2 border-l border-gray-300 pl-2">
+                {mainCat.categories.map((cat) => (
+                  <div key={cat.id} className="mb-2">
+
+                    {/* CATEGORY */}
+                    <div
+                      onClick={() => toggleCategory(cat.id)}
+                      className={`cursor-pointer flex justify-between text-sm py-1 rounded hover:bg-gray-100 transition-all
+                ${selectedFilters.categoryId === cat.id ? "text-black font-semibold bg-gray-100" : "text-gray-700"}
+              `}
+                    >
+                      ↳ {cat.name}
+                    </div>
+
+                    {/* SUBCATEGORIES */}
+                    {cat.subCategories?.length > 0 && (
+                      <div className="ml-4 mt-1 space-y-1 border-l border-gray-200 pl-2">
+                        {cat.subCategories.map((sub) => (
+                          <div
+                            key={sub.id}
+                            onClick={() => toggleSubCategory(sub.id)}
+                            className={`cursor-pointer text-sm py-[2px] rounded hover:bg-gray-100 transition-all
+                      ${selectedFilters.subCategoryId === sub.id ? "text-black font-semibold bg-gray-100" : "text-gray-600"}
+                    `}
+                          >
+                            ↳↳ {sub.name}
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>
             )}
           </div>
         ))}
+
+
+
       </div>
 
       {/* Price */}
@@ -145,11 +200,10 @@ const FiltersSidebar = ({ selectedFilters, setSelectedFilters, onApplyFilters })
               <div
                 key={i}
                 onClick={() => toggleColor(color)}
-                className={`w-6 h-6 rounded-full border-2 cursor-pointer ${
-                  selectedFilters.colors.includes(color)
-                    ? "border-black scale-110"
-                    : "border-gray-300"
-                }`}
+                className={`w-6 h-6 rounded-full border-2 cursor-pointer ${selectedFilters.colors.includes(color)
+                  ? "border-black scale-110"
+                  : "border-gray-300"
+                  }`}
                 style={{ backgroundColor: color }}
                 title={color}
               />
@@ -166,11 +220,10 @@ const FiltersSidebar = ({ selectedFilters, setSelectedFilters, onApplyFilters })
             <button
               key={i}
               onClick={() => toggleSize(size)}
-              className={`text-sm px-3 py-1 rounded-full border ${
-                selectedFilters.sizes.includes(size)
-                  ? "bg-black text-white border-black"
-                  : "bg-gray-100 text-gray-700 border-gray-300 hover:bg-gray-200"
-              }`}
+              className={`text-sm px-3 py-1 rounded-full border ${selectedFilters.sizes.includes(size)
+                ? "bg-black text-white border-black"
+                : "bg-gray-100 text-gray-700 border-gray-300 hover:bg-gray-200"
+                }`}
             >
               {size}
             </button>
