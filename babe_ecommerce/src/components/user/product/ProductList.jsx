@@ -11,6 +11,8 @@ import EmptyProducts from "../pages/EmptyProducts";
 const ProductList = () => {
   const location = useLocation();
   const navbarCategoryId = location.state?.categoryId || "";
+  const navbarMainCategoryId = location.state?.mainCategoryId || "";
+  const navbarSubCategoryId = location.state?.subCategoryId || "";
 
   const [selectedFilters, setSelectedFilters] = useState({
     sizes: [],
@@ -20,6 +22,8 @@ const ProductList = () => {
     maxPrice: "",
     search: "",
     categoryId: navbarCategoryId,
+    subCategoryId: navbarSubCategoryId,
+    mainCategoryId: navbarMainCategoryId,
     page: 1,
     price: "",
   });
@@ -30,28 +34,64 @@ const ProductList = () => {
 
   const { get } = useApi();
 
-  const fetchProducts = async () => {
-    try {
-      const response = await get(endpoints.getAllProducts, {
-        params: {
-          size: selectedFilters.sizes.join(","),
-          style: selectedFilters.styles.join(","),
-          color: selectedFilters.colors.join(","),
-          minPrice: selectedFilters.minPrice,
-          maxPrice: selectedFilters.maxPrice,
-          search: selectedFilters.search,
-          categoryId: selectedFilters.categoryId,
-          page: selectedFilters.page,
-          price: selectedFilters.price,
-        },
-      });
+ const fetchProducts = async () => {
+  try {
+    const filters = {};
 
-      setProducts(response.data || []);
-      setTotalPages(response.data.totalPages || 1);
-    } catch (error) {
-      console.error("Error fetching products:", error);
+    // Send only if array is not empty
+    if (selectedFilters.sizes?.length) {
+      filters.size = selectedFilters.sizes.join(",");
     }
-  };
+    if (selectedFilters.styles?.length) {
+      filters.style = selectedFilters.styles.join(",");
+    }
+    if (selectedFilters.colors?.length) {
+      filters.color = selectedFilters.colors.join(",");
+    }
+
+    // Send only if value is not null, undefined or empty string
+    if (selectedFilters.minPrice !== undefined && selectedFilters.minPrice !== null && selectedFilters.minPrice !== "") {
+      filters.minPrice = selectedFilters.minPrice;
+    }
+    if (selectedFilters.maxPrice !== undefined && selectedFilters.maxPrice !== null && selectedFilters.maxPrice !== "") {
+      filters.maxPrice = selectedFilters.maxPrice;
+    }
+
+    if (selectedFilters.search?.trim()) {
+      filters.search = selectedFilters.search.trim();
+    }
+
+    if (selectedFilters.categoryId) {
+      filters.categoryId = selectedFilters.categoryId;
+    }
+
+    if (selectedFilters.subCategoryId) {
+      filters.subCategoryId = selectedFilters.subCategoryId;
+    }
+
+    if (selectedFilters.mainCategoryId) {
+      filters.mainCategoryId = selectedFilters.mainCategoryId;
+    }
+
+    // Page and price usually always needed
+    if (selectedFilters.page) {
+      filters.page = selectedFilters.page;
+    }
+
+    if (selectedFilters.price) {
+      filters.price = selectedFilters.price;
+    }
+
+    const response = await get(endpoints.getAllProducts, { params: filters });
+
+    setProducts(response.data || []);
+    setTotalPages(response.data.totalPages || 1);
+  } catch (error) {
+    console.error("Error fetching products:", error);
+  }
+};
+
+
 
   // ✅ Run when navbarCategoryId changes (user clicks a category/subcategory link)
   useEffect(() => {
@@ -121,8 +161,8 @@ const ProductList = () => {
                     }))
                   }
                   className={`px-3 py-1 rounded ${selectedFilters.page === index + 1
-                      ? "bg-black text-white"
-                      : "bg-gray-200"
+                    ? "bg-black text-white"
+                    : "bg-gray-200"
                     }`}
                 >
                   {index + 1}

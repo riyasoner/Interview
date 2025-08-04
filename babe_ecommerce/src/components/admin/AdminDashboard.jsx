@@ -33,6 +33,9 @@ import Contact from './Contact';
 import ViewSeller from './ViewSeller';
 import ViewOrder from './ViewOrder';
 import ChangePassword from './ChangePassword';
+import CustomerRating from './CustomerRating';
+import CreatingRating from './CreatingRating';
+import AddSubSubCategory from './AddSubSubCategory';
 
 function AdminDashboard() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
@@ -84,6 +87,9 @@ function AdminDashboard() {
               <Route path="view_seller" element={<ViewSeller/>}/>
               <Route path="view_order" element={<ViewOrder/>}/>
               <Route path="change-password" element={<ChangePassword/>}/>
+              <Route path="customer_rating" element={<CustomerRating/>}/>
+              <Route path="create_rating" element={<CreatingRating/>}/>
+              <Route path="add_sub_subcategory" element={<AddSubSubCategory/>}/>
           </Routes>
         </div>
       </div>

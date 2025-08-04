@@ -17,7 +17,7 @@ const slides = [
   },
   {
     id: 2,
-    image: "https://t3.ftcdn.net/jpg/03/14/28/96/360_F_314289607_ADADbnGr64dpGnddyhZPidCoc6jgKiHK.jpg",
+    image: "https://static.vecteezy.com/system/resources/thumbnails/004/299/835/small/online-shopping-on-phone-buy-sell-business-digital-web-banner-application-money-advertising-payment-ecommerce-illustration-search-free-vector.jpg",
     title: "",
     subtitle: "",
   },
@@ -43,7 +43,7 @@ function Hero() {
   return (
     <>
       {/* 👉 Show only on md+ (tablet and desktop) */}
-      <div className="hidden md:block w-full h-[90vh] relative group overflow-hidden">
+      <div className="hidden md:block w-full h-[80vh] relative group overflow-hidden">
         {swiperReady && (
           <Swiper
             spaceBetween={30}
@@ -77,7 +77,7 @@ function Hero() {
                     <h2 className="text-2xl md:text-5xl font-bold drop-shadow-md mb-2 md:mb-4">
                       {slide.title}
                     </h2>
-                    <p className="text-sm md:text-xl drop-shadow-md">
+                    <p className="text-sm md:text-xl drop-shadow-md custom-swiper">
                       {slide.subtitle}
                     </p>
                   </div>

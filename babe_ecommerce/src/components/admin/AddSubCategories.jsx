@@ -10,11 +10,12 @@ function AddSubCategories() {
   const [subCategoryName, setSubCategoryName] = useState('');
   const { post, get } = useApi();
   const navigate = useNavigate();
+  const [subCategoryImage, setSubCategoryImage] = useState("")
 
   useEffect(() => {
     const fetchCategories = async () => {
       try {
-        const response = await get(endpoints.getAllCategories);
+        const response = await get(endpoints.getAllMainCategories);
         setCategoryList(response.data || []);
       } catch (error) {
         toast.error("Failed to load categories");
@@ -35,16 +36,17 @@ function AddSubCategories() {
       toast.error("Please enter a subcategory name");
       return;
     }
+    const form = new FormData();
+    form.append("name", subCategoryName)
+    form.append("mainCategoryId", selectedParentId),
+      form.append("image", subCategoryImage)
+    form.append("createdBy", localStorage.getItem("userId"))
 
-    const payload = {
-      name: subCategoryName.trim(),
-      parentId: selectedParentId,
-      createdBy: localStorage.getItem("userId"),
-    };
+
 
     try {
-      const response = await post(endpoints.createCategory, payload);
-      toast.success(response.message || "Subcategory added successfully");
+      const response = await post(endpoints.createCategory, form);
+      toast.success(response.message || "category added successfully");
       setTimeout(() => navigate(-1), 1500);
     } catch (error) {
       toast.error(error.message || "Something went wrong");
@@ -53,7 +55,7 @@ function AddSubCategories() {
 
   return (
     <div className="max-w-md mx-auto bg-white shadow-lg rounded-lg p-6 mt-10">
-      <h2 className="text-2xl font-bold mb-6 text-center">Add Subcategory</h2>
+      <h2 className="text-2xl font-bold mb-6 text-center">Add Category</h2>
       <form onSubmit={handleSubmit}>
         {/* Select Parent Category */}
         <div className="mb-4">
@@ -67,30 +69,52 @@ function AddSubCategories() {
             className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-2 focus:ring-black outline-none"
           >
             <option value="">-- Select Category --</option>
-            {categoryList
-              .filter((cat) => cat.parentId === null)
-              .map((cat) => (
-                <option key={cat.id} value={cat.id}>
-                  {cat.name}
-                </option>
-              ))}
+            {categoryList.map((mainCat) => (
+              <option key={mainCat.id} value={mainCat.id}>
+                {mainCat.name}
+              </option>
+            ))}
           </select>
+
         </div>
 
         {/* Subcategory Name */}
         <div className="mb-4">
           <label htmlFor="subCategoryName" className="block text-sm font-medium text-gray-700">
-            Subcategory Name
+            Category Name
           </label>
           <input
             type="text"
             id="subCategoryName"
-            value={subCategoryName}
+            // value={subCategoryName}
             onChange={(e) => setSubCategoryName(e.target.value)}
             className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-2 focus:ring-black outline-none"
             placeholder="Enter subcategory name"
           />
         </div>
+
+        <div className="mb-4">
+          <label htmlFor="subCategoryImage" className="block text-sm font-medium text-gray-700">
+            Category Image
+          </label>
+          <input
+            type="file"
+            id="subCategoryImage"
+            accept="image/*"
+            onChange={(e) => setSubCategoryImage(e.target.files[0])}
+            className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-2 focus:ring-black outline-none"
+          />
+          {subCategoryImage && (
+            <div className="mt-2">
+              <img
+                src={URL.createObjectURL(subCategoryImage)}
+                alt="Preview"
+                className="h-24 w-auto object-cover rounded-md border"
+              />
+            </div>
+          )}
+        </div>
+
 
         {/* Submit Button */}
         <button

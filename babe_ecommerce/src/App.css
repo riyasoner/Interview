@@ -140,7 +140,9 @@
 
 h1,h2,h3{
   font-family: "poppins",sans-serif;
+  font-weight: bold !important;
 }
+
 
 .footer-text{
   font-size: 15px;
@@ -165,9 +167,7 @@ h1,h2,h3{
   position: relative;
 }
 
-.product-card:hover .card-content {
-  filter: blur(1px);
-}
+
 
 .product-image img {
   width: 100%;
@@ -233,8 +233,9 @@ h3 {
   left: 50%;
   z-index: 2;
   transform: translate(-50%, -50%);
-  background: black;
-  color: white;
+  background: transparent;
+  backdrop-filter: blur(15px);
+  color: black;
   padding: 12px 24px;
   border-radius: 999px;
   opacity: 0;
@@ -266,6 +267,40 @@ h3 {
   background: red;
   color: white;
 }
+
+footer li {
+  cursor: pointer;
+}
+
+.swiper-slide {
+  transition: transform 0.5s ease;
+}
+
+/* Increase dot size */
+.swiper-pagination-bullet {
+   width: 12px !important;
+  height: 12px !important;
+  background: #ccc; /* Inactive dot color */
+  opacity: 1; /* Override Swiper default */
+  border-radius: 50%;
+  margin: 0 5px;
+  border: 1px solid transparent;
+  transition: all 0.3s ease;
+}
+
+/* Active dot styling */
+.swiper-pagination-bullet-active {
+  background: var(--purple) !important; 
+  border: 1px solid white !important; 
+  transform: scale(1.2); /* Optional: Make active dot slightly bigger */
+}
+
+
+.no-underline{
+  text-decoration: none;
+
+}
+
 
 
 

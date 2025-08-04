@@ -23,8 +23,8 @@ const PayoutRequestAdmin = () => {
     const fetchPayout = async (page) => {
         try {
             const res = await get(`${endpoints.getAllPayoutRequests}?page=${page}&limit=${pagination.limit}`);
-            setPayout(res.data?.data || []);
-            setPagination(res.data?.pagination || pagination);
+            setPayout(res.data || []);
+            setPagination(res?.pagination || pagination);
         } catch (err) {
             toast.error("Failed to fetch payout requests");
         }
@@ -94,6 +94,7 @@ const PayoutRequestAdmin = () => {
                             <th className="px-4 py-3 text-left">Status</th>
                             <th className="px-4 py-3 text-left">Requested At</th>
                             <th className="px-4 py-3 text-left">Actions</th>
+                            <th className=""> Delete</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -134,13 +135,20 @@ const PayoutRequestAdmin = () => {
                                         >
                                             Reject
                                         </button>
-                                        <button
+                                       
+                                        {/* <button
                                             onClick={() => handleDeleteClick(item.id)}
                                             className="text-red-600 text-xl"
                                         >
                                             <MdDeleteOutline />
-                                        </button>
+                                        </button> */}
                                     </td>
+                                    <td className=""><button
+                                            onClick={() => handleDeleteClick(item.id)}
+                                            className="text-red-600 text-xl"
+                                        >
+                                            <MdDeleteOutline size={20}/>
+                                        </button></td>
                                 </tr>
                             ))
                         )}

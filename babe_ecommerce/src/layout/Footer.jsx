@@ -10,7 +10,8 @@ const Footer = () => {
             <div className="flex flex-col md:flex-row justify-between gap-10 text-sm">
                 {/* Brand Info */}
                 <div className="md:w-1/4">
-                    <h3 className="text-lg nav-text ">Bab</h3>
+                    <h2 className="text-lg nav-text ">Bab</h2>
+                    {/* <img src="/image.png" alt="" className="w-50 h-50" /> */}
                     <p className="text-gray-800 mt-3">
                         We use clothes to express your style and which you’re proud to wear. From women to men.
                     </p>
@@ -34,7 +35,7 @@ const Footer = () => {
                 </div>
 
                 {/* Footer Links */}
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-8 w-full md:w-3/4 ">
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-16 w-full md:w-3/4 ">
                     <div>
                         <h4 className=" mb-4 ">COMPANY</h4>
                         <ul className="space-y-3 text-gray-800 p-0  ">
@@ -76,15 +77,15 @@ const Footer = () => {
                             <li className="nav-text footer-text">Payment</li>
                         </ul>
                     </div>
-                    <div>
-                        <h4 className=" mb-4  ">RESOURCES</h4>
+                    {/* <div>
+                        <h4 className=" mb-4 ">RESOURCES</h4>
                         <ul className="space-y-2 text-gray-800  p-0 ">
                             <li className="nav-text footer-text">Free eBooks</li>
                             <li className="nav-text footer-text">Development Tutorial</li>
                             <li className="nav-text footer-text">How-to Blog</li>
                             <li className="nav-text footer-text">YouTube Playlist</li>
                         </ul>
-                    </div>
+                    </div> */}
                 </div>
 
             </div>

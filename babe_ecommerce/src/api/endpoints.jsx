@@ -9,7 +9,7 @@ const endpoints = {
   createCategory: "/ecommerce/createCategory",
   getAllCategories: "/ecommerce/getAllCategories",
   deleteCategory: "/ecommerce/deleteCategory",
-  updateCategory: "/ecommerce/updateCategory",
+  updateCategory: "/ecommerce/updateCategory",  
 
   createSellerProfile: "/ecommerce/createSellerProfile",
   addProduct: "/ecommerce/createProduct",
@@ -135,7 +135,30 @@ const endpoints = {
   markOrderAsDelivered:"/ecommerce/markOrderAsDelivered",
 
   product:'/ecommerce/product',
-  markSuborderAsDelivered:"/ecommerce/markSuborderAsDelivered"
+  markSuborderAsDelivered:"/ecommerce/markSuborderAsDelivered",
+  cartSync:"/ecommerce/cartSync",
+
+  createRating:"/ecommerce/createRating",
+  approveRating:"/ecommerce/approveRating",
+  getApprovedRatings:"/ecommerce/getApprovedRatings",
+  deleteRating:"/ecommerce/deleteRating",
+  updateRating:"/ecommerce/updateRating",
+  getRatingById:"/ecommerce/getRatingById",
+  getAllRatings:"/ecommerce/getAllRatings",
+
+  createMainCategory:"/ecommerce/createMainCategory",
+ 
+  createSubCategory:"/ecommerce/createSubCategory",
+  getAllMainCategories:"/ecommerce/getAllMainCategories",
+  getAllSubCategories:"/ecommerce/getAllSubCategories",
+  getAllCategoriess:"/ecommerce/getAllCategoriess",
+ deleteMainCategory:"/ecommerce/deleteMainCategory",
+ deleteSubCategory :"/ecommerce/deleteSubCategory",
+ updateMainCategory:"/ecommerce/updateMainCategory",
+ updateSubCategory:"/ecommerce/updateSubCategory",
+
+
+ 
 }
 
 

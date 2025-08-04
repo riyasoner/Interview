@@ -1,5 +1,5 @@
-import React from 'react'
-import { Route, Routes } from 'react-router-dom'
+import React, { useEffect } from 'react'
+import { Route, Routes, useLocation } from 'react-router-dom'
 import { toast, ToastContainer } from "react-toastify"
 import Login from './auth/Login'
 import Signup from './auth/Signup'
@@ -16,6 +16,12 @@ import ScrollToTop from './layout/ScrollToTop'
 import ProtectedRoute from './layout/ProtectedRoute'
 
 function App() {
+   const location = useLocation();
+
+  useEffect(() => {
+    // Dismiss all toasts when route changes
+    toast.dismiss();
+  }, [location]);
   return (
     <div className='App'>
       <div className='app-container'>
@@ -23,7 +29,7 @@ function App() {
           <ScrollToTop />
           <ToastContainer
             position="top-center" // or "bottom-center"
-            autoClose={false}
+            autoClose={3000}
             hideProgressBar={false}
             newestOnTop={false}
             closeOnClick

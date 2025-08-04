@@ -15,9 +15,11 @@ function Seller() {
   const [selectedSeller, setSelectedSeller] = useState(null);
   const [actionType, setActionType] = useState('');
   const navigate = useNavigate()
+  const [message, setMessage] = useState('');
 
 
-  const { get, patch,del } = useApi();
+
+  const { get, patch, del } = useApi();
 
   useEffect(() => {
     fetchSellers();
@@ -46,24 +48,40 @@ function Seller() {
     if (!selectedSeller || !actionType) return;
 
     try {
-      const response = await patch(`${endpoints.approveSeller}/${selectedSeller.sellerInfo.id}`, {
+      const payload = {
         status: actionType,
-      });
+      };
+
+      if (actionType === "rejected") {
+        if (!message.trim()) {
+          toast.error("Please enter a rejection reason.");
+          return;
+        }
+       payload.rejectionReason = message.trim();
+      }
+
+      const response = await patch(
+        `${endpoints.approveSeller}/${selectedSeller.sellerInfo.id}`,
+        payload
+      );
 
       if (response?.success || response?.status) {
         toast.success(`Seller ${actionType} successfully`);
         fetchSellers(); // refresh list
       } else {
-        toast.error('Status update failed');
+        toast.error("Status update failed");
       }
     } catch (error) {
-      toast.error('Error updating status');
+      toast.error("Error updating status");
     }
 
+    // Reset modal state
     setShowModal(false);
     setSelectedSeller(null);
-    setActionType('');
+    setActionType("");
+    setMessage(""); // clear message input
   };
+
 
   const sellerStats = [
     {
@@ -114,32 +132,32 @@ function Seller() {
     const data = new Blob([excelBuffer], { type: "application/octet-stream" });
     saveAs(data, "sellers_list.xlsx");
   };
-  const handleDelete=async(id)=>{
-      try {
-        const response=await del (`${endpoints.deleteSellerById}/${id}`)
-        toast.success(response.message);
-        fetchSellers()
-        
-      } catch (error) {
-         toast.error(error.message)
-      }
-    }
+  const handleDelete = async (id) => {
+    try {
+      const response = await del(`${endpoints.deleteSellerById}/${id}`)
+      toast.success(response.message);
+      fetchSellers()
 
-   const handleDeleteClick = (id) => {
-        confirmAlert({
-          title: "Confirm Deletion",
-          message: "Are you sure you want to delete this Seller?",
-          buttons: [
-            {
-              label: "Yes",
-              onClick: () => handleDelete(id),
-            },
-            {
-              label: "No",
-            },
-          ],
-        });
-      };
+    } catch (error) {
+      toast.error(error.message)
+    }
+  }
+
+  const handleDeleteClick = (id) => {
+    confirmAlert({
+      title: "Confirm Deletion",
+      message: "Are you sure you want to delete this Seller?",
+      buttons: [
+        {
+          label: "Yes",
+          onClick: () => handleDelete(id),
+        },
+        {
+          label: "No",
+        },
+      ],
+    });
+  };
 
   return (
     <div className="p-6 bg-white rounded-lg shadow-sm satosi_regular">
@@ -272,15 +290,30 @@ function Seller() {
 
       {/* Modal */}
       {showModal && (
-        <div className="fixed inset-0 flex items-center justify-center z-50" style={{ backdropFilter: "blur(20px)" }}>
+        <div
+          className="fixed inset-0 flex items-center justify-center z-50"
+          style={{ backdropFilter: "blur(20px)" }}
+        >
           <div className="bg-white rounded-lg p-6 w-full max-w-md shadow-lg">
             <h3 className="text-xl font-semibold mb-4">
-              Confirm {actionType === 'approved' ? 'Approval' : 'Rejection'}
+              Confirm {actionType === "approved" ? "Approval" : "Rejection"}
             </h3>
             <p className="mb-4">
-              Are you sure you want to <strong>{actionType}</strong> seller{' '}
+              Are you sure you want to <strong>{actionType}</strong> seller{" "}
               <strong>{selectedSeller?.fullName}</strong>?
             </p>
+
+            {/* Input message only for rejection */}
+            {actionType === "rejected" && (
+              <input
+                type="text"
+                placeholder="Enter a reason for rejection"
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                className="w-full border px-3 py-2 rounded mb-4"
+              />
+            )}
+
             <div className="flex justify-end gap-3">
               <button
                 className="px-4 py-2 bg-gray-200 rounded"
@@ -289,7 +322,7 @@ function Seller() {
                 Cancel
               </button>
               <button
-                className={`px-4 py-2 rounded text-white ${actionType === 'approved' ? 'bg-green-600' : 'bg-red-600'
+                className={`px-4 py-2 rounded text-white ${actionType === "approved" ? "bg-green-600" : "bg-red-600"
                   }`}
                 onClick={handleStatusUpdate}
               >
@@ -299,6 +332,8 @@ function Seller() {
           </div>
         </div>
       )}
+
+
     </div>
   );
 }

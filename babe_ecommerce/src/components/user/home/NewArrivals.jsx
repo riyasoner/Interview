@@ -3,10 +3,11 @@ import "../../../App.css";
 import useApi from "../../../hooks/useApi";
 import endpoints from "../../../api/endpoints";
 import { useNavigate } from "react-router-dom";
-import { FaCartPlus, FaHeart, FaRegHeart } from "react-icons/fa";
+import { FaCartPlus, FaHeart, FaRegHeart, FaTimesCircle } from "react-icons/fa";
 import { toast } from "react-toastify";
 import { FaBolt, FaShoppingCart } from "react-icons/fa";
 import ProtectedRoute from "../../../layout/ProtectedRoute";
+import BrowseByStyle from "./BrowseByStyle";
 
 const NewArrivals = () => {
   const [newArrivalProducts, setNewArrivalProducts] = useState([]);
@@ -166,12 +167,32 @@ const NewArrivals = () => {
       toast.error(error.message || "Something went wrong");
     }
   };
+  useEffect(() => {
+    const userId = localStorage.getItem("userId");
+    if (userId) {
+      syncGuestCartToUserCart(userId);
+    }
+  }, []);
+
+
 
 
   const addToCart = async (product) => {
     if (!userId) {
-      toast.error("Please login to add items to cart");
-      navigate("/login");
+      const guestCart = JSON.parse(localStorage.getItem("guestCart")) || [];
+
+      const existing = guestCart.find(
+        (i) => i.id === product.id && i.variantId === product?.variants?.[0]?.id,
+      );
+
+      if (existing) {
+        existing.quantity += product.quantity;
+      } else {
+        guestCart.push(product);
+      }
+
+      localStorage.setItem("guestCart", JSON.stringify(guestCart));
+      toast.success("Added to cart");
       return;
     }
 
@@ -186,23 +207,47 @@ const NewArrivals = () => {
       const res = await post(endpoints.addToCart, payload);
       toast.success(res.message || "Product Added Successfully. Go to Cart");
 
-      // Optionally redirect to cart
-      // setTimeout(() => {
-      //   navigate("/cart");
-      // }, 1500);
+
     } catch (error) {
       toast.error(error.message || "Something went wrong");
     }
   };
 
 
+  const syncGuestCartToUserCart = async (userId) => {
+    const guestCart = JSON.parse(localStorage.getItem("guestCart")) || [];
+
+    if (guestCart.length === 0) return;
+
+    // Prepare the payload for /ecommerce/cartSync
+    const payload = {
+      userId: userId,
+      cartItems: guestCart.map((item) => ({
+        productId: item.id,
+        quantity: item.quantity,
+        variantId: item.variantId || item?.variants?.[0]?.id,
+        priceAtTheTime: item.variants?.[0]?.price
+      })),
+    };
+
+    try {
+      const res = await post(endpoints.cartSync, payload);
+      localStorage.removeItem("guestCart");
+      toast.success(res.message || "Guest cart synced to your account");
+    } catch (error) {
+      toast.error(error.message || "Failed to sync cart items");
+    }
+  };
+
+
+
 
   const getFirstImage = (product) => {
-    const baseUrl = import.meta.env.VITE_APP_API_BASE_URL;
+    // const baseUrl = import.meta.env.VITE_APP_API_BASE_URL;
     if (product.images?.[0]) {
-      return `${baseUrl}/${product.images[0]}`;
+      return `${product.images[0]}`;
     } else if (product.variants?.[0]?.images?.[0]) {
-      return `${baseUrl}/${product.variants[0].images[0]}`;
+      return `${product.variants[0].images[0]}`;
     } else {
       return "/photo/dressStyle1.png";
     }
@@ -225,10 +270,17 @@ const NewArrivals = () => {
     >
       {/* Wishlist Heart Button */}
       <button
-        onClick={(e) => toggleWishlist(product, e)}
+        onClick={(e) => {
+          e.stopPropagation();
+          if (!userId) {
+
+            return toast.error("Please login to add products to wishlist!")
+          }
+          toggleWishlist(product, e)
+        }}
         className={`wishlist-button ${wishlistIds.includes(product.id)
-            ? "active-wishlist"
-            : ""
+          ? "active-wishlist"
+          : ""
           }`}
       >
         {wishlistIds.includes(product.id) ? (
@@ -257,12 +309,15 @@ const NewArrivals = () => {
         {/* Buy Now button */}
         <button
           className={`buy-now-btn ${product?.stock === 0 ||
-              product?.variants?.some((v) => v.stock === 0)
-              ? "disabled"
-              : ""
+            product?.variants?.some((v) => v.stock === 0)
+            ? "disabled"
+            : ""
             }`}
           onClick={(e) => {
             e.stopPropagation();
+            if (!userId) {
+              return navigate("/login")
+            }
             if (
               product?.stock === 0 ||
               product?.variants?.some((v) => v.stock === 0)
@@ -271,7 +326,13 @@ const NewArrivals = () => {
             navigate(buyNow(product));
           }}
         >
-          <FaBolt /> Buy Now
+          {(product?.stock === 0 ||
+            product?.variants?.some((v) => v.stock === 0)) ? (<>
+              <FaTimesCircle className="inline-block mr-1 " />
+              Out Of Stock
+            </>) : (<>
+              <FaBolt className="inline-block mr-1 " />
+              Buy Now</>)}
         </button>
       </div>
 
@@ -284,7 +345,7 @@ const NewArrivals = () => {
         }}
       >
         <FaShoppingCart />
-       
+
       </div>
     </div>
 
@@ -296,12 +357,12 @@ const NewArrivals = () => {
       {/* 🆕 New Arrivals */}
       <section id="newarrivals" className="py-12">
         <div className="max-w-7xl mx-auto px-4">
-          <h2
-            className="text-4xl font-bold mb-10 text-center"
+          <h1
+            className="text-xl font-bold mb-10 text-center "
 
           >
             NEW ARRIVALS
-          </h2>
+          </h1>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 mt-4">
             {newArrivalProducts.map((p) => (
@@ -324,12 +385,12 @@ const NewArrivals = () => {
       {/* 🔝 Top Selling */}
       <section className="py-12">
         <div className="max-w-7xl mx-auto px-4">
-          <h2
-            className="text-4xl  font-bold mb-10 text-center"
+          <h1
+            className="text-4xl   mb-10 text-center"
 
           >
             TOP SELLING
-          </h2>
+          </h1>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 mt-4">
             {topSellingProducts.map((p) => (
@@ -349,40 +410,7 @@ const NewArrivals = () => {
       </section>
 
       {/* 🎽 Browse by Dress Style */}
-      <section className="py-12">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="bg-gray-200 p-12 rounded-2xl">
-            <h2
-              className="text-3xl md:text-4xl font-bold text-center mb-10"
-
-            >
-              BROWSE BY DRESS STYLE
-            </h2>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 mt-8">
-              {[
-                { label: "Casual", span: "col-span-1", image: "/photo/casual.jpg" },
-                { label: "Formal", span: "md:col-span-2", image: "/photo/formal.jpg" },
-                { label: "Party", span: "md:col-span-2", image: "/photo/Party.jpg" },
-                { label: "Gym", span: "col-span-1", image: "/photo/dressStyle4.png" },
-              ].map((item, index) => (
-                <div
-                  key={index}
-                  className={`rounded-[20px] overflow-hidden shadow-sm flex items-center justify-center bg-cover bg-center h-48 sm:h-56 md:h-64 ${item.span}`}
-                  style={{ backgroundImage: `url('${item.image}')` }}
-                >
-                  <span
-                    className="p-4 text-white text-xl font-semibold bg-black/50 rounded"
-                    style={{ fontFamily: "satosi_bold, sans-serif" }}
-                  >
-                    {item.label}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
+      <BrowseByStyle />
     </>
   );
 };
