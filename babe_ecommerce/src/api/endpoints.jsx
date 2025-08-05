@@ -156,6 +156,7 @@ const endpoints = {
  deleteSubCategory :"/ecommerce/deleteSubCategory",
  updateMainCategory:"/ecommerce/updateMainCategory",
  updateSubCategory:"/ecommerce/updateSubCategory",
+ getTop5MainCategories:"/ecommerce/getTop5MainCategories"
 
 
  

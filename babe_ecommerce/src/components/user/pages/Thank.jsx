@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import ReactStars from "react-rating-stars-component";
+
 
 import endpoints from "../../../api/endpoints";
 import useApi from "../../../hooks/useApi";

@@ -240,7 +240,7 @@ const Navbar = () => {
                 <NavLink
                   to="/product_list"
                   state={{ mainCategoryId: main.id }}
-                  className="px-4 py-2 no-underline text-gray font-semibold text-gray-800 hover:text-pink-600"
+                  className="px-1 py-2 no-underline text-gray font-semibold text-gray-800 hover:text-pink-600"
 
                   
                 >
