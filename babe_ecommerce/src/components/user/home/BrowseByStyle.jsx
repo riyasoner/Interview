@@ -1,10 +1,25 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import useApi from '../../../hooks/useApi';
+import endpoints from '../../../api/endpoints';
 
 function BrowseByStyle() {
     const navigate=useNavigate();
     const {get}=useApi();
+    const [categories,setCategories]=useState([])
+    useEffect(()=>{
+         fetchCategories();
+    },[])
+
+    const fetchCategories=async()=>{
+      try {
+         const response=await get(endpoints.getTop5MainCategories);
+         setCategories(response.data)
+
+      } catch (error) {
+        console.log("Error For Fetching Categories",error)
+      }
+    }
 
   return (
     <section className="py-12">
